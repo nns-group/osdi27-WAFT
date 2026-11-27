@@ -1,542 +1,150 @@
-\section{Design}
+% =========================================================================
+% Section 4: WAFT Design
+% =========================================================================
+% 中文翻译：WAFT 系统设计
+\section{WAFT Design}
 \label{sec:design}
+
+% 中文翻译：架构总览
 \subsection{Overview}
 \label{sec:overview}
 
-WAFT converts application-specified flow weights into excess occupancy targets and tracks them through one aggregate sending window per logical flow. Each sender runs this control loop using its own transmission and acknowledgment events. The excess inflight allocation principle in \S\ref{sec:signal} links the resulting occupancy shares to bandwidth shares across the flow's forwarding paths.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/waft_architecture.pdf}
+  \vspace{-1.2em}
+  % 中文翻译：WAFT 发送端每条逻辑流的控制架构。观测器与控制器以 $T_0/2$ 为周期构成内环以测量并跟踪超额在途目标，分配器则根据应用权重与较慢尺度的平均 RTT 设定目标 $q_i$；多路径选路与可靠传输仍由底层传输层负责。
+  \caption{WAFT sender architecture per logical flow. The observer and controller close a fast $T_0/2$ loop to measure and track the excess-inflight target $q_i$, while the allocator sets $q_i$ from the application weight $w_i$ and slower mean-RTT feedback above an unmodified multipath transport.}
+  \label{fig:waft-arch}
+  \vspace{-0.4em}
+\end{figure}
 
-Three components implement the loop. The excess inflight observer measures average excess occupancy over each control period. The weighted window controller adjusts admission to track the occupancy target. The budget manager sets that target from the flow weight and reduces it under sustained congestion.
+% 中文翻译：WAFT 在发送端为每条逻辑流维护一个超额在途目标 $q_i$ 和一个聚合发送窗口 $W_i$，位于底层多路径传输协议之上（图 2）。底层传输层与网络继续负责数据包选路（如 ECMP、子流、flowlet 切换或逐包喷洒）以及确认（ACK）和丢包重传，WAFT 仅读取本地发包时间、确认字节数与 RTT 样本来控制整条逻辑流允许在途的数据量，从而使带宽分配与路径选择解耦。
+WAFT regulates each logical flow at the sender through one excess-inflight target $q_i$ and one aggregate congestion window $W_i$ above the underlying transport (Figure~\ref{fig:waft-arch}). Packet routing---whether static ECMP, subflows, flowlet switching, or packet spraying---along with ACKs and loss recovery remain entirely in the transport layer, while WAFT uses only local send timestamps, acknowledged byte counts, and RTT samples to gate flow admission.
 
-The window controller runs every \(T_0/2\), where \(T_0\) is the baseline round-trip time. A slower RTT-driven protection loop adjusts the target when contention exceeds the configured operating range. The window controller tracks each new target from its current window, using the same observer and admission mechanism throughout. The underlying transport and load balancer select paths, switch paths, and spray packets.
-
-\subsection{Constant-Space Occupancy Measurement}
-\label{sec:observer}
-
-To avoid tracking individual packet ages, the observer reconstructs period-average excess occupancy from aggregate byte counts and send-time moments, using three statistics and a fixed-size history. It performs constant work per transmission event, acknowledgment event, and control-period boundary.
-
-\paragraph{Measuring excess occupancy.}
-
-For flow \(i\), let \(S_i(t)\) and \(A_i(t)\) denote cumulative sent and acknowledged payload bytes. Its actual outstanding occupancy is
-
-\[
-I_i(t)=S_i(t)-A_i(t).
-\]
-
-As established in \S\ref{sec:signal}, when \(T_0\) is a lower bound on send-to-confirmation time, its excess occupancy is
-
-\begin{equation}
-\label{eq:design-9}
-E_i(t)=I_i(t)-\big[S_i(t)-S_i(t-T_0)\big].
-\end{equation}
-
-The second term is the \emph{baseline inflight amount}: bytes sent within the preceding \(T_0\). Each byte belongs to this baseline portion for \(T_0\) after it is sent. Subtracting the baseline portion from total inflight data gives excess occupancy.
-
-The observer and window controller use fixed periods of length \(T_0/2\). With boundaries \(t_k=kT_0/2\), the controller uses the period average
-
-\begin{equation}
-\label{eq:design-10}
-\widehat E_{i,k}
-=
-\frac{2}{T_0}\int_{t_k}^{t_{k+1}}E_i(t)\,dt.
-\end{equation}
-
-The baseline age \(T_0\) spans exactly two such periods. This alignment lets the observer recover the average from the current period and two preceding periods.
-
-\paragraph{Computing occupancy from aggregate statistics.}
-
-WAFT maintains three statistics during period \(k\). We omit the flow index when unambiguous. The time accumulation of inflight bytes is
-
-\begin{equation}
-\label{eq:design-11}
-J_k=\int_{t_k}^{t_{k+1}}I_i(t)\,dt.
-\end{equation}
-
-For \(b_s\) bytes sent at time \(s\) in period \(k\), let \(\delta_s=s-t_k\) be its offset from the period start. The other two statistics are
-
-\begin{equation}
-\label{eq:design-12}
-B_k=\sum_{s\in[t_k,t_{k+1})}b_s,
-\qquad
-V_k=\sum_{s\in[t_k,t_{k+1})}b_s\delta_s.
-\end{equation}
-
-\(B_k\) counts the bytes sent in the period. \(V_k\) sums byte count times send-time offset, retaining how early or late those bytes were sent. Both \(V_k\) and \((T_0/2)B_k\) have units of bytes times time: the latter assigns every byte a full period, while subtracting \(V_k\) leaves the area after each byte's transmission. Thus \((T_0/2)B_k-V_k\) is the baseline inflight area contributed by current-period transmissions.
-
-The baseline inflight area is the baseline inflight amount accumulated over time. For a send of \(b_s\) bytes at time \(s\), its contribution is \(b_s\) times the overlap of \([s,s+T_0)\) with the observation period \([t_k,t_{k+1})\). Because \(T_0\) spans two periods, the overlap has three cases:
-
+% 中文翻译：如图 2 所示，每条逻辑流由三个轻量模块闭环协同：
+% （1）观测器（§4.2）：根据收发事件每 $T_0/2$ 计算一次平均超额在途量 $\widehat{E}_i$，每流仅占 64 字节状态；
+% （2）控制器（§4.3）：每 $T_0/2$ 比较目标 $q_i$ 与实测 $\widehat{E}_i$，更新聚合窗口 $W_i$（及可选步调速率）以跟踪目标；
+% （3）分配器（§4.4）：在常规负载下由离线标定的单位预算给出名义目标 $q_i = a w_i$，并在持续过载推高平均 RTT 时按较慢周期自适应下调目标并压缩权重差距。
+Three per-flow modules close the control loop:
 \begin{itemize}
-\item \textbf{Period \(k-2\): keep the beginning.} Bytes sent at \(s=t_{k-2}+\delta_s\) reach age \(T_0\) at \(s+T_0=t_k+\delta_s\). They contribute to the baseline portion for the first \(\delta_s\) time units of period \(k\). Summing their contributions \(b_s\delta_s\) gives \(V_{k-2}\).
-\item \textbf{Period \(k-1\): keep the whole period.} These bytes belong to the baseline portion throughout period \(k\). Each contributes \(b_sT_0/2\), giving \((T_0/2)B_{k-1}\).
-\item \textbf{Period \(k\): keep the remainder after sending.} Bytes sent at \(s=t_k+\delta_s\) contribute \(b_s(T_0/2-\delta_s)\), giving \((T_0/2)B_k-V_k\).
+  \item \textbf{Observer (\S\ref{sec:observer}):} measures period-average excess inflight $\widehat{E}_i$ every $T_0/2$ from send and ACK events using $64$~bytes of state and $O(1)$ work per event.
+  \item \textbf{Controller (\S\ref{sec:window}):} compares $\widehat{E}_i$ against $q_i$ every $T_0/2$ and updates the logical flow's window $W_i$ (with optional pacing) to track the target.
+  \item \textbf{Allocator (\S\ref{sec:allocator}):} sets the nominal target $q_i = a w_i$ from an offline delay budget under normal load, and adapts $q_i$ over slower RTT epochs during heavy overload to bound queueing delay and prevent low-weight starvation.
 \end{itemize}
 
-Earlier transmissions have already reached the baseline age when period \(k\) begins. Denote the total baseline inflight area by \(\mathcal Y_k\):
+% 中文翻译：超额在途观测器
+\subsection{Excess-Inflight Observer}
+\label{sec:observer}
 
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/observer_principle.pdf}
+  \vspace{-1.2em}
+  % 中文翻译：常数空间超额在途观测。(a) 无排队数据包在 $T_0$ 内收到确认，不会转为超龄字节；经历交换机排队的包在跨越 $T_0$ 龄期阈值后进入超龄状态，其超龄驻留时长恰好对应排队时延。(b) 取半 baseRTT 周期（$H = T_0/2$）时，更早发出的包已超龄，而周期 $k$ 内的未超龄字节按发送周期划分为互不重叠的三批（Cohort 1–3），可由 64 字节滚动标量直接重建。
+  \caption{Constant-space observation of excess inflight. \textbf{(a)} Unqueued packets receive ACKs within baseRTT ($T_0$), whereas queued packets cross age $T_0$ and remain over-aged for their queueing duration. \textbf{(b)} Over half-baseRTT periods ($H = T_0/2$), earlier sends are already over-aged while young bytes in period $k$ partition into three disjoint send cohorts tracked by $64$~B rolling counters.}
+  \label{fig:observer-principle}
+  \vspace{-0.4em}
+\end{figure}
+
+% 中文翻译：记流 $i$ 截至时刻 $t$ 累计发出的载荷字节数为 $S_i(t)$、累计收到 ACK 确认的字节数为 $A_i(t)$（不含重传重复计数），总在途字节数为 $I_i(t) = S_i(t) - A_i(t)$。以 baseRTT $T_0$ 为分界，任一时刻的在途字节自然分成两类（图 3a）：发出尚不满 $T_0$ 的“未超龄字节”（young bytes），以及发出已满 $T_0$ 但尚未收到 ACK 的“超龄字节”（over-aged bytes）。由于不满 $T_0$ 的字节不可能收到 ACK，最近 $(t - T_0, t]$ 内发出的 $S_i(t) - S_i(t - T_0)$ 字节全部在途且均为未超龄字节；从总在途量中去掉这部分未超龄字节，就得到超龄在途量：
+Let $S_i(t)$ and $A_i(t)$ denote flow $i$'s cumulative sent and acknowledged payload bytes up to time $t$ (excluding retransmissions), so total inflight bytes are $I_i(t) = S_i(t) - A_i(t)$. Using baseRTT $T_0$ as an age threshold divides inflight data into two parts (Figure~\ref{fig:observer-principle}(a)): \emph{young bytes} sent less than $T_0$ ago, and \emph{over-aged bytes} sent at least $T_0$ ago that are still awaiting ACKs. Because no byte can be acknowledged within $T_0$, all $S_i(t) - S_i(t - T_0)$ bytes sent during $(t - T_0, t]$ are still inflight as young bytes; subtracting them from $I_i(t)$ gives the over-aged inflight volume:
 \begin{equation}
-\label{eq:design-13}
-\begin{aligned}
-\mathcal Y_k
-&=\int_{t_k}^{t_{k+1}}\big[S_i(t)-S_i(t-T_0)\big]\,dt\\
-&=V_{k-2}+\frac{T_0}{2}B_{k-1}
-  +\left(\frac{T_0}{2}B_k-V_k\right).
-\end{aligned}
+  O_i(t) = S_i(t - T_0) - A_i(t) \ge 0.
+  \label{eq:design-overaged}
 \end{equation}
 
-Subtracting this computed area from \(J_k\) leaves the excess-byte area; dividing by the fixed period length gives its average.
+% 中文翻译：由于发送端无法直接读取路径中交换机的队列长度，也无法预先知道稳态速率 $x_i$，WAFT 用超龄在途量 $O_i(t)$ 作为超额在途字节的端侧观测信号。无排队时数据包在 $T_0$ 内即可收到 ACK，不会产生超龄字节；一旦数据包在拥塞交换机处排队耗时 $D$，其往返时间变为 $T_0 + D$，从拥塞点继续在网内走满 $T_0$ 龄期后便转为超龄字节，并在收到 ACK 前持续保持超龄状态达 $D$ 时长。因此，$O_i(t)$ 在不超过 $T_0$ 的成龄延迟后直接反映沿途排过队的字节量，稳态下其时间均值跨单路径与多路径均严格等于超额在途量（$\overline{O}_i = x_i D_i = \overline{E}_i$，见附录 A.1），同时无需估计速率、无需交换机支持，且与乱序到达无关。
+Because a sender cannot read switch queues directly or know its equilibrium rate $x_i$ beforehand, WAFT uses $O_i(t)$ to observe excess inflight at the end host. Unqueued packets receive ACKs within $T_0$ and never become over-aged; packets that wait for time $D$ in switch queues take $T_0 + D$ to be acknowledged, so once they age up to $T_0$ (at most $T_0$ after entering a queue) they remain in $O_i(t)$ for duration $D$. As a result, $O_i(t)$ directly reflects bytes that experienced queueing, matches excess inflight in steady state across single-path and multipath routes ($\overline{O}_i = x_i D_i = \overline{E}_i$; Appendix~\ref{app:a-1}), and relies only on byte counters without rate estimation or switch support.
 
-\begin{lemma}[Exact Period-Average Observation]
-\label{lem:main-2}
-Let \(T_0\) be a valid lower bound on the confirmation residence of every data unit. With periods of length \(T_0/2\), the mean excess occupancy over period \(k\) is exactly
-
+% 中文翻译：若要在任意时刻直接计算 $S_i(t - T_0)$，发送端必须缓存过去整个 $T_0$ 内每个包的时间戳与大小，带来 $O(\mathrm{BDP})$ 的每流状态。但窗口控制器每周期才更新一次，只需要固定周期 $[t_k, t_{k+1})$ 上的均值 $\widehat{E}_{i,k} = \frac{1}{H}\int_{t_k}^{t_{k+1}} O_i(t)\,dt$。记周期内总在途字节的时间积分为 $J_k = \int_{t_k}^{t_{k+1}} I_i(t)\,dt$，未超龄字节的时间积分为 $Y_k$，则 $\widehat{E}_{i,k} = (J_k - Y_k)/H$。WAFT 取周期长度 $H = T_0/2$（$t_k = kH$），使 $T_0 = 2H$ 恰好跨越两个周期（图 3b），并在每周期内仅维护两个发送统计量（省略流下标 $i$）：本周期发送字节数 $B_k$ 与相对周期起点的时间矩 $V_k$：
+Evaluating $S_i(t - T_0)$ at arbitrary instants would require buffering per-packet timestamps and sizes across a full $T_0$ window ($O(\mathrm{BDP})$ state per flow). However, the controller updates once per period and needs only the period average $\widehat{E}_{i,k} = \frac{1}{H}\int_{t_k}^{t_{k+1}} O_i(t)\,dt = (J_k - Y_k)/H$, where $J_k = \int_{t_k}^{t_{k+1}} I_i(t)\,dt$ is the time integral of all inflight bytes and $Y_k$ is the time integral of young bytes during $[t_k, t_{k+1})$. Setting the period length to $H = T_0/2$ ($t_k = kH$) makes $T_0 = 2H$ span two periods (Figure~\ref{fig:observer-principle}(b)), allowing WAFT to reconstruct $Y_k$ from just two scalars per period (omitting flow index $i$): sent bytes $B_k$ and send-time moment $V_k$:
 \begin{equation}
-\label{eq:design-14}
-\boxed{\widehat E_{i,k}=\frac{J_k-\mathcal Y_k}{T_0/2}.}
+  B_k = \sum_{s \in [t_k, t_{k+1})} b_s,
+  \qquad
+  V_k = \sum_{s \in [t_k, t_{k+1})} b_s (s - t_k).
+  \label{eq:design-12}
 \end{equation}
-\end{lemma}
-
-\begin{proof} Integrating Equation~\eqref{eq:design-9} over period \(k\) gives the outstanding-byte area \(J_k\) minus the baseline inflight area \(\mathcal Y_k\) in Equation~\eqref{eq:design-13}. Dividing by \(T_0/2\) yields Equation~\eqref{eq:design-14}.
-\end{proof}
-
-The observer computes \(\mathcal Y_k\) from the three periods' aggregate statistics at each boundary, keeping history size independent of packet and path counts.
-
-\paragraph{Event-driven implementation.}
-
-Transport events drive the observer. inflight occupancy is constant between sends and acknowledgments, so the sender accumulates its area incrementally. Before processing an event at time \(t\), it adds \(I_i(t^-)(t-t_{\mathrm{last}})\) to the current area's accumulator and advances \(t_{\mathrm{last}}\). It then updates the outstanding-byte count and transmission statistics as shown in Table~\ref{tab:observer-events}.
+% 中文翻译：每个包只在一个周期内发出（$t_{k-2}$ 之前发出的包在 $t_k$ 前已满 $T_0$），因此周期 $k$ 内的未超龄字节按发送周期分为三批互不重叠的包：（1）周期 $k-1$ 发出的包在整个周期 $k$ 内均为未超龄字节，贡献面积 $H B_{k-1}$；（2）周期 $k-2$ 在偏移 $\delta_s$ 处发出的包在周期 $k$ 的前 $\delta_s$ 时段内为未超龄字节，贡献 $\sum b_s \delta_s = V_{k-2}$；（3）周期 $k$ 在偏移 $\delta_s$ 处发出的包在剩余 $H - \delta_s$ 时段内为未超龄字节，贡献 $\sum b_s(H - \delta_s) = H B_k - V_k$。三批包虽然在时间上同时在途，但包集合彼此互斥，直接相加即得 $Y_k = V_{k-2} + H B_{k-1} + (H B_k - V_k)$，从而给出零近似误差的周期均值（证明见附录 C.1）：
+Because each packet is sent in only one period (packets sent before $t_{k-2}$ are already over-aged by $t_k$), young bytes during period $k$ partition into three disjoint send cohorts: packets sent in period $k - 1$ stay young throughout period $k$ and contribute $H B_{k-1}$; packets sent at offset $\delta_s$ in period $k - 2$ stay young for the first $\delta_s$ of period $k$ and contribute $\sum b_s \delta_s = V_{k-2}$; and packets sent at offset $\delta_s$ in period $k$ contribute $\sum b_s(H - \delta_s) = H B_k - V_k$. Summing the three disjoint cohorts gives $Y_k$ and the exact period average (proof in Appendix~\ref{app:c-1}):
+\begin{equation}
+  \widehat{E}_{i,k} = \frac{J_k - \big[V_{k-2} + H B_{k-1} + (H B_k - V_k)\big]}{H}.
+  \label{eq:design-14}
+\end{equation}
 
 \begin{table}[t]
-\caption{Observer updates after accumulating the outstanding-byte area.}
+\caption{Observer updates at time $t$ after accumulating $J_k \gets J_k + I_i\cdot(t - t_{\mathrm{last}})$ and setting $t_{\mathrm{last}} \gets t$.}
 \label{tab:observer-events}
-\begin{tabularx}{\columnwidth}{@{}p{0.29\columnwidth}X@{}}
+\small
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.28\columnwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
-Event & Observer operation \\
+Event & State update \\
 \midrule
-Send \(b\) bytes &
-Increase \(I_i\) and \(B_k\) by \(b\); increase \(V_k\) by \(b(t-t_k)\). \\
-Acknowledge \(b\) bytes & Decrease \(I_i\) by \(b\). \\
-End of control period & Finalize \(J_k\), compute \(\widehat E_{i,k}\) using Equation~\eqref{eq:design-14}, and rotate the fixed history. \\
+Send ($b$~bytes) &
+$I_i \gets I_i + b$;\quad $B_k \gets B_k + b$;\quad $V_k \gets V_k + b(t - t_k)$. \\
+ACK ($b$~bytes) &
+$I_i \gets I_i - b$. \\
+Tick $t_{k+1}$ &
+Compute $\widehat{E}_{i,k}$ (Eq.~\eqref{eq:design-14}), shift $(B, V)$ history by one slot, and reset $(J_{k+1}, B_{k+1}, V_{k+1}) \gets 0$. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The observer uses the transport's byte accounting: each payload byte is counted once at its original send time and released once on acknowledgment. Selective acknowledgments release out-of-order data independently of earlier sequence gaps.
+% 中文翻译：由于 $I_i(t)$ 只在发包与收到 ACK 时变化，发送端在每次事件时先累加矩形面积 $I_i \cdot (t - t_{\mathrm{last}})$，再执行表 1 中的常数步更新。整个观测器每条流仅需维护 64 字节标量状态（6 个 64 位与 4 个 32 位字段），单次事件开销为 $O(1)$，与线速和路径数无关。
+Because $I_i(t)$ is constant between send and ACK events, the sender accumulates $J_k$ incrementally on each event before applying the constant-time update in Table~\ref{tab:observer-events}. In total, the observer stores six 64-bit and four 32-bit fields ($64$~bytes per flow) and performs $O(1)$ arithmetic per event regardless of line rate or path count.
 
-The observer uses six 64-bit fields and four 32-bit fields, totaling 64 bytes of additional state per flow. Each send event, acknowledgment event, and control-period boundary requires \(O(1)\) aggregate operations. This state and processing complexity is independent of the number of paths used by the logical flow.
-
-\subsection{Weighted inflight Window Control}
+% 中文翻译：窗口控制器
+\subsection{Window Controller}
 \label{sec:window}
 
-The window controller turns occupancy error into admission updates, increasing or decreasing each flow's window to track its weighted target.
+% 中文翻译：在每个 $T_0/2$ 周期结束时，窗口控制器调整聚合发送窗口 $W_i$，使实测超额在途量 $\widehat{E}_{i,k}$ 跟踪目标 $q_i$。在稳态下（$\overline{I}_i = x_i T_0 + q_i$），单一窗口 $W_i$ 同时容纳无拥塞管道数据 $x_i T_0$ 与超额目标 $q_i$。相比直接设置开环发送速率，窗口控制具备天然的 ACK 自时钟特性，并在突发拥塞时限制最大在途字节；同时，WAFT 可选配速率为 $\min(W_i / T_0, C_{\mathrm{NIC}})$ 的发包步调（pacing），将数据包均匀分散在 $T_0$ 内发出，减少同步微突发（§3.2）。
+Every $T_0/2$, the controller adjusts the flow's aggregate window $W_i$ to drive $\widehat{E}_{i,k}$ toward the target $q_i$. At steady state ($\overline{I}_i = x_i T_0 + q_i$), $W_i$ covers both the uncongested pipe $x_i T_0$ and the excess target $q_i$. Controlling a window rather than an open-loop rate preserves ACK self-clocking and bounds inflight bytes during sudden congestion; WAFT can also pace admitted packets at $\min(W_i / T_0, C_{\mathrm{NIC}})$ to smooth micro-bursts across multipath routes (\S\ref{sec:multipath}).
 
-\paragraph{Mapping application weights to occupancy targets.}
-
-Applications assign each logical flow a positive weight \(w_i\), representing its relative allocation priority. For flows sharing an allocation domain, WAFT configures a common unit occupancy budget \(a>0\) and assigns the nominal target
-
+% 中文翻译：为防止突发拥塞导致 $\widehat{E}_{i,k} \gg q_i$ 时负向误差过大而使窗口骤降归零，控制器用 $\max(q_i, \widehat{E}_{i,k})$ 对偏差做对称归一化，并执行有界乘性更新：
+If error were normalized by $q_i$ alone, sudden congestion spikes with $\widehat{E}_{i,k} \gg q_i$ could cause large negative steps that collapse the window. WAFT instead normalizes by $\max(q_i, \widehat{E}_{i,k})$ and applies a bounded multiplicative update:
+\begin{align}
+  e_{i,k} &= \frac{q_i - \widehat{E}_{i,k}}{\max(q_i, \widehat{E}_{i,k})},
+  \label{eq:design-18} \\
+  W_{i,k+1} &= \operatorname{clip}_{[L,\, 2W_{i,k}]} \!\big(W_{i,k}[1 + g e_{i,k}]\big),
+  \label{eq:design-19}
+\end{align}
+% 中文翻译：默认增益取 $g = 0.25$，最小窗口取 $L = 1000$ 字节。由于 $e_{i,k} \in [-1, 1]$，每步更新将窗口平滑限制在 $[1 - g, 1 + g] = [0.75, 1.25]$ 倍之间，在 $\widehat{E}_i = q_i$ 处达到唯一平衡点。流体稳定性分析（附录 C.2）表明，在管道容量 $B = C T_0$、总超额目标 $Q = \sum_i q_i$ 的共享瓶颈上，流间相对份额以特征值 $\lambda_{\mathrm{share}} = 1 - g$ 收敛，总窗口以 $\lambda_{\mathrm{aggregate}} = 1 - g(B + Q)/Q$ 收敛，局部渐近稳定条件为 $0 < g < 2Q/(B + Q)$；在典型工作点 $Q = B$ 下，$g = 0.25$ 给出平缓无振荡的单调收敛。新流以线速启动，收到首个 ACK 后进入周期控制；当窗口下调至低于当前在途量时，发送端暂停发新包直至 ACK 自然排空多余在途数据。
+with default gain $g = 0.25$ and minimum window $L = 1000$~bytes. Because $e_{i,k} \in [-1, 1]$, each unconstrained step scales $W_i$ within $[0.75, 1.25]$ and settles at $\widehat{E}_i = q_i$. A fluid linearization on a shared link with pipe BDP $B = C T_0$ and total target $Q = \sum_i q_i$ (Appendix~\ref{app:c-2}) shows that relative shares contract at rate $\lambda_{\mathrm{share}} = 1 - g$ while total window perturbations evolve with $\lambda_{\mathrm{aggregate}} = 1 - g(B + Q)/Q$, ensuring local stability whenever
 \begin{equation}
-\label{eq:design-15}
-\boxed{
-q_i=aw_i.
-}
+  0 < g < \frac{2Q}{B + Q}.
+  \label{eq:design-22}
 \end{equation}
+At $Q = B$, $g = 0.25$ yields smooth, non-oscillatory convergence ($\lambda_{\mathrm{share}} = 0.75$, $\lambda_{\mathrm{aggregate}} = 0.5$). Flows start at line rate until their first ACK arrives, and simply pause new sends whenever $W_i < I_i$ until ACKs drain inflight bytes.
 
-When flows reach these targets, experience a common mean excess residence, and fully utilize the service capacity, the bandwidth-sharing result in \S\ref{sec:signal} gives
-
-\begin{equation}
-\label{eq:design-16}
-x_i=C\frac{w_i}{\sum_jw_j}.
-\end{equation}
-
-Each sender computes its target from its own weight and the configured unit budget. Competition for shared service determines the resulting rates and accounts for the aggregate competing weight.
-
-\paragraph{From an occupancy target to a sending window.}
-
-The sending window \(W_i\) limits admission of unconfirmed payload bytes. Actual outstanding occupancy \(I_i\) counts the admitted bytes awaiting confirmation, and excess occupancy \(E_i\) counts those whose age has reached \(T_0\). These quantities connect the sender's control action to the measured network residence.
-
-At a stable operating point,
-
-\begin{equation}
-\label{eq:design-17}
-\overline I_i=x_iT_0+\overline E_i.
-\end{equation}
-
-At the target, the window accommodates baseline pipeline data \(x_iT_0\) and excess data \(q_i\). WAFT adjusts \(W_i\) using measured excess occupancy \(\widehat E_i\) as feedback.
-
-At each inner-loop period boundary, the sender computes the normalized occupancy error
-
-\begin{equation}
-\label{eq:design-18}
-e_{i,k}
-=
-\frac{q_i-\widehat E_{i,k}}
-{\max(q_i,\widehat E_{i,k})},
-\end{equation}
-
-and updates its aggregate window according to
-
-\begin{equation}
-\label{eq:design-19}
-\boxed{
-W_{i,k+1}
-=
-\operatorname{clip}_{[L,\,2W_{i,k}]}
-\left(
-W_{i,k}[1+g e_{i,k}]
-\right).
-}
-\end{equation}
-
-The current configuration uses \(g=0.25\) and a minimum payload window \(L=1000\) bytes.
-
-The occupancy error determines the update direction: occupancy below the target increases the window, and occupancy above the target decreases it. Normalization bounds \(e_{i,k}\) within \([-1,1]\), so the unconstrained multiplicative step lies between \(1-g\) and \(1+g\), or 0.75 and 1.25 with \(g=0.25\). At an interior fixed point with inactive clipping, the update vanishes precisely when
-
-\begin{equation}
-\label{eq:design-20}
-\widehat E_i=q_i.
-\end{equation}
-
-The fixed point therefore satisfies the occupancy target used by the allocation principle.
-
-Each window update governs admission of subsequent data. If the new window falls below actual outstanding occupancy, the sender pauses admission until acknowledgments drain enough data. All packets of a logical flow share this window and observer across their selected paths. Optional pacing based on the baseline RTT schedules the admitted packets. Periodic feedback starts after the first valid confirmation; the underlying transport handles startup and loss recovery.
-
-\paragraph{Adapting to contention.}
-
-Occupancy feedback adapts admission to changes in contention. Additional traffic that increases a flow's residence raises \(\widehat E_i\), producing a negative error and reducing its window. As contention recedes and occupancy falls below the target, the controller expands the window to use the available bandwidth. Each sender makes these adjustments from its local observations.
-
-The following local stability result guides gain selection.
-
-\begin{proposition}[Local Stability under Quasi-Static Common Service]
-\label{prop:main-2}
-Consider \(n\) continuously backlogged flows sharing a single capacity \(C\) and a common baseline RTT \(T_0\). Suppose each control update observes the exact fluid equilibrium corresponding to the current windows, every window is fully utilized, and clipping is inactive. Let
-
-\[
-B=CT_0,\qquad Q=\sum_iq_i.
-\]
-
-The positive equilibrium has aggregate window \(S^\star=B+Q\). The linearized window dynamics have eigenvalues
-
-\begin{equation}
-\label{eq:design-21}
-\lambda_{\mathrm{share}}=1-g,
-\qquad
-\lambda_{\mathrm{aggregate}}
-=1-g\frac{B+Q}{Q}.
-\end{equation}
-
-The linearized dynamics are asymptotically stable if and only if
-
-\begin{equation}
-\label{eq:design-22}
-\boxed{
-0<g<\frac{2Q}{B+Q}.
-}
-\end{equation}
-\end{proposition}
-
-\begin{proof}[Proof sketch] Let \(S=\sum_iW_i>B\). At the quasi-static fluid equilibrium,
-
-\[
-x_i=\frac{CW_i}{S},
-\qquad
-E_i(W)=W_i\left(1-\frac{B}{S}\right).
-\]
-
-The conditions \(E_i=q_i\) yield \(S^\star=B+Q\) and \(W_i^\star=(B+Q)q_i/Q\). Linearizing Equation~\eqref{eq:design-19} around this point separates perturbations of the relative window shares from perturbations of the total window. Their eigenvalues are given in Equation~\eqref{eq:design-21}. Requiring both eigenvalue magnitudes to be below one gives Equation~\eqref{eq:design-22}. Appendix~\ref{app:e-3} derives the full Jacobian.
-\end{proof}
-
-At the reference operating point \(Q=B\), the configured gain \(g=0.25\) gives \(\lambda_{\mathrm{share}}=0.75\) and \(\lambda_{\mathrm{aggregate}}=0.5\), placing both modes inside the local stability region of the quasi-static fluid model.
-
-\subsection{Occupancy Budget Configuration}
+% 中文翻译：目标分配器：参数标定与过载保护
+\subsection{Target Allocator}
+\label{sec:allocator}
+\label{sec:protection}
 \label{sec:budget}
 
-The unit budget \(a\) sets the excess occupancy per unit weight; application weights set the desired relative shares. Competing flows in an allocation service domain use the same \(a\), so configuration sets their common occupancy scale while preserving the weight ratios in Equation~\eqref{eq:design-15}.
-
-In a continuously utilized common service domain with capacity \(C\), the relationship derived in \S\ref{sec:signal} gives
-
+% 中文翻译：目标分配器负责根据应用权重 $w_i$ 设定超额在途目标 $q_i$，包含部署时的基础参数确定与运行时的过载自适应两部分。在常规负载下，分配器直接采用名义目标 $q_i = a w_i$。参数 $a$ 在部署时按期望的常规平均排队时延 $D_{\mathrm{ref}}$（例如取 $D_{\mathrm{ref}} = T_0$）、计划并发总权重 $\Omega_{\mathrm{plan}}$ 与瓶颈容量 $C$ 离线设定：
+The allocator maps each flow's weight $w_i$ to its active target $q_i$, combining offline parameter selection with runtime overload adaptation. Under normal load, the allocator uses the nominal target $q_i = a w_i$, where the constant $a$ is chosen offline from a desired normal queueing delay $D_{\mathrm{ref}}$ (e.g., $D_{\mathrm{ref}} = T_0$), expected concurrent weight sum $\Omega_{\mathrm{plan}}$, and bottleneck capacity $C$:
 \begin{equation}
-\label{eq:design-23}
-D=\frac{a\Omega}{C},
-\qquad
-\Omega=\sum_iw_i,
+  a = \frac{C D_{\mathrm{ref}}}{\Omega_{\mathrm{plan}}}.
+  \label{eq:design-24}
 \end{equation}
+% 中文翻译：如附录 C.3 所示，$a$ 在很宽的区间内均能正常工作。同时，操作员配置两个平均 RTT 阈值 $T_0 + D_{\mathrm{ref}} < \beta < \gamma$：$\beta$ 在常规工作点上方留出吸收短时突发的裕量，$\gamma$ 则给定持续重度过载下的平均 RTT 上界。
+As analyzed in Appendix~\ref{app:c-3}, WAFT tolerates a wide operating range around Eq.~\eqref{eq:design-24}. Two mean-RTT thresholds $T_0 + D_{\mathrm{ref}} < \beta < \gamma$ define the protection envelope: $\beta$ leaves headroom above planned load before protection engages, and $\gamma$ bounds mean RTT under heavy overload.
 
-where \(D\) is the mean excess residence. Hence, increasing \(a\) increases the operating residence level while preserving the intended bandwidth ratios.
-
-WAFT selects \(a\) offline according to the service domain's planned capacity, expected concurrent weights, and latency objective. For a planned active-weight sum \(\Omega_{\mathrm{plan}}\) and reference mean confirmation residence \(R_{\mathrm{ref}}>T_0\), the reference budget is
-
+% 中文翻译：尽管名义目标 $q_i = a w_i$ 在常规负载波动下表现良好，但式 (4) 也揭示了其在极端扇入突发（incast）或持续重度过载（$\sum_j w_j \gg \Omega_{\mathrm{plan}}$）下的运行边界：若始终固守固定的 $q_i = a w_i$，稳态排队时延 $D = a \sum_j w_j / C$ 会随活跃总权重线性升高，并在权重跨度悬殊时将低权重短流挤压到极微小份额。为此，分配器以 $\tau_{i,k} = 2\max(\overline{R}_{i,k-1}, T_0)$ 为慢周期统计字节加权平均 RTT $\overline{R}_i$，并维护一个缩放因子 $s_i \in (0, 1]$（初值为 $1$，记配置最小权重为 $w_{\min}$）：
+While $q_i = a w_i$ works well across normal load variations, Eq.~\eqref{eq:signal-5} highlights an operating boundary during large incasts or sustained overload well beyond $\Omega_{\mathrm{plan}}$: holding $q_i = a w_i$ fixed causes standing queueing delay $D = a \sum_j w_j / C$ to grow linearly with active weight sum while squeezing low-weight short flows under wide weight disparities. To bound overload queueing gracefully, over slower epochs of length $\tau_{i,k} = 2\max(\overline{R}_{i,k-1}, T_0)$ the allocator measures byte-weighted mean RTT $\overline{R}_i$ and adjusts a scale $s_i \in (0, 1]$ (initialized to $1$, with minimum configured weight $w_{\min}$):
 \begin{equation}
-\label{eq:design-24}
-\boxed{
-a_{\mathrm{ref}}
-=
-\frac{C(R_{\mathrm{ref}}-T_0)}
-{\Omega_{\mathrm{plan}}}.
-}
+  q_i(s_i) = a w_{\min} s_i \left(\frac{w_i}{w_{\min}}\right)^{s_i}.
+  \label{eq:design-31}
 \end{equation}
-
-The default reference is \(R_{\mathrm{ref}}=2T_0\), subject to the latency headroom of the service class. Under this setting, the planned aggregate excess occupancy equals one baseline bandwidth-delay product.
-
-For service domains with several capacity constraints, the planning capacity can be derived from the expected traffic fractions. If \(p_{i\ell}\) is the planned fraction of flow \(i\)'s traffic traversing resource \(\ell\), define
-
+% 中文翻译：$s_i = 1$ 时即恢复名义目标 $a w_i$；当 $s_i$ 向 $0$ 减小时，所有流的绝对排队目标同步下降，且竞争流的稳态带宽比平滑压缩为 $(w_i / w_j)^s \to 1:1$，避免低权重流饥饿。每个慢周期结束时，发送端按实测平均 RTT 更新 $s_i$：
+At $s_i = 1$, $q_i(1) = a w_i$; reducing $s_i$ toward $0$ lowers every flow's queue target while compressing bandwidth ratios to $(w_i / w_j)^s \to 1:1$ so low-weight flows drain promptly. At the end of each epoch, the allocator updates $s_i$ via
 \begin{equation}
-\label{eq:design-25}
-s_{\mathrm{plan}}
-=
-\min_\ell
-\frac{C_\ell}{\sum_i p_{i\ell}w_i}.
+  \begin{aligned}
+    \widetilde{s}_i &= \min\!\left(1,\, \frac{s_i(\gamma - T_0)}{\max(0, \overline{R}_i - T_0) + (\gamma - \beta)s_i}\right), \\
+    s_i^{\mathrm{new}} &= s_i^{\,1 - \eta} \widetilde{s}_i^{\,\eta},
+  \end{aligned}
+  \label{eq:design-37}
 \end{equation}
-
-The capacity-feasible planning vector is \(x_i=s_{\mathrm{plan}}w_i\), yielding
-
-\[
-a_{\mathrm{ref}}
-=
-s_{\mathrm{plan}}(R_{\mathrm{ref}}-T_0).
-\]
-
-WAFT uses these capacity and traffic estimates to configure the budget at deployment time.
-
-The budget also sets the resolution of occupancy tracking. Packet granularity, window quantization, and control dynamics produce absolute deviations from the target. For a calibrated bound \(b_i\) on flow \(i\)'s absolute mean-occupancy tracking deviation, a relative deviation target \(\epsilon_q\) requires
-
-\begin{equation}
-\label{eq:design-26}
-a\ge
-\max_i\frac{b_i}{\epsilon_qw_i}.
-\end{equation}
-
-Increasing \(a\) reduces the relative effect of absolute tracking deviations and increases excess residence according to Equation~\eqref{eq:design-23}. Allocation precision and latency headroom jointly determine its operating range.
-
-The normal-service RTT boundary \(\beta\) introduced below provides a further configuration constraint. With planned minimum effective capacity \(C_{\min}\), a headroom allowance \(h\), and planned weight \(\Omega_{\mathrm{plan}}\), the normal operating point is selected to satisfy
-
-\begin{equation}
-\label{eq:design-27}
-T_0+\frac{a\Omega_{\mathrm{plan}}}{C_{\min}}+h
-\le\beta.
-\end{equation}
-
-This constraint reserves delay headroom for nominal weighted service. The protection loop adapts the budget when sustained contention exceeds this operating range.
-
-\subsection{RTT-Guided Congestion Protection}
-\label{sec:protection}
-
-The protection loop addresses the occupancy growth and uneven service that arise during heavy contention. Nominal budgets \(q_i=aw_i\) grow with the active weight sum, so large incasts or sustained overload can push excess residence beyond the planned range. Large weight differences also assign small shares to low-weight transfers. For short low-weight incast transfers, increasing their relative service can accelerate completion and remove transient competitors from the bottleneck.
-
-RTT-guided protection reduces occupancy targets and compresses weight differences as congestion increases. It updates the targets on a slower timescale, and the existing window controller tracks them.
-
-\paragraph{RTT-based congestion assessment.}
-
-WAFT configures two mean RTT thresholds,
-
-\begin{equation}
-\label{eq:design-28}
-T_0<\beta<\gamma,
-\end{equation}
-
-where \(\beta\) sets the normal weighted-service boundary and \(\gamma\) sets the asymptotic mean-RTT objective of protection. Both thresholds are configured time values.
-
-For each protection epoch, the sender computes a byte-weighted mean RTT from valid samples:
-
-\begin{equation}
-\label{eq:design-29}
-\overline R_{i,k}
-=
-\frac{\sum_j b_jR_j}{\sum_jb_j},
-\end{equation}
-
-where \(b_j\) denotes the newly confirmed unique payload bytes represented by sample \(j\). The sender excludes samples whose first-transmission timestamps are ambiguous after retransmission. The epoch duration is
-
-\begin{equation}
-\label{eq:design-30}
-\tau_{i,k}
-=
-2\max(\overline R_{i,k-1},T_0),
-\end{equation}
-
-initialized using the first valid RTT observation. This loop runs more slowly than the \(T_0/2\) window controller. When an epoch contains no valid samples, the budget scale is held unchanged.
-
-The thresholds define reduction and recovery: RTT above \(\beta\) starts protection at the nominal scale, RTT below \(\beta\) restores compressed budgets, and RTT at or above \(\gamma\) reduces every positive scale. Between the thresholds, the current scale determines the update direction, as derived below.
-
-\paragraph{Joint compression of occupancy and weight differences.}
-
-The service class configures a weight range
-
-\[
-0<w_{\min}\le w_i\le w_{\max}.
-\]
-
-Each flow maintains a protection scale \(s_i\in(0,1]\), initially \(s_i=1\). Let \(u_i=w_i/w_{\min}\ge1\). WAFT replaces the nominal occupancy target with
-
-\begin{equation}
-\label{eq:design-31}
-\boxed{
-q_i(s_i)
-=
-aw_{\min}s_i u_i^{s_i}.
-}
-\end{equation}
-
-Reducing the scale lowers the occupancy target and, across flows with a common scale, narrows the bandwidth ratios.
-
-At \(s_i=1\), it reproduces the nominal target \(q_i=aw_i\). Its derivative is
-
-\begin{equation}
-\label{eq:design-32}
-\frac{dq_i}{ds_i}
-=
-aw_{\min}u_i^{s_i}
-\big(1+s_i\ln u_i\big)>0.
-\end{equation}
-
-Thus, reducing a flow's \(s_i\) lowers its absolute occupancy target. Reducing the participating flows' scales lowers their aggregate budget.
-
-For competing flows with common mean excess residence, a common protection scale \(s\), and accurate occupancy tracking,
-
-\begin{equation}
-\label{eq:design-33}
-\boxed{
-\frac{x_i}{x_j}
-=
-\frac{q_i(s)}{q_j(s)}
-=
-\left(\frac{w_i}{w_j}\right)^s.
-}
-\end{equation}
-
-The exponent \(s\) moves allocation smoothly from the configured weighted shares at \(s=1\) toward equal shares as \(s\) approaches zero. A weight ratio of 4 becomes a bandwidth ratio of 2 at \(s=0.5\) and approximately 1.15 at \(s=0.1\). In Equation~\eqref{eq:design-31}, the common factor \(s\) reduces occupancy, while the exponent compresses the ratios and increases the relative service of low-weight flows.
-
-For \(N\) backlogged flows and \(U=w_{\max}/w_{\min}\), the same common-service model provides
-
-\begin{equation}
-\label{eq:design-34}
-\frac{x_i}{C/N}
-=
-\frac{Nu_i^s}{\sum_ju_j^s}
-\ge U^{-s}.
-\end{equation}
-
-Thus, decreasing \(s\) improves a lower bound on each flow's service relative to equal sharing. This bound quantifies the relative service of low-weight incast transfers sharing capacity with higher-weight flows.
-
-\paragraph{Smooth budget-scale updates.}
-
-Define the normalized excess RTT and threshold parameters
-
-\begin{equation}
-\label{eq:design-35}
-z_{i,k}
-=
-\max\left(0,\frac{\overline R_{i,k}}{T_0}-1\right),
-\quad
-G=\frac{\gamma-T_0}{T_0},
-\quad
-\Delta=\frac{\gamma-\beta}{T_0}.
-\end{equation}
-
-At the end of each valid protection epoch, WAFT computes a candidate scale
-
-\begin{equation}
-\label{eq:design-36}
-\widetilde s_{i,k}
-=
-\min\left(
-1,\frac{s_{i,k}G}{z_{i,k}+\Delta s_{i,k}}
-\right)
-\end{equation}
-
-and applies a geometric update
-
-\begin{equation}
-\label{eq:design-37}
-\boxed{
-s_{i,k+1}
-=
-s_{i,k}^{\,1-\eta}
-\widetilde s_{i,k}^{\,\eta}.
-}
-\end{equation}
-
-Here \(0<\eta\le1\) is the budget-layer adjustment gain. For the configured weight range \(U\), the sufficient gain bound
-
-\begin{equation}
-\label{eq:design-38}
-0<\eta\le
-\min\left\{\frac12,\frac{1}{1+\ln U}\right\}
-\end{equation}
-
-also supports the quasi-static local stability result of the budget layer.
-
-The current scale sets the RTT boundary between reduction and recovery. For an interior scale \(s_i<1\), the budget decreases when
-
-\begin{equation}
-\label{eq:design-39}
-\overline R_i>\gamma-(\gamma-\beta)s_i,
-\end{equation}
-
-and increases when the inequality is reversed. At \(s_i=1\), this adjustment begins as soon as the measured mean RTT exceeds \(\beta\). When the mean RTT reaches \(\gamma\), any positive scale is reduced further. As RTT recovers, the budget returns continuously toward its nominal weighted target.
-
-Each outer-loop update installs \(q_i(s_{i,k+1})\), and the inner controller tracks this target from its current window using Equation~\eqref{eq:design-19}. Each sender computes the update from its local scale and RTT statistics.
-
-\paragraph{Protection equilibrium.}
-
-The quasi-static common-service model characterizes the mean RTT reached under sustained overload.
-
-\begin{proposition}[Equilibrium under Sustained Overload]
-\label{prop:main-3}
-Consider a fully utilized common service domain with capacity \(C\), common baseline RTT \(T_0\), exact occupancy tracking, and a common protection scale \(s\). Let
-
-\[
-K(s)=\sum_i u_i^s,
-\qquad
-R_{\mathrm{nom}}
-=
-T_0+\frac{a\sum_iw_i}{C}.
-\]
-
-If \(R_{\mathrm{nom}}\le\beta\), the nominal scale \(s=1\) is the normal operating equilibrium. If \(R_{\mathrm{nom}}>\beta\), the quasi-static budget model has a unique interior protection equilibrium \(s^\star\in(0,1)\), with
-
-\begin{equation}
-\label{eq:design-40}
-\boxed{
-\beta<R^\star<\gamma.
-}
-\end{equation}
-\end{proposition}
-
-\begin{proof}[Proof sketch] Under common residence and accurate occupancy tracking,
-
-\begin{equation}
-\label{eq:design-41}
-x_i=C\frac{u_i^s}{K(s)},
-\qquad
-R=T_0+\frac{aw_{\min}}{C}sK(s).
-\end{equation}
-
-An interior fixed point of Equation~\eqref{eq:design-37} satisfies
-
-\[
-R=\gamma-(\gamma-\beta)s.
-\]
-
-Combining the two relations gives
-
-\begin{equation}
-\label{eq:design-42}
-F(s):=
-\frac{aw_{\min}}{C}sK(s)
-+(\gamma-\beta)s
-=\gamma-T_0.
-\end{equation}
-
-Here \(F(0)=0\), and \(R_{\mathrm{nom}}>\beta\) implies \(F(1)>\gamma-T_0\). Moreover,
-
-\[
-F'(s)
-=
-\frac{aw_{\min}}{C}
-\sum_i u_i^s(1+s\ln u_i)
-+(\gamma-\beta)>0.
-\]
-
-Hence a unique solution lies in \((0,1)\). Substituting it into the fixed-point RTT relation establishes \(\beta<R^\star<\gamma\).
-\end{proof}
-
-For a fixed weight mix replicated within the quasi-static common-service model, increasing competition drives the equilibrium scale toward zero, the rate ratios toward one, and the equilibrium mean RTT toward \(\gamma\). Appendix~\ref{app:f-4} proves this scaling result.
-
-The protection layer adds a constant number of fields for scale, epoch timing, valid confirmed-byte counts, and RTT accumulation. The same observer and window controller track the resulting targets throughout normal service and overload.
+% 中文翻译：其中 $\eta$ 控制平滑步长。只要 $\overline{R}_i$ 高于边界 $\gamma - (\gamma - \beta)s_i$，$s_i$ 便单调下调；拥塞消退（$\overline{R}_i \le \beta$）后则平滑恢复至 $1$。共享同一瓶颈的发送端观测到相同的平均 RTT，无需流间通信即可自动收敛到同一尺度 $s^\star$，使稳态平均 RTT 严格保持在 $\gamma$ 以下（唯一性与稳定性证明见附录 D）。
+where $\eta$ controls adjustment speed. Whenever $\overline{R}_i > \gamma - (\gamma - \beta)s_i$, $s_i$ steps down; once congestion clears ($\overline{R}_i \le \beta$), $s_i$ recovers smoothly to $1$. Contenders sharing a bottleneck observe the same mean RTT and converge without coordination to a common scale $s^\star$ that keeps equilibrium RTT strictly below $\gamma$ (proofs in Appendix~\ref{app:d}).

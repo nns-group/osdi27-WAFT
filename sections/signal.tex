@@ -1,135 +1,126 @@
-\section{Bandwidth Allocation via Excess Inflight}
+% =========================================================================
+% Section 3: Allocation Principle: In-Network Backlog Control
+% =========================================================================
+% 中文翻译：分配原理：基于网内积压控制的带宽分配
+\section{Allocation Principle: In-Network Backlog Control}
 \label{sec:signal}
 
-Excess inflight occupancy measures the data that remain unconfirmed beyond a baseline round-trip time. This flow-level quantity links aggregate resource residence to throughput. We derive the conservation identity, use it to establish bandwidth shares, and extend the result to multipath service.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/signal_opt1_composite.pdf}
+  \vspace{-1.2em}
+  % 中文翻译：WAFT 的带宽分配原理（省略号 $\cdots$ 表示多跳路径段）。(a) 单瓶颈网络中，从总在途字节中剥离无拥塞管道部分（$r_i T_{0,i}$）即可得到流在瓶颈交换机处的稳态网内积压（$Q_i = r_i d$），共享 FIFO 排队时延 $d$ 直接将积压比例转化为速率比例。(b) 多路径多跳网络中，即便各交换机内的包分布互不相同，多路径负载均衡仍倾向于使各层并行交换机的排队时延保持相近（端到端路径排队时延 $D_p \approx D$），因此跨所有路径与跳数汇总的网内积压 $Q_i = \sum_p Q_{i,p} \approx r_i D$ 仍与逻辑流总速率 $r_i$ 近似成正比。
+  \caption{Allocation principle of WAFT (dots $\cdots$ denote multi-hop stages). \textbf{(a)} In a single-bottleneck network, separating the uncongested pipe ($r_i T_{0,i}$) from total inflight bytes leaves the flow's steady-state in-network backlog at the bottleneck switch ($Q_i = r_i d$), so a shared FIFO queueing delay $d$ translates backlog ratios directly into rate ratios. \textbf{(b)} In a multi-stage multipath network, even when per-switch packet mixes differ, load balancing tends to keep queueing delays balanced across parallel switches at each stage ($D_p \approx D$), keeping summed in-network backlog $Q_i = \sum_p Q_{i,p} \approx r_i D$ proportional to aggregate rate $r_i$.}
+  \label{fig:signal-principle}
+  \vspace{-0.5em}
+\end{figure*}
 
-\subsection{Excess inflight and Network Residence}
+% 中文翻译：为了简洁且工作保持地表达 §2.2 中多样的应用带宽分配需求，WAFT 为每条逻辑流 $i$ 暴露一个相对权重 $w_i > 0$ 作为分配接口，无需在网络内部嵌入业务语义。然而，在不借助交换机支持或全局协调的前提下，发送端难以实时获知远端瓶颈容量、活跃竞争流权重以及动态路径分流比例，因而很难直接求解目标发送速率。WAFT 不去直接计算发送速率，而是通过控制每条流在交换机队列中的**网内积压**（in-network backlog）来实现带宽分配（图 1）。为严谨分析其动力学与平衡性质，本节采用连续**流体流模型**（fluid-flow model），将流建模为连续速率 $r_i$、将交换机队列建模为连续字节积压 $Q_i$；离散报文传输、发包步调以及发送端如何在不读取交换机队列的情况下估计 $Q_i$ 将在 §4 与附录中展开。下文按“单路径单瓶颈 $\to$ 单路径多瓶颈 $\to$ 多路径多瓶颈”逐步阐明这一原理。
+To express the diverse bandwidth allocation policies in \S\ref{sec:background-wba} cleanly and work-conservingly without embedding application semantics inside the network, WAFT exposes a per-flow relative weight $w_i > 0$ as its allocation interface. Directly solving for target sending rates at endpoints is difficult without switch support or global coordination, because a sender does not know remote bottleneck capacities, active competitors' weights, or shifting path splits at runtime. Rather than solving for explicit rates, WAFT regulates each flow's \emph{in-network backlog}---the bytes it holds buffered in switch queues (Figure~\ref{fig:signal-principle}). To analyze the dynamics and equilibrium rigorously, this section adopts the standard continuous \emph{fluid-flow model}, modeling each flow by its rate $r_i$ and its queued data as a continuous byte backlog $Q_i$; discrete packetization, pacing, and sender-side backlog estimation are developed in \S\ref{sec:design} and the appendices. We present the principle progressively from single-path single-bottleneck to single-path multi-bottleneck, and finally to multipath multi-bottleneck networks.
+
+% 中文翻译：单路径单瓶颈网络
+\subsection{Single-Path, Single-Bottleneck Networks}
+\label{sec:single}
 \label{sec:residence}
-
-A continuously transmitting flow maintains outstanding data to fill the network pipeline. Even without congestion, its packets remain inflight for a baseline round-trip time. At throughput \(x\), this baseline pipeline accounts for an average of \(xT_0\) bytes, where \(T_0\) is a lower bound on the flow's first-transmission-to-confirmation time. Additional network residence causes some data to remain unconfirmed beyond this baseline, creating an \emph{excess} component of inflight occupancy.
-
-We define the flow's excess inflight occupancy \(E(t)\) as the amount of its outstanding data whose age has reached \(T_0\). Let \(S(t)\) and \(A(t)\) denote the cumulative uniquely first-transmitted and uniquely confirmed payload bytes, respectively. Since data first transmitted within the preceding \(T_0\) cannot yet have been confirmed, the excess occupancy is
-
-\begin{equation}
-\label{eq:signal-1}
-\boxed{
-E(t)=S(t-T_0)-A(t).
-}
-\end{equation}
-
-The quantity \(E(t)\) is defined over the entire logical flow. It captures data residence across all paths using aggregate sending and acknowledgment information, independently of packet-path identities.
-
-\begin{lemma}[Excess inflight Conservation]
-\label{lem:main-1}
-For a stable flow with long-term unique-payload throughput \(x\) and byte-weighted mean confirmation residence \(T\), the time-average excess occupancy satisfies
-
-\begin{equation}
-\label{eq:signal-2}
-\boxed{
-\overline E=xD,
-\qquad D=T-T_0,
-}
-\end{equation}
-
-provided the long-term averages exist and boundary effects vanish.
-\end{lemma}
-
-\begin{proof}[Proof sketch] Each uniquely transmitted byte contributes to excess occupancy for the portion of its confirmation residence exceeding \(T_0\). Summing these byte-time contributions and averaging over a sufficiently long interval gives Equation~\eqref{eq:signal-2}. Appendix~\ref{app:a} provides the complete proof.
-\end{proof}
-
-The identity decomposes average outstanding data into baseline pipeline occupancy and excess occupancy:
-
-\begin{equation}
-\label{eq:signal-3}
-\overline I=xT_0+\overline E.
-\end{equation}
-
-In the loss-free operating region, residence beyond the baseline primarily reflects network queueing and supplies a flow-level signal for bandwidth sharing.
-
-\subsection{Occupancy and Bandwidth Shares}
 \label{sec:shares}
 
-We now consider multiple backlogged flows, indexed by \(i\), sharing a bottleneck of capacity \(C\). Assume work-conserving service and a common mean excess residence \(D>0\), as at a FIFO bottleneck with a constant positive fluid queue. Lemma~\ref{lem:main-1} then gives
+% 中文翻译：先看图 1(a) 所示的单路径单瓶颈场景：来自不同发送端的持续流共享一条容量为 $C$ 的瓶颈链路及其工作保持的 FIFO 出口队列。设流 $i$ 的无拥塞基准往返时延为 $T_{0,i}$，发送速率为 $r_i(t)$，其在瓶颈队列中占有的网内积压为 $Q_i(t)$，瓶颈总积压为 $Q(t) = \sum_j Q_j(t)$。当总到达速率超过链路容量时，队列积压随之增长（$dQ/dt = \sum_j r_j(t) - C > 0$），共享排队时延 $d(t) = Q(t)/C$ 相应抬升；当总到达速率低于 $C$ 时，队列排空且 $d(t)$ 下降。
+Consider first the single-bottleneck network in Figure~\ref{fig:signal-principle}(a), where persistent flows from distributed senders share a bottleneck link of capacity $C$ and its work-conserving FIFO egress queue. Let flow $i$ have uncongested baseline RTT $T_{0,i}$, sending rate $r_i(t)$, and in-network backlog $Q_i(t)$ at the bottleneck switch, with aggregate queue $Q(t) = \sum_j Q_j(t)$. When aggregate arrival rate exceeds link capacity, the queue grows ($dQ/dt = \sum_j r_j(t) - C > 0$) and the shared queueing delay $d(t) = Q(t)/C$ rises; when aggregate arrival rate falls below $C$, the queue drains and $d(t)$ decreases.
 
+% 中文翻译：WAFT 为每条流设定与其权重成正比的网内积压目标：
+WAFT assigns each flow a target in-network backlog proportional to its weight:
 \begin{equation}
-\label{eq:signal-4}
-x_i=\frac{\overline E_i}{D},
-\qquad
-\frac{x_i}{x_j}=\frac{\overline E_i}{\overline E_j}.
+  q_i = a w_i,
+  \label{eq:signal-budget}
+\end{equation}
+% 中文翻译：其中 $a > 0$ 为全局固定的单位权重积压预算（每单位权重对应的字节数）。每个发送端在本地独立调节发送窗口，使 $Q_i(t)$ 跟踪目标 $q_i$：当 $Q_i(t) < q_i$ 时扩窗注入更多字节，当 $Q_i(t) > q_i$ 时缩窗放缓发送。这一局部控制规则通过共享排队时延 $d(t)$ 自发耦合所有竞争流。例如，假设权重为 $w_1 = 2$（目标 $2a$）的流 1 与权重为 $w_2 = 1$（目标 $a$）的流 2 初始均以等权速率 $C/2$ 跑满瓶颈链路。此时流 1 的积压低于目标 $2a$，遂扩窗向饱和链路注入更多字节，推高瓶颈总队列与共享排队时延 $d(t)$；随着 $d(t)$ 上升，流 2 在队列中滞留的字节 $Q_2(t)$ 超过其目标 $a$，促使流 2 缩窗让出容量，直至流 1 升至 $2a$、流 2 回落至 $a$。反之，若有流完成退出或调低权重，$d(t)$ 随之下降，其余活跃流的积压暂时低于各自目标，便会立即扩窗回收空出的全部带宽。
+where $a > 0$ is a fixed unit backlog budget (bytes per unit weight). Each sender independently adjusts its sending window to keep $Q_i(t)$ at $q_i$, expanding its window when $Q_i(t) < q_i$ and shrinking it when $Q_i(t) > q_i$. This local rule couples all competing senders implicitly through the shared queueing delay $d(t)$. For example, suppose Flow~1 ($w_1 = 2$, target $2a$) and Flow~2 ($w_2 = 1$, target $a$) initially share a saturated link equally at $C/2$. Seeing $Q_1(t) < 2a$, Flow~1 expands its window and injects additional bytes; because the link is saturated, the extra fluid raises $Q(t)$ and the shared queueing delay $d(t)$. As $d(t)$ rises, Flow~2's backlog $Q_2(t)$ exceeds its target $a$, prompting Flow~2 to shrink its window and yield capacity until Flow~1 reaches $2a$ and Flow~2 settles back at $a$. Conversely, when a flow departs or lowers its weight, $d(t)$ falls, leaving remaining flows below their targets so they promptly expand to reclaim the freed capacity.
+
+% 中文翻译：在无丢包的流体稳态下，流 $i$ 以恒定速率 $r_i$ 发送，往返时延为 $R_i = T_{0,i} + d$。由流体守恒（离散字节级严格证明见附录 A.1），流 $i$ 的总在途字节 $I_i = r_i R_i$ 分解为无拥塞管道字节与瓶颈网内积压两部分：
+In a lossless fluid steady state, flow $i$ transmits at constant rate $r_i$ with round-trip time $R_i = T_{0,i} + d$. By fluid conservation (formalized at the discrete byte level in Appendix~\ref{app:a-1}), its total inflight volume $I_i = r_i R_i$ decomposes into the uncongested pipe volume and its in-network backlog:
+\begin{equation}
+  I_i = r_i T_{0,i} + Q_i,
+  \qquad
+  Q_i = r_i d.
+  \label{eq:signal-2}
+\end{equation}
+% 中文翻译：当竞争形成非空常驻队列（$d > 0$）时，工作保持的 FIFO 队列对所有竞争流施加相同的排队时延 $d$。由 $Q_i = r_i d$ 可得 $r_i = Q_i / d$：直观上看，每隔时间 $d$ 瓶颈链路恰好将整个队列排空一轮，流 $i$ 在这一轮中发出的字节数正是它在队列中占有的积压 $Q_i$。因此，稳态下任意两条流的速率之比直接等于其网内积压之比：
+When contention forms a standing queue ($d > 0$), the work-conserving FIFO queue imposes the same queueing delay $d$ on all contending flows. Rearranging Eq.~\eqref{eq:signal-2} gives $r_i = Q_i / d$: intuitively, every $d$ time units the link drains one full queue, delivering the $Q_i$ bytes that flow $i$ held there. Steady-state rates are therefore directly proportional to in-network backlogs:
+\begin{equation}
+  \frac{r_i}{r_j} = \frac{Q_i}{Q_j}.
+  \label{eq:signal-4}
+\end{equation}
+% 中文翻译：当所有持续流维持 $Q_i = q_i = a w_i$ 且链路饱和（$\sum_j r_j = C$）时，对 $r_j d = q_j$ 求和即得唯一平衡速率与排队时延：
+When persistent flows hold $Q_i = q_i = a w_i$ and saturate the link ($\sum_j r_j = C$), summing $r_j d = q_j$ across flows yields the unique equilibrium:
+\begin{equation}
+  r_i = C \frac{q_i}{\sum_j q_j} = C \frac{w_i}{\sum_j w_j},
+  \qquad
+  d = \frac{\sum_j q_j}{C} = \frac{a \sum_j w_j}{C}.
+  \label{eq:signal-5}
 \end{equation}
 
-Under common excess residence, relative excess occupancies determine relative bandwidth shares. For example, two flows maintaining excess occupancies in a ratio of 1:3 at a fully utilized 20-Gbps bottleneck receive bandwidth shares of 5 and 15 Gbps.
+% 中文翻译：式 (2)–(4) 体现出三项重要性质。第一，无拥塞与竞争区间的自然衔接：当总需求低于链路容量时队列保持为空（$d = 0$），各流按应用需求或网卡线速传输；一旦竞争起队（$d > 0$），共享排队时延 $d$ 自动完成全局归一化，发送端在运行时仅需跟踪本地目标 $q_i = a w_i$，无需知晓 $C$ 或 $\sum_j w_j$（常数 $a$ 控制常规排队标尺，而极端扇入下 $d$ 随总权重升高的边界将在 §4.4 通过慢外环约束）。第二，天然适应基线 RTT（$T_{0,i}$）异构性：竞争同一瓶颈的流可能具有不同的无拥塞基线往返时延（例如同机架流与跨机架流 $T_{0,i} \neq T_{0,j}$）。由于 WAFT 从总在途量 $I_i$ 中剥离了各流自身的无拥塞管道项 $r_i T_{0,i}$、仅控制网内积压 $Q_i$，式 (4) 中的平衡速率完全不受 $T_{0,i}$ 影响；反之，若直接控制总在途量（$I_i = q_i$），高速流或长 RTT 流较大的管道项 $r_i T_{0,i}$ 会挤占配额并显著扭曲带宽比例（附录 A.2）。第三，发送端无法直接读取交换机队列，§4.2 将展示如何仅凭本地收发计数精确估计 $Q_i$。
+Equations~\eqref{eq:signal-2}--\eqref{eq:signal-5} highlight three key properties. First, when aggregate demand is below $C$, the queue remains empty ($d = 0$) and flows transmit at their demand or NIC limits; once contention builds a standing queue ($d > 0$), $d$ automatically normalizes rates globally so each sender tracks only its local target $q_i = a w_i$ at runtime without knowing $C$ or $\sum_j w_j$. The constant $a$ sets the normal queueing scale, while \S\ref{sec:allocator} bounds $d$ if extreme fan-in drives $\sum_j w_j$ far beyond planned load. Second, separating the uncongested pipe $r_i T_{0,i}$ from $I_i$ makes equilibrium shares \emph{invariant to heterogeneous baseRTTs}: even when flows sharing a bottleneck have different baseline RTTs ($T_{0,i} \neq T_{0,j}$, such as intra-rack and cross-rack flows), controlling $Q_i = a w_i$ yields rates in Eq.~\eqref{eq:signal-5} completely independent of $T_{0,i}$. By contrast, regulating total inflight bytes ($I_i = q_i$) lets the pipe term $r_i T_{0,i}$ consume the budget of faster or longer-RTT flows and skews shares away from $w_i : w_j$ (Appendix~\ref{app:a-2}). Third, although senders cannot inspect switch queues directly, \S\ref{sec:observer} shows how they estimate $Q_i$ locally without switch support.
 
-\begin{proposition}[Bandwidth Allocation through Excess Occupancy]
-\label{prop:main-1}
-Consider a set of continuously backlogged flows sharing a service domain with effective capacity \(C\). Suppose the flows experience a common mean excess residence \(D>0\), their average excess occupancies reach positive targets \(q_i\), and the service domain is fully utilized. Then
+% 中文翻译：单路径多瓶颈网络
+\subsection{Single-Path, Multi-Bottleneck Networks}
+\label{sec:multi-bottleneck}
 
+% 中文翻译：在更一般的数据中心网络中，不同流经过不同的链路集合，且单条路径上可能串联多个拥塞瓶颈。设流 $i$ 沿单一路径 $p_i$ 经过链路集合 $\{\ell \in p_i\}$，每条链路 $\ell$ 容量为 $C_\ell$、稳态流体排队时延为 $d_\ell \ge 0$。在工作保持的流体网络中，任何未饱和链路排空队列（$d_\ell = 0$），只有饱和链路维持正的排队时延，满足互补松弛条件 $d_\ell \big(C_\ell - \sum_{i:\,\ell \in p_i} r_i\big) = 0$。
+In general datacenter networks, flows traverse different sets of links and a single path may cross multiple congested bottlenecks in series. Suppose each flow $i$ follows a single path $p_i$ traversing links $\ell \in p_i$, where link $\ell$ has capacity $C_\ell$ and steady-state fluid queueing delay $d_\ell \ge 0$. In a work-conserving fluid network, unsaturated links drain to empty queues ($d_\ell = 0$) while saturated links sustain $d_\ell \ge 0$, obeying complementary slackness: $d_\ell \big(C_\ell - \sum_{i:\,\ell \in p_i} r_i\big) = 0$.
+
+% 中文翻译：流 $i$ 的流量依次经过路径 $p_i$ 上的每个交换机队列，因此在稳态下，流 $i$ 在整条路径上累计的网内积压等于沿途各跳积压之和：
+Because flow $i$'s traffic queues sequentially across each switch along $p_i$, its total in-network backlog sums over all hops on its path:
 \begin{equation}
-\label{eq:signal-5}
-\boxed{
-x_i=C\frac{q_i}{\sum_jq_j}.
-}
+  Q_i = \sum_{\ell \in p_i} r_i d_\ell = r_i D_i,
+  \qquad
+  D_i = \sum_{\ell \in p_i} d_\ell.
+  \label{eq:signal-multibottleneck}
 \end{equation}
-\end{proposition}
+% 中文翻译：直观来看，当一条流经过更多或更拥塞的瓶颈时，其端到端累计排队时延 $D_i$ 随之增大；在固定积压目标 $Q_i = q_i = a w_i$ 的调节下，流 $i$ 感知到积压超标后便自动降低速率至 $r_i = a w_i / D_i$，将链路容量让渡给经过较少拥塞瓶颈的流。
+Intuitively, a flow traversing more or more heavily congested bottlenecks accumulates a larger end-to-end queueing delay $D_i$; holding total backlog at $Q_i = q_i = a w_i$ naturally lowers its rate to $r_i = a w_i / D_i$, yielding capacity to flows crossing fewer congested links.
 
-\begin{proof} By Lemma~\ref{lem:main-1}, \(x_iD=q_i\). Summing over all flows and using \(\sum_i x_i=C\), we obtain \(D=\sum_iq_i/C\). Substitution yields Equation~\eqref{eq:signal-5}.
-\end{proof}
-
-Proposition~\ref{prop:main-1} establishes a direct bandwidth allocation mechanism: occupancy targets determine the relative shares, while network capacity determines the absolute rates. The common excess residence is determined by the aggregate target occupancy and available service capacity,
-
-\[
-D=\frac{\sum_iq_i}{C}.
-\]
-
-Thus, flow-level occupancy targets regulate the bandwidth-sharing ratios.
-
-This principle also admits a broader interpretation in networks with multiple bottlenecks. When the excess residence of each flow can be expressed as the sum of common nonnegative link congestion costs, with positive costs associated with saturated resources, enforcing \(\overline E_i=q_i\) yields the proportional-fair allocation induced by \(\mathbf q\):
-
+% 中文翻译：将各流的稳态关系 $a w_i / r_i = \sum_{\ell \in p_i} d_\ell$ 与链路容量约束和互补松弛条件联立，恰好构成如下严格凹优化问题的 Karush--Kuhn--Tucker（KKT）最优性条件（证明见附录 A.2）：
+Combining each flow's equilibrium relation $a w_i / r_i = \sum_{\ell \in p_i} d_\ell$ with link capacity constraints and complementary slackness yields precisely the Karush--Kuhn--Tucker (KKT) optimality conditions for maximizing weighted logarithmic utility (proof in Appendix~\ref{app:a-2}):
 \begin{equation}
-\label{eq:signal-6}
-\max_{\mathbf x:\,R\mathbf x\le\mathbf C}
-\sum_i q_i\log x_i,
+  \max_{\mathbf{r} \ge 0} \sum_i w_i \log r_i
+  \quad \text{subject to} \quad
+  \sum_{i:\,\ell \in p_i} r_i \le C_\ell \quad \forall \ell,
+  \label{eq:signal-wpf}
 \end{equation}
+% 中文翻译：其中每条链路的排队时延 $d_\ell$ 直接充当该链路容量约束的拉格朗日乘子（影子价格，相差常数因子 $1/a$）。因此，在多瓶颈网络中，将每条流的网内总积压维持在 $q_i = a w_i$ 精确实现**加权比例公平（weighted proportional fairness, WPF）**——这是一种标准的网络级分配语义，在体现流相对权重的同时，对占用多个拥塞瓶颈的流施加适度节制，从而在公平性与全网吞吐效率之间取得平衡。
+where each link's queueing delay $d_\ell$ serves directly as the Lagrange multiplier (shadow price, up to factor $1/a$) of its capacity constraint. Controlling each flow's total in-network backlog at $q_i = a w_i$ thus realizes \emph{weighted proportional fairness (WPF)}~\cite{numfabric,multcp} across multi-bottleneck networks, balancing relative flow weights against multi-hop resource usage to achieve high network-wide efficiency.
 
-where \(R\) describes the network resource usage of the flows. The excess residence acts as an implicit aggregate congestion price, linking end-to-end occupancy control to the network's capacity constraints. Appendix~\ref{app:a} establishes this result formally.
-
-\subsection{Bandwidth Sharing over Multipath}
+% 中文翻译：多路径多瓶颈网络
+\subsection{Multipath, Multi-Bottleneck Networks}
 \label{sec:multipath}
 
-The occupancy–throughput relationship extends naturally to a flow whose packets traverse multiple paths. Let \(\pi_p\) be the fraction of the flow's traffic carried on path \(p\), and let \(D_p\) denote its byte-weighted mean excess residence on that path. The flow's overall excess residence is
+% 中文翻译：最后将上述原理推广到图 1(b) 所示的多路径多瓶颈网络。正如 §2.1 所述，数据中心普遍采用的叶脊、胖树及其他对称多路径拓扑中，同一源目主机对之间的等开销并行路径经过相同跳数与同构链路，具有基本一致的无拥塞基线往返时延 $T_{0,i}$。这一拓扑同构性带来一个关键性质：即便逻辑流 $i$ 将流量动态分散到路径集合 $\mathcal{P}_i$ 上，其所有路径共享同一管道时延 $T_{0,i}$，因而整条逻辑流的总在途字节仍可统一拆分为单一的无拥塞管道项 $r_i T_{0,i}$ 与跨所有路径汇总的总网内积压 $Q_i$（$I_i = r_i T_{0,i} + Q_i$），无需追踪单条路径。
+We now extend this principle to multipath, multi-bottleneck networks (Figure~\ref{fig:signal-principle}(b)). As noted in \S\ref{sec:background-multipath}, standard datacenter topologies such as leaf-spine, fat-tree, and other symmetric multipath fabrics give equal-cost paths between a given sender and receiver the same hop count over homogeneous links, so parallel paths share essentially the same uncongested baseline RTT $T_{0,i}$. Because every path of logical flow $i$ shares $T_{0,i}$, the flow's aggregate inflight volume still decomposes cleanly into a single uncongested pipe volume $r_i T_{0,i}$ plus total in-network backlog $Q_i$ summed across all paths ($I_i = r_i T_{0,i} + Q_i$), without tracking individual paths.
 
-\[
-D=\sum_p\pi_pD_p,
-\]
-
-giving
-
+% 中文翻译：在流体模型下，设逻辑流 $i$ 在路径 $p \in \mathcal{P}_i$ 上承载流体速率 $r_{i,p}$（总速率 $r_i = \sum_{p \in \mathcal{P}_i} r_{i,p}$），路径 $p$ 沿途各跳交换机的累计排队时延为 $D_p = \sum_{\ell \in p} d_\ell$。无论拥塞位于路径的较早跳、较晚跳还是串联分布在多台交换机上，流 $i$ 在路径 $p$ 上各跳积压之和为 $Q_{i,p} = \sum_{\ell \in p} r_{i,p} d_\ell = r_{i,p} D_p$。对所有并行路径求和，即得整条逻辑流在全网的总网内积压：
+In the fluid model, let logical flow $i$ carry rate $r_{i,p}$ on path $p \in \mathcal{P}_i$ ($\sum_{p \in \mathcal{P}_i} r_{i,p} = r_i$), where path $p$ experiences cumulative queueing delay $D_p = \sum_{\ell \in p} d_\ell$ across its switches. Whether congestion along path $p$ occurs at an early hop, a late hop, or across multiple switches in series, flow $i$'s backlog along path $p$ sums to $Q_{i,p} = \sum_{\ell \in p} r_{i,p} d_\ell = r_{i,p} D_p$. Summing across all parallel paths gives the logical flow's total in-network backlog:
 \begin{equation}
-\label{eq:signal-7}
-\boxed{
-\overline E=x\sum_p\pi_pD_p.
-}
+  Q_i = \sum_{p \in \mathcal{P}_i} Q_{i,p} = \sum_{p \in \mathcal{P}_i} r_{i,p} D_p.
+  \label{eq:signal-7}
 \end{equation}
 
-Equation~\eqref{eq:signal-7} shows that excess inflight occupancy aggregates the residence contributions of all paths into a single flow-level quantity. A sender can therefore regulate its flow's total occupancy while the underlying transport independently selects packet paths.
-
-In symmetric multipath fabrics, traffic mixing can expose competing flows to comparable effective excess residence times. This property arises, for example, when flows sample similar path-level service conditions with comparable traffic fractions, or when the paths themselves provide similar excess residence. When these flows share a common effective residence \(D\) and the multipath service domain delivers its aggregate capacity \(C_\Sigma\), Proposition~\ref{prop:main-1} applies with \(C=C_\Sigma\). The resulting flow allocation must satisfy all resource-capacity constraints, including link capacities and source-NIC egress capacities.
-
-The resulting allocation can be illustrated using the three-flow example in \S\ref{sec:background}. Two parallel paths each have a capacity of 10 Gbps. Flow A uses the first path, flow C uses the second, and flow B uses both. Suppose the paths provide the same mean excess residence to the traffic they carry, and the aggregate excess occupancy targets satisfy
-
-\[
-q_A:q_B:q_C=1:2:1.
-\]
-
-All three flows then experience the same effective residence. With both paths fully utilized, their aggregate bandwidth shares are
-
+% 中文翻译：均衡并行路径。数据中心多路径负载均衡机制（包括对称拓扑上的均匀逐包喷洒以及将流量从拥塞路径拨向轻载路径的自适应选路机制）旨在均衡并行路径负载，因而通常使各活跃路径的累计排队时延保持相近（$D_p \approx D$）。将公共时延 $D$ 从式 (7) 中提出，可得：
+\paragraph{Balanced parallel paths.}
+Datacenter multipath load balancers, ranging from uniform packet spraying on symmetric fabrics~\cite{rps} to congestion-aware flowlet switching and adaptive spraying~\cite{conga,plb,reps}, balance load across parallel paths and typically keep cumulative queueing delays close across active routes ($D_p \approx D$). Factoring out the common delay $D$ from Eq.~\eqref{eq:signal-7} gives
 \begin{equation}
-\label{eq:signal-8}
-\boxed{
-(x_A,x_B,x_C)=(5,10,5)\ \mathrm{Gbps}.
-}
+  Q_i = \sum_{p \in \mathcal{P}_i} r_{i,p} D_p \approx D \sum_{p \in \mathcal{P}_i} r_{i,p} = r_i D.
+  \label{eq:signal-mp-approx}
 \end{equation}
+% 中文翻译：式 (8) 说明了为什么网内积压控制在多路径下依然有效：当负载均衡使并行路径排队时延相近时，逻辑流跨所有路径汇总的总积压 $Q_i$ 仍近似与聚合速率 $r_i$ 成正比，与流量在各路径间如何切分无关，也不需要任何逐路径状态。令各流维持 $Q_i = q_i = a w_i$，即可在并行路径池化容量 $C_\Sigma = \sum_p C_p$ 上实现 $r_i / r_j \approx Q_i / Q_j = w_i / w_j$。回到 §2.3 的双路径（各 10 Gbps）三流 $1:2:1$ 实例（取权重 $w_A : w_B : w_C = 1 : 2 : 1$），负载均衡使两条路径排队时延趋于一致（$D_1 = D_2$），因此维持 $q_A : q_B : q_C = 1 : 2 : 1$ 会直接收敛至 $(r_A, r_B, r_C) = (5, 10, 5)$ Gbps，避免了逐链路本地调度的 $1:4:1$ 偏差。
+Because load balancing keeps path queueing delays close, a logical flow's summed backlog $Q_i$ remains approximately proportional to its aggregate rate $r_i$, independent of how packets split across paths and without per-path subflow state. Holding $Q_i = q_i = a w_i$ over parallel paths of pooled capacity $C_\Sigma = \sum_p C_p$ therefore yields $r_i / r_j \approx Q_i / Q_j = w_i / w_j$. Returning to the two-path ($10$~Gbps each), three-flow $1{:}2{:}1$ example of \S\ref{sec:background-challenges} with weights $w_A : w_B : w_C = 1 : 2 : 1$, balanced queueing across the two paths ($D_1 = D_2$) causes $q_A : q_B : q_C = 1 : 2 : 1$ to converge directly to $(5, 10, 5)$~Gbps, avoiding the $1{:}4{:}1$ skew of local per-link scheduling.
 
-Flow B carries 5 Gbps on each path, allowing both links to reach capacity. The allocation follows the logical-flow occupancy targets even though the flows consume different combinations of path resources. These rates implement the logical-flow weights in the example from \S\ref{sec:background}.
-
-The load balancer determines path placement and available service; excess inflight control regulates flow shares within that service domain. Appendix~\ref{app:b} establishes the corresponding multipath allocation conditions, while Appendix~\ref{app:c} quantifies the effect of deviations in occupancy tracking and experienced residence.
+% 中文翻译：非对称路径时延与一般多路径多瓶颈。在实际网络中，突发流量、非对称背景流或局部拓扑不对称可能使不同路径的排队时延 $D_p$ 存在差异。定义流 $i$ 按速率加权的平均排队时延为 $D_i = \sum_{p \in \mathcal{P}_i} (r_{i,p}/r_i) D_p$，则精确恒等式 $Q_i = r_i D_i$ 依然成立；若发送端实际维持的积压相对目标存在跟踪误差 $e_i$（即 $Q_i = q_i(1 + e_i)$），则任意两条流的聚合速率比满足：
+\paragraph{Unequal path delays and general multi-bottleneck multipath.}
+In practice, traffic bursts, asymmetric cross-traffic, or local topology asymmetry can leave path queueing delays unequal ($D_p \neq D_{p'}$). Defining flow $i$'s rate-weighted average queueing delay $D_i = \sum_{p \in \mathcal{P}_i} (r_{i,p}/r_i) D_p$ preserves the exact relation $Q_i = r_i D_i$. If each sender tracks its budget within relative error $e_i$, i.e., $Q_i = q_i(1 + e_i)$, any pair of flows satisfies
+\begin{equation}
+  \frac{r_i / r_j}{w_i / w_j} = \frac{1 + e_i}{1 + e_j} \cdot \frac{D_j}{D_i}.
+  \label{eq:signal-error}
+\end{equation}
+% 中文翻译：由式 (9) 可见两种情形。第一，对于共享同一组并行路径的竞争流，即便各条路径本身的排队时延 $D_p$ 不相等，只要各流以相近比例将流量分散到这些路径上（$r_{i,p}/r_i \approx r_{j,p}/r_j$，并辅以发包步调避免突发同步，见附录 B.4），它们采样到的平均排队时延仍然接近（$D_i \approx D_j$），从而保持 $D_j / D_i \approx 1$ 与准确的按权比例。第二，在更一般的多路径多瓶颈场景下，当不同流经过的瓶颈集合本身不同（$D_i \neq D_j$）时，控制总积压 $Q_i = q_i$ 直接将 §3.2 的加权比例公平推广至多路径网络：在固定路径分流下它在给定路由容量域上实现加权比例公平，而在拥塞感知负载均衡（将流量优先引向最小排队时延路径）下则进一步满足全网联合选路与速率的加权比例公平最优性条件（形式化证明与误差界见附录 B）。
+Two regimes follow from Eq.~\eqref{eq:signal-error}. First, for flows sharing the same parallel paths, even when individual path delays $D_p$ differ, spreading traffic in similar proportions ($r_{i,p}/r_i \approx r_{j,p}/r_j$, aided by pacing to avoid burst synchronization; Appendix~\ref{app:b-4}) exposes competing flows to nearly identical average queueing delays ($D_i \approx D_j$), keeping $D_j / D_i \approx 1$ and preserving accurate weighted shares. Second, when flows traverse distinct bottleneck sets across a general multipath network ($D_i \neq D_j$), holding $Q_i = q_i$ extends \S\ref{sec:multi-bottleneck} directly: under fixed path splits it yields WPF over the routed capacity region, and under congestion-aware load balancing (which steers traffic onto minimum-delay paths) it satisfies the KKT optimality conditions for joint routing-and-rate weighted proportional fairness across the fabric (formal proofs and error bounds are given in Appendix~\ref{app:b}).

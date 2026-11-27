@@ -21,7 +21,10 @@
 
 \begin{document}
 \date{}
-\title{WAFT: Path-Oblivious Weighted Bandwidth Allocation}
+% Alternative title candidates:
+% \title{WAFT: Path-Oblivious End-Host Weighted Bandwidth Allocation \\ for Multipath Datacenters via Excess-Inflight Control}
+% \title{WAFT: Letting Queues Weigh Flows in Multipath Datacenters}
+\title{WAFT: Source-driven Bandwidth Allocation \\ in Multipath Datacenters}
 
 % OSDI '27 uses double-blind review. Keep author names and identifying
 % acknowledgments out of the submission draft. Update this for the final paper.
@@ -37,7 +40,8 @@
 \input{sections/background}
 \input{sections/signal}
 \input{sections/design}
-\input{sections/implementation}
+% Implementation details are presented concisely in Section 5.1 (\S\ref{sec:eval-setup}).
+% \input{sections/implementation}
 \input{sections/evaluation}
 \input{sections/discussion}
 \input{sections/related-work}
@@ -46,7 +50,9 @@
 % Add acknowledgments only to the non-anonymous camera-ready version.
 % \input{sections/acknowledgments}
 
-% Bibliography omitted while reference entries are being prepared.
+% 输出引言与背景所用的参考文献。
+\bibliographystyle{plain}
+\bibliography{refs}
 
 \clearpage
 \appendix

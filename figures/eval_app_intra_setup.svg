@@ -1,0 +1,1973 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="240.12pt" height="236pt" viewBox="0 0 240.12 236" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-22T13:00:31.969075</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.7.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 236 
+L 240.12 236 
+L 240.12 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 72.1 2.5 
+L 148.9 2.5 
+Q 150.5 2.5 150.5 4.1 
+L 150.5 58.9 
+Q 150.5 60.5 148.9 60.5 
+L 72.1 60.5 
+Q 70.5 60.5 70.5 58.9 
+L 70.5 4.1 
+Q 70.5 2.5 72.1 2.5 
+L 72.1 2.5 
+z
+" style="fill: none; stroke-dasharray: 2.112,1.32; stroke-dashoffset: 0; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 72.1 80.5 
+L 148.9 80.5 
+Q 150.5 80.5 150.5 82.1 
+L 150.5 136.9 
+Q 150.5 138.5 148.9 138.5 
+L 72.1 138.5 
+Q 70.5 138.5 70.5 136.9 
+L 70.5 82.1 
+Q 70.5 80.5 72.1 80.5 
+L 72.1 80.5 
+z
+" style="fill: none; stroke-dasharray: 2.112,1.32; stroke-dashoffset: 0; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 5.6 158.5 
+L 219.4 158.5 
+Q 221 158.5 221 160.1 
+L 221 218.9 
+Q 221 220.5 219.4 220.5 
+L 5.6 220.5 
+Q 4 220.5 4 218.9 
+L 4 160.1 
+Q 4 158.5 5.6 158.5 
+L 5.6 158.5 
+z
+" style="fill: none; stroke-dasharray: 2.112,1.32; stroke-dashoffset: 0; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 126 162 
+L 126 217 
+" clip-path="url(#pc863ca230f)" style="fill: none; stroke-dasharray: 1.32,0.99; stroke-dashoffset: 0; stroke: #c4c4c4; stroke-width: 0.55"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 89 32.7 
+L 100.857336 22.687139 
+" style="fill: none; stroke: #424242; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 89 36.7 
+L 100.857336 46.712861 
+" style="fill: none; stroke: #424242; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 118.3 21.3 
+L 130.157336 31.312861 
+" style="fill: none; stroke: #424242; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 118.3 48.1 
+L 130.157336 38.087139 
+" style="fill: none; stroke: #424242; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 58 15.2 
+L 64.5 15.2 
+L 64.5 31.7 
+L 72.25 31.7 
+" style="fill: none; stroke: #b45f06; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 58 34.7 
+L 72.25 34.7 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 58 54.2 
+L 64.5 54.2 
+L 64.5 37.7 
+L 72.25 37.7 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 146 31.7 
+L 156.5 31.7 
+L 156.5 15.2 
+L 162.15 15.2 
+" style="fill: none; stroke: #b45f06; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 221 15.2 
+L 228.65 15.2 
+" style="fill: none; stroke: #b45f06; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 146 34.7 
+L 178.15 34.7 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 210.5 34.7 
+L 228.65 34.7 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 146 37.7 
+L 156.5 37.7 
+L 156.5 54.2 
+L 178.15 54.2 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 210.5 54.2 
+L 228.65 54.2 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="fill: #141414; font: 700 6.7px 'TeX Gyre Heros'; text-anchor: middle" x="120.06" y="71.451945" transform="rotate(-0 120.06 71.451945)">(a) Comp–comm overlap</text>
+   </g>
+   <g id="line2d_15">
+    <path d="M 89 110.7 
+L 100.857336 100.687139 
+" style="fill: none; stroke: #424242; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 89 114.7 
+L 100.857336 124.712861 
+" style="fill: none; stroke: #424242; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 118.3 99.3 
+L 130.157336 109.312861 
+" style="fill: none; stroke: #424242; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 118.3 126.1 
+L 130.157336 116.087139 
+" style="fill: none; stroke: #424242; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_19">
+    <path d="M 58 93.2 
+L 64.5 93.2 
+L 64.5 109.7 
+L 72.25 109.7 
+" style="fill: none; stroke: #b85450; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_20">
+    <path d="M 58 112.7 
+L 72.25 112.7 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_21">
+    <path d="M 58 132.2 
+L 64.5 132.2 
+L 64.5 115.7 
+L 72.25 115.7 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_22">
+    <path d="M 146 110.3 
+L 156.5 110.3 
+L 156.5 98.2 
+L 180.65 98.2 
+" style="fill: none; stroke: #b85450; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_23">
+    <path d="M 146 115.1 
+L 156.5 115.1 
+L 156.5 125.2 
+L 180.65 125.2 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 200.5 98.2 
+L 228.65 98.2 
+" style="fill: none; stroke: #b85450; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_25">
+    <path d="M 200.5 125.2 
+L 228.65 125.2 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_2">
+    <text style="fill: #141414; font: 700 6.7px 'TeX Gyre Heros'; text-anchor: middle" x="120.06" y="149.461891" transform="rotate(-0 120.06 149.461891)">(b) Dynamic straggler coflow</text>
+   </g>
+   <g id="line2d_26">
+    <path d="M 23.5 191.3 
+L 27.5 191.3 
+L 27.5 183 
+L 30.65 183 
+" style="fill: none; stroke: #b45f06; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_27">
+    <path d="M 23.5 195.7 
+L 27.5 195.7 
+L 27.5 204 
+L 30.65 204 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_28">
+    <path d="M 87.5 183 
+L 95.75 183 
+" style="fill: none; stroke: #b45f06; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_29">
+    <path d="M 87.5 204 
+L 95.75 204 
+" style="fill: none; stroke: #2b547e; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_30">
+    <path d="M 112.5 183 
+L 133 183 
+" clip-path="url(#pc863ca230f)" style="fill: none; stroke: #b45f06; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_31">
+    <path d="M 133 175 
+L 133 198 
+" clip-path="url(#pc863ca230f)" style="fill: none; stroke: #b45f06; stroke-width: 0.75; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_32">
+    <path d="M 181 175 
+L 181 198 
+" clip-path="url(#pc863ca230f)" style="fill: none; stroke: #2d6a4f; stroke-width: 0.72; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_33">
+    <path d="M 133 175 
+L 139.25 175 
+" style="fill: none; stroke: #b45f06; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_34">
+    <path d="M 173.5 175 
+L 181 175 
+" clip-path="url(#pc863ca230f)" style="fill: none; stroke: #2d6a4f; stroke-width: 0.72; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_35">
+    <path d="M 133 186.5 
+L 139.25 186.5 
+" style="fill: none; stroke: #b45f06; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_36">
+    <path d="M 173.5 186.5 
+L 181 186.5 
+" clip-path="url(#pc863ca230f)" style="fill: none; stroke: #2d6a4f; stroke-width: 0.72; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_37">
+    <path d="M 133 198 
+L 139.25 198 
+" style="fill: none; stroke: #b45f06; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_38">
+    <path d="M 173.5 198 
+L 181 198 
+" clip-path="url(#pc863ca230f)" style="fill: none; stroke: #2d6a4f; stroke-width: 0.72; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_39">
+    <path d="M 181 186.5 
+L 194.75 186.5 
+" style="fill: none; stroke: #2d6a4f; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_40">
+    <path d="M 211.5 186.5 
+L 228.65 186.5 
+" style="fill: none; stroke: #2d6a4f; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_41">
+    <path d="M 112.5 204 
+L 228.65 204 
+" style="fill: none; stroke-dasharray: 2.016,1.296; stroke-dashoffset: 0; stroke: #2b547e; stroke-width: 0.72"/>
+   </g>
+   <g id="text_3">
+    <text style="fill: #141414; font: 700 6.7px 'TeX Gyre Heros'; text-anchor: middle" x="120.06" y="229.712164" transform="rotate(-0 120.06 229.712164)">(c) Multi-rack causal DAG</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 76.2 29 
+L 87.8 29 
+Q 89 29 89 30.2 
+L 89 39.2 
+Q 89 40.4 87.8 40.4 
+L 76.2 40.4 
+Q 75 40.4 75 39.2 
+L 75 30.2 
+Q 75 29 76.2 29 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 103.9 14.4 
+L 117.1 14.4 
+Q 118.3 14.4 118.3 15.6 
+L 118.3 25.4 
+Q 118.3 26.6 117.1 26.6 
+L 103.9 26.6 
+Q 102.7 26.6 102.7 25.4 
+L 102.7 15.6 
+Q 102.7 14.4 103.9 14.4 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 103.9 42.8 
+L 117.1 42.8 
+Q 118.3 42.8 118.3 44 
+L 118.3 53.8 
+Q 118.3 55 117.1 55 
+L 103.9 55 
+Q 102.7 55 102.7 53.8 
+L 102.7 44 
+Q 102.7 42.8 103.9 42.8 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 133.2 29 
+L 144.8 29 
+Q 146 29 146 30.2 
+L 146 39.2 
+Q 146 40.4 144.8 40.4 
+L 133.2 40.4 
+Q 132 40.4 132 39.2 
+L 132 30.2 
+Q 132 29 133.2 29 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 102.5 21.3 
+L 101.171607 23.756781 
+L 99.855438 22.19816 
+z
+" style="fill: #424242"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 102.5 48.1 
+L 99.855438 47.20184 
+L 101.171607 45.643219 
+z
+" style="fill: #424242"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 131.8 32.7 
+L 129.155438 31.80184 
+L 130.471607 30.243219 
+z
+" style="fill: #424242"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 131.8 36.7 
+L 130.471607 39.156781 
+L 129.155438 37.59816 
+z
+" style="fill: #424242"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 43.2 9.4 
+L 56.8 9.4 
+Q 58 9.4 58 10.6 
+L 58 19.8 
+Q 58 21 56.8 21 
+L 43.2 21 
+Q 42 21 42 19.8 
+L 42 10.6 
+Q 42 9.4 43.2 9.4 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 43.2 28.9 
+L 56.8 28.9 
+Q 58 28.9 58 30.1 
+L 58 39.3 
+Q 58 40.5 56.8 40.5 
+L 43.2 40.5 
+Q 42 40.5 42 39.3 
+L 42 30.1 
+Q 42 28.9 43.2 28.9 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 43.2 48.4 
+L 56.8 48.4 
+Q 58 48.4 58 49.6 
+L 58 58.8 
+Q 58 60 56.8 60 
+L 43.2 60 
+Q 42 60 42 58.8 
+L 42 49.6 
+Q 42 48.4 43.2 48.4 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 74.8 31.7 
+L 71.8 32.88 
+L 71.8 30.52 
+z
+" style="fill: #b45f06"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 74.8 34.7 
+L 71.8 35.88 
+L 71.8 33.52 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 74.8 37.7 
+L 71.8 38.88 
+L 71.8 36.52 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 166.4 8.4 
+L 219.6 8.4 
+Q 221 8.4 221 9.8 
+L 221 20.6 
+Q 221 22 219.6 22 
+L 166.4 22 
+Q 165 22 165 20.6 
+L 165 9.8 
+Q 165 8.4 166.4 8.4 
+z
+" style="fill: #ffe6cc; stroke: #b45f06; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 182.2 28.9 
+L 195.8 28.9 
+Q 197 28.9 197 30.1 
+L 197 39.3 
+Q 197 40.5 195.8 40.5 
+L 182.2 40.5 
+Q 181 40.5 181 39.3 
+L 181 30.1 
+Q 181 28.9 182.2 28.9 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 182.2 48.4 
+L 195.8 48.4 
+Q 197 48.4 197 49.6 
+L 197 58.8 
+Q 197 60 195.8 60 
+L 182.2 60 
+Q 181 60 181 58.8 
+L 181 49.6 
+Q 181 48.4 182.2 48.4 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 164.7 15.2 
+L 161.7 16.38 
+L 161.7 14.02 
+z
+" style="fill: #b45f06"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 231.2 15.2 
+L 228.2 16.38 
+L 228.2 14.02 
+z
+" style="fill: #b45f06"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 180.7 34.7 
+L 177.7 35.88 
+L 177.7 33.52 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 231.2 34.7 
+L 228.2 35.88 
+L 228.2 33.52 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 180.7 54.2 
+L 177.7 55.38 
+L 177.7 53.02 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 231.2 54.2 
+L 228.2 55.38 
+L 228.2 53.02 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 76.2 107 
+L 87.8 107 
+Q 89 107 89 108.2 
+L 89 117.2 
+Q 89 118.4 87.8 118.4 
+L 76.2 118.4 
+Q 75 118.4 75 117.2 
+L 75 108.2 
+Q 75 107 76.2 107 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 103.9 92.4 
+L 117.1 92.4 
+Q 118.3 92.4 118.3 93.6 
+L 118.3 103.4 
+Q 118.3 104.6 117.1 104.6 
+L 103.9 104.6 
+Q 102.7 104.6 102.7 103.4 
+L 102.7 93.6 
+Q 102.7 92.4 103.9 92.4 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 103.9 120.8 
+L 117.1 120.8 
+Q 118.3 120.8 118.3 122 
+L 118.3 131.8 
+Q 118.3 133 117.1 133 
+L 103.9 133 
+Q 102.7 133 102.7 131.8 
+L 102.7 122 
+Q 102.7 120.8 103.9 120.8 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 133.2 107 
+L 144.8 107 
+Q 146 107 146 108.2 
+L 146 117.2 
+Q 146 118.4 144.8 118.4 
+L 133.2 118.4 
+Q 132 118.4 132 117.2 
+L 132 108.2 
+Q 132 107 133.2 107 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 102.5 99.3 
+L 101.171607 101.756781 
+L 99.855438 100.19816 
+z
+" style="fill: #424242"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 102.5 126.1 
+L 99.855438 125.20184 
+L 101.171607 123.643219 
+z
+" style="fill: #424242"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 131.8 110.7 
+L 129.155438 109.80184 
+L 130.471607 108.243219 
+z
+" style="fill: #424242"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 131.8 114.7 
+L 130.471607 117.156781 
+L 129.155438 115.59816 
+z
+" style="fill: #424242"/>
+   </g>
+   <g id="patch_36">
+    <path d="M 43.2 87.4 
+L 56.8 87.4 
+Q 58 87.4 58 88.6 
+L 58 97.8 
+Q 58 99 56.8 99 
+L 43.2 99 
+Q 42 99 42 97.8 
+L 42 88.6 
+Q 42 87.4 43.2 87.4 
+z
+" style="fill: #f8cecc; stroke: #b85450; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_37">
+    <path d="M 43.2 106.9 
+L 56.8 106.9 
+Q 58 106.9 58 108.1 
+L 58 117.3 
+Q 58 118.5 56.8 118.5 
+L 43.2 118.5 
+Q 42 118.5 42 117.3 
+L 42 108.1 
+Q 42 106.9 43.2 106.9 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_38">
+    <path d="M 43.2 126.4 
+L 56.8 126.4 
+Q 58 126.4 58 127.6 
+L 58 136.8 
+Q 58 138 56.8 138 
+L 43.2 138 
+Q 42 138 42 136.8 
+L 42 127.6 
+Q 42 126.4 43.2 126.4 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_39">
+    <path d="M 74.8 109.7 
+L 71.8 110.88 
+L 71.8 108.52 
+z
+" style="fill: #b85450"/>
+   </g>
+   <g id="patch_40">
+    <path d="M 74.8 112.7 
+L 71.8 113.88 
+L 71.8 111.52 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_41">
+    <path d="M 74.8 115.7 
+L 71.8 116.88 
+L 71.8 114.52 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_42">
+    <path d="M 184.7 92 
+L 199.3 92 
+Q 200.5 92 200.5 93.2 
+L 200.5 103.2 
+Q 200.5 104.4 199.3 104.4 
+L 184.7 104.4 
+Q 183.5 104.4 183.5 103.2 
+L 183.5 93.2 
+Q 183.5 92 184.7 92 
+z
+" style="fill: #f8cecc; stroke: #b85450; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_43">
+    <path d="M 184.7 119 
+L 199.3 119 
+Q 200.5 119 200.5 120.2 
+L 200.5 130.2 
+Q 200.5 131.4 199.3 131.4 
+L 184.7 131.4 
+Q 183.5 131.4 183.5 130.2 
+L 183.5 120.2 
+Q 183.5 119 184.7 119 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_44">
+    <path d="M 183.2 98.2 
+L 180.2 99.38 
+L 180.2 97.02 
+z
+" style="fill: #b85450"/>
+   </g>
+   <g id="patch_45">
+    <path d="M 183.2 125.2 
+L 180.2 126.38 
+L 180.2 124.02 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_46">
+    <path d="M 231.2 98.2 
+L 228.2 99.38 
+L 228.2 97.02 
+z
+" style="fill: #b85450"/>
+   </g>
+   <g id="patch_47">
+    <path d="M 231.2 125.2 
+L 228.2 126.38 
+L 228.2 124.02 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_48">
+    <path d="M 10.7 187.8 
+L 22.3 187.8 
+Q 23.5 187.8 23.5 189 
+L 23.5 198 
+Q 23.5 199.2 22.3 199.2 
+L 10.7 199.2 
+Q 9.5 199.2 9.5 198 
+L 9.5 189 
+Q 9.5 187.8 10.7 187.8 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_49">
+    <path d="M 34.9 176.6 
+L 86.1 176.6 
+Q 87.5 176.6 87.5 178 
+L 87.5 188 
+Q 87.5 189.4 86.1 189.4 
+L 34.9 189.4 
+Q 33.5 189.4 33.5 188 
+L 33.5 178 
+Q 33.5 176.6 34.9 176.6 
+z
+" style="fill: #ffe6cc; stroke: #b45f06; stroke-width: 0.72; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_50">
+    <path d="M 34.9 197.6 
+L 86.1 197.6 
+Q 87.5 197.6 87.5 199 
+L 87.5 209 
+Q 87.5 210.4 86.1 210.4 
+L 34.9 210.4 
+Q 33.5 210.4 33.5 209 
+L 33.5 199 
+Q 33.5 197.6 34.9 197.6 
+z
+" style="fill: #dae8fc; stroke: #2b547e; stroke-width: 0.68; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_51">
+    <path d="M 33.2 183 
+L 30.2 184.18 
+L 30.2 181.82 
+z
+" style="fill: #b45f06"/>
+   </g>
+   <g id="patch_52">
+    <path d="M 33.2 204 
+L 30.2 205.18 
+L 30.2 202.82 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_53">
+    <path d="M 99.7 177.3 
+L 111.3 177.3 
+Q 112.5 177.3 112.5 178.5 
+L 112.5 187.5 
+Q 112.5 188.7 111.3 188.7 
+L 99.7 188.7 
+Q 98.5 188.7 98.5 187.5 
+L 98.5 178.5 
+Q 98.5 177.3 99.7 177.3 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_54">
+    <path d="M 99.7 198.3 
+L 111.3 198.3 
+Q 112.5 198.3 112.5 199.5 
+L 112.5 208.5 
+Q 112.5 209.7 111.3 209.7 
+L 99.7 209.7 
+Q 98.5 209.7 98.5 208.5 
+L 98.5 199.5 
+Q 98.5 198.3 99.7 198.3 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_55">
+    <path d="M 98.3 183 
+L 95.3 184.18 
+L 95.3 181.82 
+z
+" style="fill: #b45f06"/>
+   </g>
+   <g id="patch_56">
+    <path d="M 98.3 204 
+L 95.3 205.18 
+L 95.3 202.82 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="patch_57">
+    <path d="M 141.2 175 
+L 138.8 175.96 
+L 138.8 174.04 
+z
+" style="fill: #b45f06"/>
+   </g>
+   <g id="patch_58">
+    <path d="M 142.7 170.2 
+L 172.3 170.2 
+Q 173.5 170.2 173.5 171.4 
+L 173.5 178.6 
+Q 173.5 179.8 172.3 179.8 
+L 142.7 179.8 
+Q 141.5 179.8 141.5 178.6 
+L 141.5 171.4 
+Q 141.5 170.2 142.7 170.2 
+z
+" style="fill: #d5e8d4; stroke: #2d6a4f; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_59">
+    <path d="M 141.2 186.5 
+L 138.8 187.46 
+L 138.8 185.54 
+z
+" style="fill: #b45f06"/>
+   </g>
+   <g id="patch_60">
+    <path d="M 142.7 181.7 
+L 172.3 181.7 
+Q 173.5 181.7 173.5 182.9 
+L 173.5 190.1 
+Q 173.5 191.3 172.3 191.3 
+L 142.7 191.3 
+Q 141.5 191.3 141.5 190.1 
+L 141.5 182.9 
+Q 141.5 181.7 142.7 181.7 
+z
+" style="fill: #d5e8d4; stroke: #2d6a4f; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_61">
+    <path d="M 141.2 198 
+L 138.8 198.96 
+L 138.8 197.04 
+z
+" style="fill: #b45f06"/>
+   </g>
+   <g id="patch_62">
+    <path d="M 142.7 193.2 
+L 172.3 193.2 
+Q 173.5 193.2 173.5 194.4 
+L 173.5 201.6 
+Q 173.5 202.8 172.3 202.8 
+L 142.7 202.8 
+Q 141.5 202.8 141.5 201.6 
+L 141.5 194.4 
+Q 141.5 193.2 142.7 193.2 
+z
+" style="fill: #d5e8d4; stroke: #2d6a4f; stroke-width: 0.64; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_63">
+    <path d="M 198.7 180.8 
+L 210.3 180.8 
+Q 211.5 180.8 211.5 182 
+L 211.5 191 
+Q 211.5 192.2 210.3 192.2 
+L 198.7 192.2 
+Q 197.5 192.2 197.5 191 
+L 197.5 182 
+Q 197.5 180.8 198.7 180.8 
+z
+" style="fill: #efefef; stroke: #262626; stroke-width: 0.66; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_64">
+    <path d="M 197.3 186.5 
+L 194.3 187.68 
+L 194.3 185.32 
+z
+" style="fill: #2d6a4f"/>
+   </g>
+   <g id="patch_65">
+    <path d="M 231.2 186.5 
+L 228.2 187.68 
+L 228.2 185.32 
+z
+" style="fill: #2d6a4f"/>
+   </g>
+   <g id="patch_66">
+    <path d="M 231.2 204 
+L 228.2 205.18 
+L 228.2 202.82 
+z
+" style="fill: #2b547e"/>
+   </g>
+   <g id="line2d_42">
+    <path d="M 77.94 31.964 
+L 81.02 31.964 
+L 82.98 37.436 
+L 85.08 37.436 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_43">
+    <path d="M 77.94 37.436 
+L 81.02 37.436 
+L 82.98 31.964 
+L 85.08 31.964 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_44">
+    <path d="M 105.976 17.572 
+L 109.408 17.572 
+L 111.592 23.428 
+L 113.932 23.428 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_45">
+    <path d="M 105.976 23.428 
+L 109.408 23.428 
+L 111.592 17.572 
+L 113.932 17.572 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_46">
+    <path d="M 105.976 45.972 
+L 109.408 45.972 
+L 111.592 51.828 
+L 113.932 51.828 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_47">
+    <path d="M 105.976 51.828 
+L 109.408 51.828 
+L 111.592 45.972 
+L 113.932 45.972 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_48">
+    <path d="M 134.94 31.964 
+L 138.02 31.964 
+L 139.98 37.436 
+L 142.08 37.436 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_49">
+    <path d="M 134.94 37.436 
+L 138.02 37.436 
+L 139.98 31.964 
+L 142.08 31.964 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_67">
+    <path d="M 44.3 11.1 
+L 55.7 11.1 
+Q 56.1 11.1 56.1 11.5 
+L 56.1 14.1 
+Q 56.1 14.5 55.7 14.5 
+L 44.3 14.5 
+Q 43.9 14.5 43.9 14.1 
+L 43.9 11.5 
+Q 43.9 11.1 44.3 11.1 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_68">
+    <path d="M 44.3 15.9 
+L 55.7 15.9 
+Q 56.1 15.9 56.1 16.3 
+L 56.1 18.9 
+Q 56.1 19.3 55.7 19.3 
+L 44.3 19.3 
+Q 43.9 19.3 43.9 18.9 
+L 43.9 16.3 
+Q 43.9 15.9 44.3 15.9 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_69">
+    <path d="M 44.3 30.6 
+L 55.7 30.6 
+Q 56.1 30.6 56.1 31 
+L 56.1 33.6 
+Q 56.1 34 55.7 34 
+L 44.3 34 
+Q 43.9 34 43.9 33.6 
+L 43.9 31 
+Q 43.9 30.6 44.3 30.6 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_70">
+    <path d="M 44.3 35.4 
+L 55.7 35.4 
+Q 56.1 35.4 56.1 35.8 
+L 56.1 38.4 
+Q 56.1 38.8 55.7 38.8 
+L 44.3 38.8 
+Q 43.9 38.8 43.9 38.4 
+L 43.9 35.8 
+Q 43.9 35.4 44.3 35.4 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_71">
+    <path d="M 44.3 50.1 
+L 55.7 50.1 
+Q 56.1 50.1 56.1 50.5 
+L 56.1 53.1 
+Q 56.1 53.5 55.7 53.5 
+L 44.3 53.5 
+Q 43.9 53.5 43.9 53.1 
+L 43.9 50.5 
+Q 43.9 50.1 44.3 50.1 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_72">
+    <path d="M 44.3 54.9 
+L 55.7 54.9 
+Q 56.1 54.9 56.1 55.3 
+L 56.1 57.9 
+Q 56.1 58.3 55.7 58.3 
+L 44.3 58.3 
+Q 43.9 58.3 43.9 57.9 
+L 43.9 55.3 
+Q 43.9 54.9 44.3 54.9 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_73">
+    <path d="M 183.3 30.6 
+L 194.7 30.6 
+Q 195.1 30.6 195.1 31 
+L 195.1 33.6 
+Q 195.1 34 194.7 34 
+L 183.3 34 
+Q 182.9 34 182.9 33.6 
+L 182.9 31 
+Q 182.9 30.6 183.3 30.6 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_74">
+    <path d="M 183.3 35.4 
+L 194.7 35.4 
+Q 195.1 35.4 195.1 35.8 
+L 195.1 38.4 
+Q 195.1 38.8 194.7 38.8 
+L 183.3 38.8 
+Q 182.9 38.8 182.9 38.4 
+L 182.9 35.8 
+Q 182.9 35.4 183.3 35.4 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_75">
+    <path d="M 183.3 50.1 
+L 194.7 50.1 
+Q 195.1 50.1 195.1 50.5 
+L 195.1 53.1 
+Q 195.1 53.5 194.7 53.5 
+L 183.3 53.5 
+Q 182.9 53.5 182.9 53.1 
+L 182.9 50.5 
+Q 182.9 50.1 183.3 50.1 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_76">
+    <path d="M 183.3 54.9 
+L 194.7 54.9 
+Q 195.1 54.9 195.1 55.3 
+L 195.1 57.9 
+Q 195.1 58.3 194.7 58.3 
+L 183.3 58.3 
+Q 182.9 58.3 182.9 57.9 
+L 182.9 55.3 
+Q 182.9 54.9 183.3 54.9 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_50">
+    <path d="M 231.5 9.2 
+L 231.5 59.7 
+" style="fill: none; stroke: #262626; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_51">
+    <path d="M 233.4 9.2 
+L 233.4 59.7 
+" style="fill: none; stroke: #262626; stroke-width: 0.66"/>
+   </g>
+   <g id="line2d_52">
+    <path d="M 77.94 109.964 
+L 81.02 109.964 
+L 82.98 115.436 
+L 85.08 115.436 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_53">
+    <path d="M 77.94 115.436 
+L 81.02 115.436 
+L 82.98 109.964 
+L 85.08 109.964 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_54">
+    <path d="M 105.976 95.572 
+L 109.408 95.572 
+L 111.592 101.428 
+L 113.932 101.428 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_55">
+    <path d="M 105.976 101.428 
+L 109.408 101.428 
+L 111.592 95.572 
+L 113.932 95.572 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_56">
+    <path d="M 105.976 123.972 
+L 109.408 123.972 
+L 111.592 129.828 
+L 113.932 129.828 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_57">
+    <path d="M 105.976 129.828 
+L 109.408 129.828 
+L 111.592 123.972 
+L 113.932 123.972 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_58">
+    <path d="M 134.94 109.964 
+L 138.02 109.964 
+L 139.98 115.436 
+L 142.08 115.436 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_59">
+    <path d="M 134.94 115.436 
+L 138.02 115.436 
+L 139.98 109.964 
+L 142.08 109.964 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_77">
+    <path d="M 44.3 89.1 
+L 55.7 89.1 
+Q 56.1 89.1 56.1 89.5 
+L 56.1 92.1 
+Q 56.1 92.5 55.7 92.5 
+L 44.3 92.5 
+Q 43.9 92.5 43.9 92.1 
+L 43.9 89.5 
+Q 43.9 89.1 44.3 89.1 
+z
+" style="fill: #ffffff; stroke: #b85450; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_78">
+    <path d="M 44.3 93.9 
+L 55.7 93.9 
+Q 56.1 93.9 56.1 94.3 
+L 56.1 96.9 
+Q 56.1 97.3 55.7 97.3 
+L 44.3 97.3 
+Q 43.9 97.3 43.9 96.9 
+L 43.9 94.3 
+Q 43.9 93.9 44.3 93.9 
+z
+" style="fill: #ffffff; stroke: #b85450; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_79">
+    <path d="M 44.3 108.6 
+L 55.7 108.6 
+Q 56.1 108.6 56.1 109 
+L 56.1 111.6 
+Q 56.1 112 55.7 112 
+L 44.3 112 
+Q 43.9 112 43.9 111.6 
+L 43.9 109 
+Q 43.9 108.6 44.3 108.6 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_80">
+    <path d="M 44.3 113.4 
+L 55.7 113.4 
+Q 56.1 113.4 56.1 113.8 
+L 56.1 116.4 
+Q 56.1 116.8 55.7 116.8 
+L 44.3 116.8 
+Q 43.9 116.8 43.9 116.4 
+L 43.9 113.8 
+Q 43.9 113.4 44.3 113.4 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_81">
+    <path d="M 44.3 128.1 
+L 55.7 128.1 
+Q 56.1 128.1 56.1 128.5 
+L 56.1 131.1 
+Q 56.1 131.5 55.7 131.5 
+L 44.3 131.5 
+Q 43.9 131.5 43.9 131.1 
+L 43.9 128.5 
+Q 43.9 128.1 44.3 128.1 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_82">
+    <path d="M 44.3 132.9 
+L 55.7 132.9 
+Q 56.1 132.9 56.1 133.3 
+L 56.1 135.9 
+Q 56.1 136.3 55.7 136.3 
+L 44.3 136.3 
+Q 43.9 136.3 43.9 135.9 
+L 43.9 133.3 
+Q 43.9 132.9 44.3 132.9 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_83">
+    <path d="M 185.8 93.7 
+L 198.2 93.7 
+Q 198.6 93.7 198.6 94.1 
+L 198.6 97.1 
+Q 198.6 97.5 198.2 97.5 
+L 185.8 97.5 
+Q 185.4 97.5 185.4 97.1 
+L 185.4 94.1 
+Q 185.4 93.7 185.8 93.7 
+z
+" style="fill: #ffffff; stroke: #b85450; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_84">
+    <path d="M 185.8 98.9 
+L 198.2 98.9 
+Q 198.6 98.9 198.6 99.3 
+L 198.6 102.3 
+Q 198.6 102.7 198.2 102.7 
+L 185.8 102.7 
+Q 185.4 102.7 185.4 102.3 
+L 185.4 99.3 
+Q 185.4 98.9 185.8 98.9 
+z
+" style="fill: #ffffff; stroke: #b85450; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_85">
+    <path d="M 185.8 120.7 
+L 198.2 120.7 
+Q 198.6 120.7 198.6 121.1 
+L 198.6 124.1 
+Q 198.6 124.5 198.2 124.5 
+L 185.8 124.5 
+Q 185.4 124.5 185.4 124.1 
+L 185.4 121.1 
+Q 185.4 120.7 185.8 120.7 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_86">
+    <path d="M 185.8 125.9 
+L 198.2 125.9 
+Q 198.6 125.9 198.6 126.3 
+L 198.6 129.3 
+Q 198.6 129.7 198.2 129.7 
+L 185.8 129.7 
+Q 185.4 129.7 185.4 129.3 
+L 185.4 126.3 
+Q 185.4 125.9 185.8 125.9 
+z
+" style="fill: #ffffff; stroke: #262626; stroke-width: 0.46; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_60">
+    <path d="M 231.5 87.2 
+L 231.5 137.7 
+" style="fill: none; stroke: #262626; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_61">
+    <path d="M 233.4 87.2 
+L 233.4 137.7 
+" style="fill: none; stroke: #262626; stroke-width: 0.66"/>
+   </g>
+   <g id="line2d_62">
+    <path d="M 12.44 190.764 
+L 15.52 190.764 
+L 17.48 196.236 
+L 19.58 196.236 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_63">
+    <path d="M 12.44 196.236 
+L 15.52 196.236 
+L 17.48 190.764 
+L 19.58 190.764 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_64">
+    <path d="M 101.44 180.264 
+L 104.52 180.264 
+L 106.48 185.736 
+L 108.58 185.736 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_65">
+    <path d="M 101.44 185.736 
+L 104.52 185.736 
+L 106.48 180.264 
+L 108.58 180.264 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_66">
+    <path d="M 101.44 201.264 
+L 104.52 201.264 
+L 106.48 206.736 
+L 108.58 206.736 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_67">
+    <path d="M 101.44 206.736 
+L 104.52 206.736 
+L 106.48 201.264 
+L 108.58 201.264 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_68">
+    <path d="M 200.44 183.764 
+L 203.52 183.764 
+L 205.48 189.236 
+L 207.58 189.236 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_69">
+    <path d="M 200.44 189.236 
+L 203.52 189.236 
+L 205.48 183.764 
+L 207.58 183.764 
+" style="fill: none; stroke: #262626; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_70">
+    <path d="M 231.5 167 
+L 231.5 211 
+" style="fill: none; stroke: #262626; stroke-width: 1.4"/>
+   </g>
+   <g id="line2d_71">
+    <path d="M 233.4 167 
+L 233.4 211 
+" style="fill: none; stroke: #262626; stroke-width: 0.66"/>
+   </g>
+   <g id="text_4">
+    <text style="fill: #141414; font: 700 6px 'TeX Gyre Heros'; text-anchor: middle" x="110.5" y="11.033281" transform="rotate(-0 110.5 11.033281)">2×100G Clos</text>
+   </g>
+   <g id="patch_87">
+    <path d="M 86.58 31.964 
+L 84.56 30.944 
+L 84.56 32.984 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_88">
+    <path d="M 86.58 37.436 
+L 84.56 36.416 
+L 84.56 38.456 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_89">
+    <path d="M 115.432 17.572 
+L 113.412 16.552 
+L 113.412 18.592 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_90">
+    <path d="M 115.432 23.428 
+L 113.412 22.408 
+L 113.412 24.448 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_91">
+    <path d="M 115.432 45.972 
+L 113.412 44.952 
+L 113.412 46.992 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_92">
+    <path d="M 115.432 51.828 
+L 113.412 50.808 
+L 113.412 52.848 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="text_5">
+    <text style="fill: #4d4d4d; font: 700 5.5px 'TeX Gyre Heros'; text-anchor: start" x="120.5" y="17.705508" transform="rotate(-0 120.5 17.705508)">P1</text>
+   </g>
+   <g id="text_6">
+    <text style="fill: #4d4d4d; font: 700 5.5px 'TeX Gyre Heros'; text-anchor: start" x="120.5" y="54.805508" transform="rotate(-0 120.5 54.805508)">P2</text>
+   </g>
+   <g id="patch_93">
+    <path d="M 143.58 31.964 
+L 141.56 30.944 
+L 141.56 32.984 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_94">
+    <path d="M 143.58 37.436 
+L 141.56 36.416 
+L 141.56 38.456 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_95">
+    <path d="M 54.45 12.24 
+C 54.598514 12.24 54.740965 12.299005 54.84598 12.40402 
+C 54.950995 12.509035 55.01 12.651486 55.01 12.8 
+C 55.01 12.948514 54.950995 13.090965 54.84598 13.19598 
+C 54.740965 13.300995 54.598514 13.36 54.45 13.36 
+C 54.301486 13.36 54.159035 13.300995 54.05402 13.19598 
+C 53.949005 13.090965 53.89 12.948514 53.89 12.8 
+C 53.89 12.651486 53.949005 12.509035 54.05402 12.40402 
+C 54.159035 12.299005 54.301486 12.24 54.45 12.24 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_96">
+    <path d="M 54.45 17.04 
+C 54.598514 17.04 54.740965 17.099005 54.84598 17.20402 
+C 54.950995 17.309035 55.01 17.451486 55.01 17.6 
+C 55.01 17.748514 54.950995 17.890965 54.84598 17.99598 
+C 54.740965 18.100995 54.598514 18.16 54.45 18.16 
+C 54.301486 18.16 54.159035 18.100995 54.05402 17.99598 
+C 53.949005 17.890965 53.89 17.748514 53.89 17.6 
+C 53.89 17.451486 53.949005 17.309035 54.05402 17.20402 
+C 54.159035 17.099005 54.301486 17.04 54.45 17.04 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_97">
+    <path d="M 8.85 13.35 
+L 11.55 13.35 
+Q 12 13.35 12 13.8 
+L 12 16.5 
+Q 12 16.95 11.55 16.95 
+L 8.85 16.95 
+Q 8.4 16.95 8.4 16.5 
+L 8.4 13.8 
+Q 8.4 13.35 8.85 13.35 
+z
+" style="fill: #fad7ac; stroke: #b45f06; stroke-width: 0.55; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_98">
+    <path d="M 54.45 31.74 
+C 54.598514 31.74 54.740965 31.799005 54.84598 31.90402 
+C 54.950995 32.009035 55.01 32.151486 55.01 32.3 
+C 55.01 32.448514 54.950995 32.590965 54.84598 32.69598 
+C 54.740965 32.800995 54.598514 32.86 54.45 32.86 
+C 54.301486 32.86 54.159035 32.800995 54.05402 32.69598 
+C 53.949005 32.590965 53.89 32.448514 53.89 32.3 
+C 53.89 32.151486 53.949005 32.009035 54.05402 31.90402 
+C 54.159035 31.799005 54.301486 31.74 54.45 31.74 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_99">
+    <path d="M 54.45 36.54 
+C 54.598514 36.54 54.740965 36.599005 54.84598 36.70402 
+C 54.950995 36.809035 55.01 36.951486 55.01 37.1 
+C 55.01 37.248514 54.950995 37.390965 54.84598 37.49598 
+C 54.740965 37.600995 54.598514 37.66 54.45 37.66 
+C 54.301486 37.66 54.159035 37.600995 54.05402 37.49598 
+C 53.949005 37.390965 53.89 37.248514 53.89 37.1 
+C 53.89 36.951486 53.949005 36.809035 54.05402 36.70402 
+C 54.159035 36.599005 54.301486 36.54 54.45 36.54 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_100">
+    <path d="M 8.85 32.85 
+L 11.55 32.85 
+Q 12 32.85 12 33.3 
+L 12 36 
+Q 12 36.45 11.55 36.45 
+L 8.85 36.45 
+Q 8.4 36.45 8.4 36 
+L 8.4 33.3 
+Q 8.4 32.85 8.85 32.85 
+z
+" style="fill: #dae8fc; stroke: #2b547e; stroke-width: 0.55; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_101">
+    <path d="M 54.45 51.24 
+C 54.598514 51.24 54.740965 51.299005 54.84598 51.40402 
+C 54.950995 51.509035 55.01 51.651486 55.01 51.8 
+C 55.01 51.948514 54.950995 52.090965 54.84598 52.19598 
+C 54.740965 52.300995 54.598514 52.36 54.45 52.36 
+C 54.301486 52.36 54.159035 52.300995 54.05402 52.19598 
+C 53.949005 52.090965 53.89 51.948514 53.89 51.8 
+C 53.89 51.651486 53.949005 51.509035 54.05402 51.40402 
+C 54.159035 51.299005 54.301486 51.24 54.45 51.24 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_102">
+    <path d="M 54.45 56.04 
+C 54.598514 56.04 54.740965 56.099005 54.84598 56.20402 
+C 54.950995 56.309035 55.01 56.451486 55.01 56.6 
+C 55.01 56.748514 54.950995 56.890965 54.84598 56.99598 
+C 54.740965 57.100995 54.598514 57.16 54.45 57.16 
+C 54.301486 57.16 54.159035 57.100995 54.05402 56.99598 
+C 53.949005 56.890965 53.89 56.748514 53.89 56.6 
+C 53.89 56.451486 53.949005 56.309035 54.05402 56.20402 
+C 54.159035 56.099005 54.301486 56.04 54.45 56.04 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_103">
+    <path d="M 8.85 52.35 
+L 11.55 52.35 
+Q 12 52.35 12 52.8 
+L 12 55.5 
+Q 12 55.95 11.55 55.95 
+L 8.85 55.95 
+Q 8.4 55.95 8.4 55.5 
+L 8.4 52.8 
+Q 8.4 52.35 8.85 52.35 
+z
+" style="fill: #dae8fc; stroke: #2b547e; stroke-width: 0.55; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_7">
+    <text style="fill: #141414; font: 700 5.9px 'TeX Gyre Heros'; text-anchor: middle" x="193" y="16.942758" transform="rotate(-0 193 16.942758)">Compute K</text>
+   </g>
+   <g id="patch_104">
+    <path d="M 193.45 31.74 
+C 193.598514 31.74 193.740965 31.799005 193.84598 31.90402 
+C 193.950995 32.009035 194.01 32.151486 194.01 32.3 
+C 194.01 32.448514 193.950995 32.590965 193.84598 32.69598 
+C 193.740965 32.800995 193.598514 32.86 193.45 32.86 
+C 193.301486 32.86 193.159035 32.800995 193.05402 32.69598 
+C 192.949005 32.590965 192.89 32.448514 192.89 32.3 
+C 192.89 32.151486 192.949005 32.009035 193.05402 31.90402 
+C 193.159035 31.799005 193.301486 31.74 193.45 31.74 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_105">
+    <path d="M 193.45 36.54 
+C 193.598514 36.54 193.740965 36.599005 193.84598 36.70402 
+C 193.950995 36.809035 194.01 36.951486 194.01 37.1 
+C 194.01 37.248514 193.950995 37.390965 193.84598 37.49598 
+C 193.740965 37.600995 193.598514 37.66 193.45 37.66 
+C 193.301486 37.66 193.159035 37.600995 193.05402 37.49598 
+C 192.949005 37.390965 192.89 37.248514 192.89 37.1 
+C 192.89 36.951486 192.949005 36.809035 193.05402 36.70402 
+C 193.159035 36.599005 193.301486 36.54 193.45 36.54 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_106">
+    <path d="M 193.45 51.24 
+C 193.598514 51.24 193.740965 51.299005 193.84598 51.40402 
+C 193.950995 51.509035 194.01 51.651486 194.01 51.8 
+C 194.01 51.948514 193.950995 52.090965 193.84598 52.19598 
+C 193.740965 52.300995 193.598514 52.36 193.45 52.36 
+C 193.301486 52.36 193.159035 52.300995 193.05402 52.19598 
+C 192.949005 52.090965 192.89 51.948514 192.89 51.8 
+C 192.89 51.651486 192.949005 51.509035 193.05402 51.40402 
+C 193.159035 51.299005 193.301486 51.24 193.45 51.24 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_107">
+    <path d="M 193.45 56.04 
+C 193.598514 56.04 193.740965 56.099005 193.84598 56.20402 
+C 193.950995 56.309035 194.01 56.451486 194.01 56.6 
+C 194.01 56.748514 193.950995 56.890965 193.84598 56.99598 
+C 193.740965 57.100995 193.598514 57.16 193.45 57.16 
+C 193.301486 57.16 193.159035 57.100995 193.05402 56.99598 
+C 192.949005 56.890965 192.89 56.748514 192.89 56.6 
+C 192.89 56.451486 192.949005 56.309035 193.05402 56.20402 
+C 193.159035 56.099005 193.301486 56.04 193.45 56.04 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="text_8">
+    <text style="fill: #141414; font: 700 5.8px 'TeX Gyre Heros'; text-anchor: middle" x="232.45" y="66.382172" transform="rotate(-0 232.45 66.382172)">JCT</text>
+   </g>
+   <g id="text_9">
+    <text style="fill: #141414; font: 700 6px 'TeX Gyre Heros'; text-anchor: middle" x="110.5" y="89.033281" transform="rotate(-0 110.5 89.033281)">2×100G Clos</text>
+   </g>
+   <g id="patch_108">
+    <path d="M 86.58 109.964 
+L 84.56 108.944 
+L 84.56 110.984 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_109">
+    <path d="M 86.58 115.436 
+L 84.56 114.416 
+L 84.56 116.456 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_110">
+    <path d="M 115.432 95.572 
+L 113.412 94.552 
+L 113.412 96.592 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_111">
+    <path d="M 115.432 101.428 
+L 113.412 100.408 
+L 113.412 102.448 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_112">
+    <path d="M 115.432 123.972 
+L 113.412 122.952 
+L 113.412 124.992 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_113">
+    <path d="M 115.432 129.828 
+L 113.412 128.808 
+L 113.412 130.848 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="text_10">
+    <text style="fill: #4d4d4d; font: 700 5.5px 'TeX Gyre Heros'; text-anchor: start" x="120.5" y="95.705508" transform="rotate(-0 120.5 95.705508)">P1</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: #4d4d4d; font: 700 5.5px 'TeX Gyre Heros'; text-anchor: start" x="120.5" y="132.805508" transform="rotate(-0 120.5 132.805508)">P2</text>
+   </g>
+   <g id="patch_114">
+    <path d="M 143.58 109.964 
+L 141.56 108.944 
+L 141.56 110.984 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_115">
+    <path d="M 143.58 115.436 
+L 141.56 114.416 
+L 141.56 116.456 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_116">
+    <path d="M 54.45 90.24 
+C 54.598514 90.24 54.740965 90.299005 54.84598 90.40402 
+C 54.950995 90.509035 55.01 90.651486 55.01 90.8 
+C 55.01 90.948514 54.950995 91.090965 54.84598 91.19598 
+C 54.740965 91.300995 54.598514 91.36 54.45 91.36 
+C 54.301486 91.36 54.159035 91.300995 54.05402 91.19598 
+C 53.949005 91.090965 53.89 90.948514 53.89 90.8 
+C 53.89 90.651486 53.949005 90.509035 54.05402 90.40402 
+C 54.159035 90.299005 54.301486 90.24 54.45 90.24 
+z
+" style="fill: #b85450"/>
+   </g>
+   <g id="patch_117">
+    <path d="M 54.45 95.04 
+C 54.598514 95.04 54.740965 95.099005 54.84598 95.20402 
+C 54.950995 95.309035 55.01 95.451486 55.01 95.6 
+C 55.01 95.748514 54.950995 95.890965 54.84598 95.99598 
+C 54.740965 96.100995 54.598514 96.16 54.45 96.16 
+C 54.301486 96.16 54.159035 96.100995 54.05402 95.99598 
+C 53.949005 95.890965 53.89 95.748514 53.89 95.6 
+C 53.89 95.451486 53.949005 95.309035 54.05402 95.20402 
+C 54.159035 95.099005 54.301486 95.04 54.45 95.04 
+z
+" style="fill: #b85450"/>
+   </g>
+   <g id="patch_118">
+    <path d="M 54.45 109.74 
+C 54.598514 109.74 54.740965 109.799005 54.84598 109.90402 
+C 54.950995 110.009035 55.01 110.151486 55.01 110.3 
+C 55.01 110.448514 54.950995 110.590965 54.84598 110.69598 
+C 54.740965 110.800995 54.598514 110.86 54.45 110.86 
+C 54.301486 110.86 54.159035 110.800995 54.05402 110.69598 
+C 53.949005 110.590965 53.89 110.448514 53.89 110.3 
+C 53.89 110.151486 53.949005 110.009035 54.05402 109.90402 
+C 54.159035 109.799005 54.301486 109.74 54.45 109.74 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_119">
+    <path d="M 54.45 114.54 
+C 54.598514 114.54 54.740965 114.599005 54.84598 114.70402 
+C 54.950995 114.809035 55.01 114.951486 55.01 115.1 
+C 55.01 115.248514 54.950995 115.390965 54.84598 115.49598 
+C 54.740965 115.600995 54.598514 115.66 54.45 115.66 
+C 54.301486 115.66 54.159035 115.600995 54.05402 115.49598 
+C 53.949005 115.390965 53.89 115.248514 53.89 115.1 
+C 53.89 114.951486 53.949005 114.809035 54.05402 114.70402 
+C 54.159035 114.599005 54.301486 114.54 54.45 114.54 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_120">
+    <path d="M 27.75 110.85 
+L 30.45 110.85 
+Q 30.9 110.85 30.9 111.3 
+L 30.9 114 
+Q 30.9 114.45 30.45 114.45 
+L 27.75 114.45 
+Q 27.3 114.45 27.3 114 
+L 27.3 111.3 
+Q 27.3 110.85 27.75 110.85 
+z
+" style="fill: #dae8fc; stroke: #2b547e; stroke-width: 0.55; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_121">
+    <path d="M 54.45 129.24 
+C 54.598514 129.24 54.740965 129.299005 54.84598 129.40402 
+C 54.950995 129.509035 55.01 129.651486 55.01 129.8 
+C 55.01 129.948514 54.950995 130.090965 54.84598 130.19598 
+C 54.740965 130.300995 54.598514 130.36 54.45 130.36 
+C 54.301486 130.36 54.159035 130.300995 54.05402 130.19598 
+C 53.949005 130.090965 53.89 129.948514 53.89 129.8 
+C 53.89 129.651486 53.949005 129.509035 54.05402 129.40402 
+C 54.159035 129.299005 54.301486 129.24 54.45 129.24 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_122">
+    <path d="M 54.45 134.04 
+C 54.598514 134.04 54.740965 134.099005 54.84598 134.20402 
+C 54.950995 134.309035 55.01 134.451486 55.01 134.6 
+C 55.01 134.748514 54.950995 134.890965 54.84598 134.99598 
+C 54.740965 135.100995 54.598514 135.16 54.45 135.16 
+C 54.301486 135.16 54.159035 135.100995 54.05402 134.99598 
+C 53.949005 134.890965 53.89 134.748514 53.89 134.6 
+C 53.89 134.451486 53.949005 134.309035 54.05402 134.20402 
+C 54.159035 134.099005 54.301486 134.04 54.45 134.04 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_123">
+    <path d="M 15.15 130.35 
+L 17.85 130.35 
+Q 18.3 130.35 18.3 130.8 
+L 18.3 133.5 
+Q 18.3 133.95 17.85 133.95 
+L 15.15 133.95 
+Q 14.7 133.95 14.7 133.5 
+L 14.7 130.8 
+Q 14.7 130.35 15.15 130.35 
+z
+" style="fill: #dae8fc; stroke: #2b547e; stroke-width: 0.55; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_124">
+    <path d="M 196.95 95.04 
+C 197.098514 95.04 197.240965 95.099005 197.34598 95.20402 
+C 197.450995 95.309035 197.51 95.451486 197.51 95.6 
+C 197.51 95.748514 197.450995 95.890965 197.34598 95.99598 
+C 197.240965 96.100995 197.098514 96.16 196.95 96.16 
+C 196.801486 96.16 196.659035 96.100995 196.55402 95.99598 
+C 196.449005 95.890965 196.39 95.748514 196.39 95.6 
+C 196.39 95.451486 196.449005 95.309035 196.55402 95.20402 
+C 196.659035 95.099005 196.801486 95.04 196.95 95.04 
+z
+" style="fill: #b85450"/>
+   </g>
+   <g id="patch_125">
+    <path d="M 196.95 100.24 
+C 197.098514 100.24 197.240965 100.299005 197.34598 100.40402 
+C 197.450995 100.509035 197.51 100.651486 197.51 100.8 
+C 197.51 100.948514 197.450995 101.090965 197.34598 101.19598 
+C 197.240965 101.300995 197.098514 101.36 196.95 101.36 
+C 196.801486 101.36 196.659035 101.300995 196.55402 101.19598 
+C 196.449005 101.090965 196.39 100.948514 196.39 100.8 
+C 196.39 100.651486 196.449005 100.509035 196.55402 100.40402 
+C 196.659035 100.299005 196.801486 100.24 196.95 100.24 
+z
+" style="fill: #b85450"/>
+   </g>
+   <g id="patch_126">
+    <path d="M 196.95 122.04 
+C 197.098514 122.04 197.240965 122.099005 197.34598 122.20402 
+C 197.450995 122.309035 197.51 122.451486 197.51 122.6 
+C 197.51 122.748514 197.450995 122.890965 197.34598 122.99598 
+C 197.240965 123.100995 197.098514 123.16 196.95 123.16 
+C 196.801486 123.16 196.659035 123.100995 196.55402 122.99598 
+C 196.449005 122.890965 196.39 122.748514 196.39 122.6 
+C 196.39 122.451486 196.449005 122.309035 196.55402 122.20402 
+C 196.659035 122.099005 196.801486 122.04 196.95 122.04 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_127">
+    <path d="M 196.95 127.24 
+C 197.098514 127.24 197.240965 127.299005 197.34598 127.40402 
+C 197.450995 127.509035 197.51 127.651486 197.51 127.8 
+C 197.51 127.948514 197.450995 128.090965 197.34598 128.19598 
+C 197.240965 128.300995 197.098514 128.36 196.95 128.36 
+C 196.801486 128.36 196.659035 128.300995 196.55402 128.19598 
+C 196.449005 128.090965 196.39 127.948514 196.39 127.8 
+C 196.39 127.651486 196.449005 127.509035 196.55402 127.40402 
+C 196.659035 127.299005 196.801486 127.24 196.95 127.24 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="text_12">
+    <text style="fill: #141414; font: 700 5.8px 'TeX Gyre Heros'; text-anchor: middle" x="232.45" y="144.382172" transform="rotate(-0 232.45 144.382172)">CCT</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: #141414; font: 700 6px 'TeX Gyre Heros'; text-anchor: middle" x="64" y="167.068906" transform="rotate(-0 64 167.068906)">Stage 1</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #141414; font: 700 6px 'TeX Gyre Heros'; text-anchor: middle" x="171" y="167.068906" transform="rotate(-0 171 167.068906)">Stage 2</text>
+   </g>
+   <g id="patch_128">
+    <path d="M 21.08 190.764 
+L 19.06 189.744 
+L 19.06 191.784 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_129">
+    <path d="M 21.08 196.236 
+L 19.06 195.216 
+L 19.06 197.256 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="text_15">
+    <text style="fill: #141414; font: 700 5.8px 'TeX Gyre Heros'; text-anchor: middle" x="60.5" y="184.682172" transform="rotate(-0 60.5 184.682172)">Hub A (w=4)</text>
+   </g>
+   <g id="text_16">
+    <text style="fill: #141414; font: 700 5.8px 'TeX Gyre Heros'; text-anchor: middle" x="60.5" y="205.682172" transform="rotate(-0 60.5 205.682172)">B1, B2 (w=1)</text>
+   </g>
+   <g id="patch_130">
+    <path d="M 110.08 180.264 
+L 108.06 179.244 
+L 108.06 181.284 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_131">
+    <path d="M 110.08 185.736 
+L 108.06 184.716 
+L 108.06 186.756 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_132">
+    <path d="M 110.08 201.264 
+L 108.06 200.244 
+L 108.06 202.284 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_133">
+    <path d="M 110.08 206.736 
+L 108.06 205.716 
+L 108.06 207.756 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="text_17">
+    <text style="fill: #141414; font: 700 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="157.5" y="176.656617" transform="rotate(-0 157.5 176.656617)">D1</text>
+   </g>
+   <g id="text_18">
+    <text style="fill: #141414; font: 700 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="157.5" y="188.156617" transform="rotate(-0 157.5 188.156617)">D2</text>
+   </g>
+   <g id="text_19">
+    <text style="fill: #141414; font: 700 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="157.5" y="199.656617" transform="rotate(-0 157.5 199.656617)">D3</text>
+   </g>
+   <g id="patch_134">
+    <path d="M 209.08 183.764 
+L 207.06 182.744 
+L 207.06 184.784 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="patch_135">
+    <path d="M 209.08 189.236 
+L 207.06 188.216 
+L 207.06 190.256 
+z
+" style="fill: #262626"/>
+   </g>
+   <g id="text_20">
+    <text style="fill: #141414; font: 700 5.8px 'TeX Gyre Heros'; text-anchor: middle" x="232.45" y="217.682172" transform="rotate(-0 232.45 217.682172)">JCT</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: #4d4d4d; font: 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="82" y="46.356617" transform="rotate(-0 82 46.356617)">L0</text>
+   </g>
+   <g id="text_22">
+    <text style="fill: #4d4d4d; font: 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="139" y="46.356617" transform="rotate(-0 139 46.356617)">L1</text>
+   </g>
+   <g id="text_23">
+    <text style="fill: #141414; font: 700 5.9px 'TeX Gyre Heros'; text-anchor: end" x="38.8" y="16.907727" transform="rotate(-0 38.8 16.907727)">F1 (w=4)</text>
+   </g>
+   <g id="text_24">
+    <text style="fill: #141414; font: 700 5.9px 'TeX Gyre Heros'; text-anchor: end" x="38.8" y="36.407727" transform="rotate(-0 38.8 36.407727)">F2 (w=1)</text>
+   </g>
+   <g id="text_25">
+    <text style="fill: #141414; font: 700 5.9px 'TeX Gyre Heros'; text-anchor: end" x="38.8" y="55.907727" transform="rotate(-0 38.8 55.907727)">F3 (w=1)</text>
+   </g>
+   <g id="text_26">
+    <text style="fill: #141414; font: 700 5.8px 'TeX Gyre Heros'; text-anchor: start" x="199.8" y="36.382172" transform="rotate(-0 199.8 36.382172)">R2</text>
+   </g>
+   <g id="text_27">
+    <text style="fill: #141414; font: 700 5.8px 'TeX Gyre Heros'; text-anchor: start" x="199.8" y="55.882172" transform="rotate(-0 199.8 55.882172)">R3</text>
+   </g>
+   <g id="text_28">
+    <text style="fill: #4d4d4d; font: 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="82" y="124.356617" transform="rotate(-0 82 124.356617)">L0</text>
+   </g>
+   <g id="text_29">
+    <text style="fill: #4d4d4d; font: 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="139" y="124.356617" transform="rotate(-0 139 124.356617)">L1</text>
+   </g>
+   <g id="text_30">
+    <text style="fill: #962824; font: 700 5.9px 'TeX Gyre Heros'; text-anchor: end" x="38.8" y="94.954742" transform="rotate(-0 38.8 94.954742)">F1 (+spill)</text>
+   </g>
+   <g id="text_31">
+    <text style="fill: #141414; font: 700 5.9px 'TeX Gyre Heros'; text-anchor: end" x="38.8" y="114.407727" transform="rotate(-0 38.8 114.407727)">F2</text>
+   </g>
+   <g id="text_32">
+    <text style="fill: #141414; font: 700 5.9px 'TeX Gyre Heros'; text-anchor: end" x="38.8" y="133.907727" transform="rotate(-0 38.8 133.907727)">F3, F4</text>
+   </g>
+   <g id="text_33">
+    <text style="fill: #962824; font: 700 5.8px 'TeX Gyre Heros'; text-anchor: middle" x="192" y="110.782172" transform="rotate(-0 192 110.782172)">R1 (100G)</text>
+   </g>
+   <g id="text_34">
+    <text style="fill: #141414; font: 700 5.8px 'TeX Gyre Heros'; text-anchor: middle" x="192" y="137.782172" transform="rotate(-0 192 137.782172)">R2–R4</text>
+   </g>
+   <g id="text_35">
+    <text style="fill: #4d4d4d; font: 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="16.5" y="205.156617" transform="rotate(-0 16.5 205.156617)">L0</text>
+   </g>
+   <g id="text_36">
+    <text style="fill: #4d4d4d; font: 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="105.5" y="174.456617" transform="rotate(-0 105.5 174.456617)">L1</text>
+   </g>
+   <g id="text_37">
+    <text style="fill: #4d4d4d; font: 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="105.5" y="215.656617" transform="rotate(-0 105.5 215.656617)">L3</text>
+   </g>
+   <g id="text_38">
+    <text style="fill: #4d4d4d; font: 5.7px 'TeX Gyre Heros'; text-anchor: middle" x="204.5" y="198.156617" transform="rotate(-0 204.5 198.156617)">L2</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pc863ca230f">
+   <rect x="0" y="0" width="240.12" height="236"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,1 +1,656 @@
-% Add BibTeX entries here. Cite them from the manuscript with \cite{key}.
+% Verified bibliography for WAFT (OSDI '27).
+% Includes peer-reviewed systems/networking papers, IETF RFCs, consortium specifications,
+% and official switch/NIC/NOS technical documentation.
+
+% =========================================================================
+% Applications, Coflows, and ML Communication Scheduling
+% =========================================================================
+
+@inproceedings{bytescheduler,
+  author    = {Peng, Yanghua and Zhu, Yibo and Chen, Yangrui and Bao, Yixin and Yi, Bairen and Lan, Chang and Wu, Chuan and Guo, Chuanxiong},
+  title     = {A Generic Communication Scheduler for Distributed {DNN} Training Acceleration},
+  booktitle = {Proceedings of the ACM Symposium on Operating Systems Principles (SOSP)},
+  year      = {2019},
+  pages     = {16--29},
+  doi       = {10.1145/3341301.3359642}
+}
+
+@inproceedings{tictac,
+  author    = {Hashemi, Sayed Hadi and Abdu Jyothi, Sangeetha and Campbell, Roy H.},
+  title     = {{TicTac}: Accelerating Distributed Deep Learning with Communication Scheduling},
+  booktitle = {Proceedings of Machine Learning and Systems (MLSys)},
+  volume    = {1},
+  pages     = {418--430},
+  year      = {2019}
+}
+
+@inproceedings{p3,
+  author    = {Jayarajan, Anand and Wei, Jinliang and Gibson, Garth and Fedorova, Alexandra and Pekhimenko, Gennady},
+  title     = {Priority-based Parameter Propagation for Distributed {DNN} Training},
+  booktitle = {Proceedings of Machine Learning and Systems (MLSys)},
+  volume    = {1},
+  pages     = {132--145},
+  year      = {2019}
+}
+
+@inproceedings{varys,
+  author    = {Chowdhury, Mosharaf and Zhong, Yuan and Stoica, Ion},
+  title     = {Efficient Coflow Scheduling with {Varys}},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {443--454},
+  year      = {2014}
+}
+
+@inproceedings{aalo,
+  author    = {Chowdhury, Mosharaf and Stoica, Ion},
+  title     = {Efficient Coflow Scheduling Without Prior Knowledge},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {393--406},
+  year      = {2015}
+}
+
+@inproceedings{sincronia,
+  author    = {Agarwal, Saksham and Rajakrishnan, Shijin and Narayan, Akshay and Agarwal, Rachit and Shmoys, David and Vahdat, Amin},
+  title     = {Sincronia: Near-Optimal Network Design for Coflows},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {16--29},
+  year      = {2018}
+}
+
+@inproceedings{facebook-traffic,
+  author    = {Roy, Arjun and Zeng, Hongyi and Bagga, Jasmeet and Porter, George and Snoeren, Alex C.},
+  title     = {Inside the Social Network's (Datacenter) Network},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {123--137},
+  year      = {2015}
+}
+
+@inproceedings{stage,
+  author    = {Man, Changhai and Park, Joongun and Wu, Hanjiang and Xu, Huan and Sridharan, Srinivas and Krishna, Tushar},
+  title     = {Scalable Synthesis of Distributed {LLM} Workloads through Symbolic Tensor Graphs},
+  booktitle = {Proceedings of the 53rd Annual IEEE/ACM International Symposium on Computer Architecture (ISCA)},
+  year      = {2026}
+}
+
+@inproceedings{gpipe,
+  author    = {Huang, Yanping and Cheng, Youlong and Bapna, Ankur and Firat, Orhan and Chen, Mia Xu and Chen, Dehao and Lee, HyoukJoong and Ngiam, Jiquan and Le, Quoc V. and Wu, Yonghui and Chen, Zhifeng},
+  title     = {{GPipe}: Efficient Training of Giant Neural Networks using Pipeline Parallelism},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {32},
+  year      = {2019}
+}
+
+@inproceedings{megatron,
+  author    = {Narayanan, Deepak and Shoeybi, Mohammad and Casper, Jared and LeGresley, Patrick and Patwary, Mostofa and Korthikanti, Vijay and Vainbrand, Dmitri and Kashinkunti, Prethvi and Bernauer, Julie and Catanzaro, Bryan and Phanishayee, Amar and Zaharia, Matei},
+  title     = {Efficient Large-Scale Language Model Training on {GPU} Clusters Using {Megatron-LM}},
+  booktitle = {Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC)},
+  year      = {2021}
+}
+
+@inproceedings{ceph,
+  author    = {Weil, Sage A. and Brandt, Scott A. and Miller, Ethan L. and Long, Darrell D. E. and Maltzahn, Carlos},
+  title     = {Ceph: A Scalable, High-Performance Distributed File System},
+  booktitle = {7th USENIX Symposium on Operating Systems Design and Implementation (OSDI)},
+  pages     = {307--320},
+  year      = {2006}
+}
+
+@article{fsdp,
+  author    = {Zhao, Yanli and Gu, Andrew and Varma, Rohan and Luo, Liang and Huang, Chien-Chin and Xu, Min and Wright, Less and Shojanazeri, Hamid and Ott, Myle and Shleifer, Sam and Desmaison, Alban and Balioglu, Can and Damania, Pritam and Nguyen, Bernard and Chauhan, Geeta and Hao, Yuchen and Mathews, Ajit and Li, Shen},
+  title     = {{PyTorch} {FSDP}: Experiences on Scaling Fully Sharded Data Parallel},
+  journal   = {Proceedings of the VLDB Endowment},
+  volume    = {16},
+  number    = {12},
+  pages     = {3848--3860},
+  year      = {2023}
+}
+
+@inproceedings{zero,
+  author    = {Rajbhandari, Samyam and Rasley, Jeff and Ruwase, Olatunji and He, Yuxiong},
+  title     = {{ZeRO}: Memory Optimizations Toward Training Trillion Parameter Models},
+  booktitle = {Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC)},
+  year      = {2020}
+}
+
+@misc{llama3,
+  author       = {Grattafiori, Aaron and Dubey, Abhimanyu and Jauhri, Abhinav and others},
+  title        = {The {Llama} 3 Herd of Models},
+  howpublished = {arXiv:2407.21783},
+  year         = {2024}
+}
+
+@misc{mixtral,
+  author       = {Jiang, Albert Q. and Sablayrolles, Alexandre and Roux, Antoine and others},
+  title        = {Mixtral of Experts},
+  howpublished = {arXiv:2401.04088},
+  year         = {2024}
+}
+
+@inproceedings{mooncake,
+  author    = {Qin, Ruoyu and Li, Zheming and He, Weiran and Zhang, Jialei and Wu, Yifan and Zheng, Weimin and Xu, Xinran},
+  title     = {Mooncake: Trading More Storage for Less Computation --- A {KVCache}-centric Architecture for Serving {LLM} Chatbot},
+  booktitle = {23rd USENIX Conference on File and Storage Technologies (FAST)},
+  year      = {2025}
+}
+
+% =========================================================================
+% Datacenter Congestion Control and Priority / Reservation Primitives
+% =========================================================================
+
+@inproceedings{dctcp,
+  author    = {Alizadeh, Mohammad and Greenberg, Albert and Maltz, David A. and Padhye, Jitendra and Patel, Parveen and Prabhakar, Balaji and Sengupta, Sudipta and Sridharan, Murari},
+  title     = {Data Center {TCP} ({DCTCP})},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {63--74},
+  year      = {2010}
+}
+
+@inproceedings{dcqcn,
+  author    = {Zhu, Yibo and Eran, Haggai and Firestone, Daniel and Guo, Chuanxiong and Lipshteyn, Marina and Liron, Yehonatan and Padhye, Jitendra and Raindel, Shachar and Yahia, Mohamad Haj and Zhang, Ming},
+  title     = {Congestion Control for Large-Scale {RDMA} Deployments},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {523--536},
+  year      = {2015}
+}
+
+@inproceedings{timely,
+  author    = {Mittal, Radhika and Lam, Vinh The and Dukkipati, Nandita and Blem, Emily and Wassel, Hassan and Ghobadi, Monia and Vahdat, Amin and Wang, Yaogong and Wetherall, David and Zats, David},
+  title     = {{TIMELY}: {RTT}-based Congestion Control for the Datacenter},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {537--550},
+  year      = {2015}
+}
+
+@inproceedings{hpcc,
+  author    = {Li, Yuliang and Miao, Rui and Liu, Hongqiang Harry and Zhuang, Yan and Feng, Fei and Tang, Lingbo and Cao, Zheng and Zhang, Ming and Kelly, Frank and Alizadeh, Mohammad and Yu, Minlan},
+  title     = {{HPCC}: High Precision Congestion Control},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {44--58},
+  year      = {2019}
+}
+
+@inproceedings{swift,
+  author    = {Kumar, Gautam and Dukkipati, Nandita and Jang, Keon and Wassel, Hassan M. G. and Wu, Xian and Montazeri, Behnam and Wang, Yaogong and Springborn, Kevin and Alfeld, Christopher and Ryan, Michael and Wetherall, David and Vahdat, Amin},
+  title     = {Swift: Delay is Simple and Effective for Congestion Control in the Datacenter},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {514--528},
+  year      = {2020}
+}
+
+@inproceedings{d3,
+  author    = {Wilson, Christo and Ballani, Hitesh and Karagiannis, Thomas and Rowstron, Ant},
+  title     = {Better Never than Late: Meeting Deadlines in Datacenter Networks},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  year      = {2011}
+}
+
+@inproceedings{pdq,
+  author    = {Hong, Chi-Yao and Caesar, Matthew and Godfrey, P. Brighten},
+  title     = {Finishing Flows Quickly with Preemptive Scheduling},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  year      = {2012}
+}
+
+@inproceedings{d2tcp,
+  author    = {Vamanan, Balajee and Hasan, Jahangir and Vijaykumar, T. N.},
+  title     = {Deadline-Aware Datacenter {TCP} ({D2TCP})},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {115--126},
+  year      = {2012}
+}
+
+@article{vegas,
+  author    = {Brakmo, Lawrence S. and Peterson, Larry L.},
+  title     = {{TCP} {Vegas}: End to End Congestion Avoidance on a Global {Internet}},
+  journal   = {IEEE Journal on Selected Areas in Communications},
+  volume    = {13},
+  number    = {8},
+  pages     = {1465--1480},
+  year      = {1995}
+}
+
+@article{fast,
+  author    = {Wei, David X. and Jin, Cheng and Low, Steven H. and Hegde, Sanjay},
+  title     = {{FAST TCP}: Motivation, Architecture, Algorithms, Performance},
+  journal   = {IEEE/ACM Transactions on Networking},
+  volume    = {14},
+  number    = {6},
+  pages     = {1246--1259},
+  year      = {2006}
+}
+
+@inproceedings{pfabric,
+  author    = {Alizadeh, Mohammad and Yang, Shuang and Sharif, Milad and Katti, Sachin and McKeown, Nick and Prabhakar, Balaji and Shenker, Scott},
+  title     = {{pFabric}: Minimal Near-Optimal Datacenter Transport},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {435--446},
+  year      = {2013}
+}
+
+@inproceedings{qjump,
+  author    = {Grosvenor, Matthew P. and Schwarzkopf, Malte and Gog, Ionel and Watson, Robert N. M. and Moore, Andrew W. and Hand, Steven and Crowcroft, Jon},
+  title     = {Queues Don't Matter When You Can {JUMP} Them!},
+  booktitle = {12th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {1--14},
+  year      = {2015}
+}
+
+@inproceedings{homa,
+  author    = {Montazeri, Behnam and Li, Yilong and Alizadeh, Mohammad and Ousterhout, John},
+  title     = {Homa: A Receiver-Driven Low-Latency Transport Protocol Using Network Priorities},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {221--235},
+  year      = {2018}
+}
+
+@inproceedings{secondnet,
+  author    = {Guo, Chuanxiong and Lu, Guohan and Wang, Helen J. and Yang, Shuang and Kong, Chao and Sun, Peng and Wu, Wenfei and Zhang, Yongguang},
+  title     = {{SecondNet}: A Data Center Network Virtualization Architecture with Bandwidth Guarantees},
+  booktitle = {Proceedings of ACM CoNEXT},
+  pages     = {1--12},
+  year      = {2010}
+}
+
+@inproceedings{oktopus,
+  author    = {Ballani, Hitesh and Costa, Paolo and Karagiannis, Thomas and Rowstron, Ant},
+  title     = {Towards Predictable Datacenter Networks},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {242--253},
+  year      = {2011}
+}
+
+@inproceedings{picnic,
+  author    = {Kumar, Praveen and Dukkipati, Nandita and Lewis, Nathan and Cui, Yi and Wang, Yaogong and Li, Chonggang and Valancius, Valas and Adriaens, Jake and Gribble, Steve and Foster, Nate and Vahdat, Amin},
+  title     = {{PicNIC}: Predictable Virtualized {NIC}},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {351--366},
+  year      = {2019}
+}
+
+% =========================================================================
+% Weighted Bandwidth Allocation: Switch, Centralized, Telemetry, and Host
+% =========================================================================
+
+@inproceedings{wfq,
+  author    = {Demers, Alan and Keshav, Srinivasan and Shenker, Scott},
+  title     = {Analysis and Simulation of a Fair Queueing Algorithm},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {1--12},
+  year      = {1989}
+}
+
+@inproceedings{drr,
+  author    = {Shreedhar, M. and Varghese, George},
+  title     = {Efficient Fair Queueing Using Deficit Round Robin},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {231--242},
+  year      = {1995}
+}
+
+@inproceedings{faircloud,
+  author    = {Popa, Lucian and Kumar, Gautam and Chowdhury, Mosharaf and Krishnamurthy, Arvind and Ratnasamy, Sylvia and Stoica, Ion},
+  title     = {{FairCloud}: Sharing the Network in Cloud Computing},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {187--198},
+  year      = {2012}
+}
+
+@inproceedings{numfabric,
+  author    = {Nagaraj, Kanthi and Bharadia, Dinesh and Mao, Hongzi and Chinchali, Sandeep and Alizadeh, Mohammad and Katti, Sachin},
+  title     = {{NUMFabric}: Fast and Flexible Bandwidth Allocation in Datacenters},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {188--201},
+  year      = {2016}
+}
+
+@inproceedings{pifo,
+  author    = {Sivaraman, Anirudh and Subramanian, Suvinay and Alizadeh, Mohammad and Chole, Sharad and Chuang, Shang-Tse and Agrawal, Anurag and Balakrishnan, Hari and Edsall, Tom and Katti, Sachin and McKeown, Nick},
+  title     = {Programmable Packet Scheduling at Line Rate},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {44--57},
+  year      = {2016}
+}
+
+@inproceedings{afq,
+  author    = {Sharma, Naveen Kr. and Liu, Ming and Atreya, Kishore and Krishnamurthy, Arvind},
+  title     = {Approximating Fair Queueing on Reconfigurable Switches},
+  booktitle = {15th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {1--16},
+  year      = {2018}
+}
+
+@inproceedings{hcsfq,
+  author    = {Yu, Zhuolong and Wu, Jingfeng and Braverman, Vladimir and Stoica, Ion and Jin, Xin},
+  title     = {Twenty Years After: Hierarchical Core-Stateless Fair Queueing},
+  booktitle = {18th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {29--45},
+  year      = {2021}
+}
+
+@inproceedings{aifo,
+  author    = {Yu, Zhuolong and Hu, Chuheng and Wu, Jingfeng and Sun, Xiao and Braverman, Vladimir and Chowdhury, Mosharaf and Liu, Zhenhua and Jin, Xin},
+  title     = {Programmable Packet Scheduling with a Single Queue},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {179--193},
+  year      = {2021}
+}
+
+@inproceedings{gearbox,
+  author    = {Gao, Peixuan and Dalleggio, Anthony and Xu, Yang and Chao, H. Jonathan},
+  title     = {Gearbox: A Hierarchical Packet Scheduler for Approximate Weighted Fair Queuing},
+  booktitle = {19th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {551--565},
+  year      = {2022}
+}
+
+@inproceedings{cebinae,
+  author    = {Yu, Liangcheng and Sonchack, John and Liu, Vincent},
+  title     = {Cebinae: Scalable In-Network Fairness Augmentation},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {219--232},
+  year      = {2022}
+}
+
+@inproceedings{perc,
+  author    = {Jose, Lavanya and Yan, Lisa and Alizadeh, Mohammad and Varghese, George and McKeown, Nick and Katti, Sachin},
+  title     = {High Speed Networks Need Proactive Congestion Control},
+  booktitle = {Proceedings of the 14th ACM Workshop on Hot Topics in Networks (HotNets)},
+  pages     = {1--7},
+  year      = {2015}
+}
+
+@inproceedings{poseidon,
+  author    = {Wang, Weitao and Moshref, Masoud and Li, Yuliang and Kumar, Gautam and Ng, T. S. Eugene and Dukkipati, Nandita and Vahdat, Amin},
+  title     = {Poseidon: Efficient, Robust, and Practical Datacenter {CC} via Deployable {INT}},
+  booktitle = {20th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {255--274},
+  year      = {2023}
+}
+
+@inproceedings{soze,
+  author    = {Wang, Weitao and Ng, T. S. Eugene},
+  title     = {{S{\"o}ze}: One Network Telemetry Is All You Need for Per-flow Weighted Bandwidth Allocation at Scale},
+  booktitle = {19th USENIX Symposium on Operating Systems Design and Implementation (OSDI)},
+  pages     = {375--392},
+  year      = {2025}
+}
+
+@inproceedings{zephyr,
+  author    = {Xu, Zijia and Pan, Tian and Huang, Junkai and Zhao, Wenxuan and Ge, Chenlin and Ouyang, Hao and Ruan, Guohao and Huang, Tao},
+  title     = {Zephyr: Switch-Aided Weighted Congestion Control for Differentiated Inference Workloads},
+  booktitle = {IEEE/ACM International Symposium on Quality of Service (IWQoS)},
+  pages     = {1--6},
+  year      = {2026}
+}
+
+@inproceedings{wvcc,
+  author    = {Dong, Jiaqing and Wang, Yi and Tian, Chen and Jin, Bo and Yin, Hao and Zhang, Gong},
+  title     = {{WVCC}: Weighted Virtual Congestion Control for Datacenter Networks},
+  booktitle = {Proceedings of the ACM SIGCOMM Posters and Demos},
+  pages     = {1--3},
+  year      = {2017},
+  doi       = {10.1145/3123878.3131993}
+}
+
+@inproceedings{fastpass,
+  author    = {Perry, Jonathan and Ousterhout, Amy and Balakrishnan, Hari and Shah, Devavrat and Fugal, Hans},
+  title     = {Fastpass: A Centralized ``Zero-Queue'' Datacenter Network},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {307--318},
+  year      = {2014}
+}
+
+@inproceedings{bwe,
+  author    = {Kumar, Alok and Jain, Sushant and Naik, Uday and Raghuraman, Anand and Kasinadhuni, Nikhil and Zermeno, Enrique Cauich and Gunn, C. Stephen and Ai, Jing and Carlin, Bj{\"o}rn and Amarandei-Stavila, Mihai and Robin, Mathieu and Siganporia, Aspi and Stuart, Stephen and Vahdat, Amin},
+  title     = {{BwE}: Flexible, Hierarchical Bandwidth Allocation for {WAN} Distributed Computing},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {1--14},
+  year      = {2015}
+}
+
+@inproceedings{flowtune,
+  author    = {Perry, Jonathan and Balakrishnan, Hari and Shah, Devavrat},
+  title     = {{Flowtune}: Flowlet Control for Datacenter Networks},
+  booktitle = {14th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {421--435},
+  year      = {2017}
+}
+
+@techreport{netshare,
+  author      = {Lam, Terry and Radhakrishnan, Sivasankar and Vahdat, Amin and Varghese, George},
+  title       = {{NetShare}: Virtualizing Data Center Networks Across Services},
+  institution = {UC San Diego},
+  number      = {CS2010-0957},
+  year        = {2010}
+}
+
+@inproceedings{seawall,
+  author    = {Shieh, Alan and Kandula, Srikanth and Greenberg, Albert and Kim, Changhoon and Saha, Bikas},
+  title     = {Sharing the Data Center Network},
+  booktitle = {8th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {309--322},
+  year      = {2011}
+}
+
+@inproceedings{eyeq,
+  author    = {Jeyakumar, Vimalkumar and Alizadeh, Mohammad and Mazi{\`e}res, David and Prabhakar, Balaji and Kim, Changhoon and Greenberg, Albert},
+  title     = {{EyeQ}: Practical Network Performance Isolation at the Edge},
+  booktitle = {10th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {297--311},
+  year      = {2013}
+}
+
+@inproceedings{elasticswitch,
+  author    = {Popa, Lucian and Yalagandula, Praveen and Banerjee, Sujata and Mogul, Jeffrey C. and Turner, Yoshio and Santos, Jose Renato},
+  title     = {{ElasticSwitch}: Practical Work-Conserving Bandwidth Guarantees for Cloud Computing},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {351--362},
+  year      = {2013}
+}
+
+@article{multcp,
+  author    = {Crowcroft, Jon and Oechslin, Philippe},
+  title     = {Differentiated End-to-End {Internet} Services Using a Weighted Proportional Fair Sharing {TCP}},
+  journal   = {ACM SIGCOMM Computer Communication Review},
+  volume    = {28},
+  number    = {3},
+  pages     = {53--69},
+  year      = {1998}
+}
+
+% =========================================================================
+% Multipath Transports, Load Balancing, and Coupled MPCC
+% =========================================================================
+
+@techreport{mptcp,
+  author      = {Ford, Alan and Raiciu, Costin and Handley, Mark and Bonaventure, Olivier and Paasch, Christoph},
+  title       = {{TCP} Extensions for Multipath Operation with Multiple Addresses},
+  institution = {RFC Editor},
+  type        = {RFC},
+  number      = {8684},
+  year        = {2020}
+}
+
+@inproceedings{lia,
+  author    = {Raiciu, Costin and Handley, Mark and Wischik, Damon},
+  title     = {Practical Congestion Control for Multipath Transport Protocols},
+  booktitle = {8th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {141--154},
+  year      = {2011}
+}
+
+@inproceedings{olia,
+  author    = {Khalili, Ramin and Gast, Nicolas and Popovic, Miroslav and Upadhyay, Utkarsh and Le Boudec, Jean-Yves},
+  title     = {{MPTCP} Is Not {Pareto}-Optimal: Performance Issues and a Possible Solution},
+  booktitle = {Proceedings of ACM CoNEXT},
+  pages     = {1--12},
+  year      = {2012}
+}
+
+@inproceedings{wvegas,
+  author    = {Cao, Yu and Xu, Mingwei and Fu, Xiaoming},
+  title     = {Delay-based Congestion Control for Multipath {TCP}},
+  booktitle = {Proceedings of IEEE International Conference on Network Protocols (ICNP)},
+  pages     = {1--10},
+  year      = {2012}
+}
+
+@inproceedings{mprdma,
+  author    = {Lu, Yuanwei and Chen, Guo and Li, Bojie and Tan, Kun and Xiong, Yongqiang and Cheng, Peng and Zhang, Jiansong and Chen, Enhong and Moscibroda, Thomas},
+  title     = {Multi-Path Transport for {RDMA} in Datacenters},
+  booktitle = {15th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {357--371},
+  year      = {2018}
+}
+
+@inproceedings{conga,
+  author    = {Alizadeh, Mohammad and Edsall, Tom and Dharmapurikar, Sarang and Vaidyanathan, Ramanan and Chu, Kevin and Fingerhut, Andy and Lam, Vinh The and Matus, Francis and Pan, Rong and Yadav, Navindra and Varghese, George},
+  title     = {{CONGA}: Distributed Congestion-Aware Load Balancing for Datacenters},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {503--514},
+  year      = {2014}
+}
+
+@inproceedings{letflow,
+  author    = {Vanini, Erico and Pan, Rong and Alizadeh, Mohammad and Taheri, Parvin and Edsall, Tom},
+  title     = {Let It Flow: Resilient Asymmetric Load Balancing with Flowlet Switching},
+  booktitle = {14th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {407--420},
+  year      = {2017}
+}
+
+@inproceedings{plb,
+  author    = {Qureshi, Mubashir Adnan and Cheng, Yuchung and Yin, Qianwen and Fu, Qiaobin and Kumar, Gautam and Moshref, Masoud and Yan, Junhua and Jacobson, Van and Wetherall, David and Kabbani, Abdul},
+  title     = {{PLB}: Congestion Signals are Simple and Effective for Network Load Balancing},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {375--388},
+  year      = {2022}
+}
+
+@inproceedings{conweave,
+  author    = {Song, Cha Hwan and Khooi, Xin Zhe and Joshi, Raj and Choi, Inho and Li, Jialin and Chan, Mun Choon},
+  title     = {Network Load Balancing with In-network Reordering Support for {RDMA}},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {816--831},
+  year      = {2023}
+}
+
+@inproceedings{rps,
+  author    = {Dixit, Advait and Prakash, Pawan and Hu, Y. Charlie and Kompella, Ramana Rao},
+  title     = {On the Impact of Packet Spraying in Data Center Networks},
+  booktitle = {Proceedings of IEEE INFOCOM},
+  pages     = {2130--2138},
+  year      = {2013}
+}
+
+@article{srd,
+  author    = {Shalev, Leah and Ayoub, Hani and Bshara, Nafea and Sabbag, Erez},
+  title     = {A Cloud-Optimized Transport Protocol for Elastic and Scalable {HPC}},
+  journal   = {IEEE Micro},
+  volume    = {40},
+  number    = {6},
+  pages     = {67--73},
+  year      = {2020}
+}
+
+@misc{falcon,
+  author       = {Lenoski, Dan and Dukkipati, Nandita},
+  title        = {Google Opens {Falcon}, a Reliable Low-Latency Hardware Transport, to the Ecosystem},
+  howpublished = {Google Cloud Blog},
+  year         = {2023},
+  url          = {https://cloud.google.com/blog/topics/systems/introducing-falcon-a-reliable-low-latency-hardware-transport}
+}
+
+@techreport{uet,
+  author      = {{Ultra Ethernet Consortium}},
+  title       = {{Ultra Ethernet} Specification},
+  institution = {Ultra Ethernet Consortium},
+  number      = {1.0.2},
+  year        = {2026},
+  note        = {Section 3.6.16: Multipathing},
+  url         = {https://ultraethernet.org/wp-content/uploads/sites/20/2026/01/UE-Specification-1.0.2-1.pdf}
+}
+
+@inproceedings{reps,
+  author    = {Bonato, Tommaso and Kabbani, Abdul and Ghalayini, Ahmad and Papamichael, Michael and Dohadwala, Mohammad and Gianinazzi, Lukas and Khalilov, Mikhail and Achermann, Elias and De Sensi, Daniele and Hoefler, Torsten},
+  title     = {{REPS}: Recycled Entropy Packet Spraying for Adaptive Load Balancing and Failure Mitigation},
+  booktitle = {Proceedings of the European Conference on Computer Systems (EuroSys)},
+  year      = {2026}
+}
+
+@inproceedings{drill,
+  author    = {Ghorbani, Soudeh and Yang, Zibin and Godfrey, P. Brighten and Ganjali, Yashar and Firoozshahian, Amin},
+  title     = {{DRILL}: Micro Load Balancing for Low-latency Data Center Networks},
+  booktitle = {Proceedings of ACM SIGCOMM},
+  pages     = {225--238},
+  year      = {2017}
+}
+
+@misc{strack,
+  author       = {Le, Yanfang and Pan, Rong and Newman, Peter and Blendin, Jeremias and Kabbani, Abdul and Jain, Vipin and Sivaramu, Raghava and Matus, Francis},
+  title        = {{STrack}: A Reliable Multipath Transport for {AI/ML} Clusters},
+  howpublished = {arXiv:2407.15266},
+  year         = {2024}
+}
+
+@misc{prime,
+  author       = {Sobhani, Ashkan and Sadrhaghighi, Sogand and Chu, Xingjun},
+  title        = {{PRIME}: Pseudo-Random Integrated Multi-Part Entropy for Adaptive Packet Spraying in {AI/ML} Data Centers},
+  howpublished = {arXiv:2507.23012},
+  year         = {2025}
+}
+
+@inproceedings{themis,
+  author    = {Liu, Xiangzhou and Li, Wenxue and Wang, Zihao and Chen, Kai},
+  title     = {Enabling Packet Spraying over Commodity {RNICs} with In-Network Support},
+  booktitle = {Proceedings of the European Conference on Computer Systems (EuroSys)},
+  year      = {2026}
+}
+
+% =========================================================================
+% Switch Silicon, Network OS, Telemetry Specs, and NIC Architecture
+% =========================================================================
+
+@misc{sonic-qos,
+  author       = {{SONiC Community}},
+  title        = {{SONiC} Configuration Manual: {QoS} Queues and {DWRR} Scheduler Schema},
+  howpublished = {Linux Foundation / GitHub sonic-net Documentation},
+  year         = {2024},
+  url          = {https://github.com/sonic-net/sonic-buildimage/blob/master/src/sonic-yang-models/doc/Configuration.md}
+}
+
+@manual{cisco-nexus-qos,
+  organization = {Cisco Systems},
+  title        = {Cisco {Nexus} 9000 Series {NX-OS} Quality of Service Configuration Guide},
+  year         = {2024},
+  note         = {8-Queue Egress Scheduling and DWRR Policy Configuration}
+}
+
+@techreport{p4-int,
+  author      = {{P4.org Applications Working Group}},
+  title       = {In-band Network Telemetry ({INT}) Dataplane Specification, Version 2.1},
+  institution = {Open Networking Foundation},
+  year        = {2020},
+  url         = {https://p4.org/specs/}
+}
+
+@misc{broadcom-int,
+  author       = {{Broadcom Inc.}},
+  title        = {In-Band Network Telemetry and {QoS} Architecture on {Tomahawk} and {Trident} Switch Silicon},
+  howpublished = {Broadcom Merchant Silicon Technical Brief},
+  year         = {2024}
+}
+
+@manual{nvidia-connectx,
+  organization = {NVIDIA Corporation},
+  title        = {{NVIDIA} {ConnectX}-7 SmartNIC Datasheet and {RoCEv2} Hardware Offload Architecture},
+  year         = {2023}
+}
+
+@inproceedings{srnic,
+  author    = {Wang, Zilong and Luo, Layong and Ning, Qingsong and Zeng, Chaoliang and Li, Wenxue and Wan, Xinchen and Xie, Peng and Feng, Tao and Cheng, Ke and Geng, Xiongfei and Wang, Tianhao and Ling, Weicheng and Huo, Kejia and An, Pingbo and Ji, Kui and Zhang, Shideng and Xu, Bin and Feng, Ruiqing and Ding, Tao and Chen, Kai and Guo, Chuanxiong},
+  title     = {{SRNIC}: A Scalable Architecture for {RDMA} {NICs}},
+  booktitle = {20th USENIX Symposium on Networked Systems Design and Implementation (NSDI)},
+  pages     = {1--14},
+  year      = {2023}
+}

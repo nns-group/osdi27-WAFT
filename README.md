@@ -21,9 +21,9 @@ This produces `main.pdf`. For a clean rebuild, run `make distclean && make`. The
 - `supplementary/`: optional material to upload separately; keep the paper self-contained.
 - `usenix2019_v3.2.tex`, `usenix2019_v3.sty`: original USENIX sample and style from the links below.
 
-The current draft omits external literature citations and bibliography output while reference entries are being prepared. Internal equation, theorem, and section references use LaTeX labels. Add figures under `figures/` and include them with `\includegraphics{figures/name.pdf}`. Keep each section in its own file and include it from `main.tex`.
+The introduction, background, principle, and design sections cite literature collected in `refs.bib`; `main.tex` prints the bibliography before the appendices. Internal equation, theorem, and section references use LaTeX labels. Add figures under `figures/` and include them with `\includegraphics{figures/name.pdf}`. Keep each section in its own file and include it from `main.tex`.
 
-The complete reading draft includes `sections/signal.tex`, the design, and Appendices A–F in `sections/appendix.tex`. The abstract, implementation, evaluation, discussion, related work, and conclusion still contain drafting placeholders. `sections/protection.tex` is a standalone protection-section variant used by `supplementary/protection-preview.tex`; the main design already contains this material.
+The complete reading draft includes `sections/signal.tex`, `sections/design.tex`, and Appendices A–D in `sections/appendix.tex`. The abstract, implementation, evaluation, discussion, related work, and conclusion still contain drafting placeholders. `sections/protection.tex` is a standalone protection-section variant used by `supplementary/protection-preview.tex`; the main design already contains this material.
 
 The bundled `flushend` version can stall on the final page of this equation-heavy draft. The document disables final-column balancing after the package's initialization, keeping the supplied style file unchanged.
 
@@ -33,7 +33,7 @@ The current [OSDI '27 Call for Papers](https://www.usenix.org/conference/osdi27/
 
 The provided USENIX sample is from 2019. This repository preserves it unchanged, uses its style file, and provides a modular entry point. The OSDI '27 CFP is the authority if any sample text conflicts with the current requirements.
 
-The combined draft currently contains 24 pages, including 15 appendix pages. It is a full reading draft, not a 12-page submission. The CFP permits separate supplementary files for extended proofs; it does not provide an exemption for appendices embedded in the paper PDF.
+The combined draft currently contains 16 pages, including 5 appendix pages. It is a full reading draft, not a 12-page submission. The CFP permits separate supplementary files for extended proofs; it does not provide an exemption for appendices embedded in the paper PDF.
 
 Template sources:
 
