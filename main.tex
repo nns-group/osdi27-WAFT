@@ -3,7 +3,22 @@
 \usepackage{amsmath}
 \usepackage{amssymb,amsthm}
 \usepackage{booktabs,tabularx}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*, topsep=4pt, itemsep=2pt, parsep=0pt}
 \usepackage{graphicx}
+\usepackage{placeins}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\setlength{\textfloatsep}{8pt plus 1.5pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 1.5pt minus 2pt}
+\setlength{\floatsep}{6pt plus 1pt minus 1.5pt}
+\setlength{\dblfloatsep}{6pt plus 1pt minus 1.5pt}
+\setlength{\intextsep}{8pt plus 1.5pt minus 2pt}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.62}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.70}
+\renewcommand{\dblfloatpagefraction}{0.70}
 \hypersetup{hidelinks}
 % The bundled flushend version can loop while balancing a final equation.
 \AtBeginDocument{\raggedend}
@@ -24,7 +39,7 @@
 % Alternative title candidates:
 % \title{WAFT: Path-Oblivious End-Host Weighted Bandwidth Allocation \\ for Multipath Datacenters via Excess-Inflight Control}
 % \title{WAFT: Letting Queues Weigh Flows in Multipath Datacenters}
-\title{WAFT: Source-driven Bandwidth Allocation \\ in Multipath Datacenters}
+\title{WAFT: Source-driven Bandwidth Allocation \\ in Modern Datacenters}
 
 % OSDI '27 uses double-blind review. Keep author names and identifying
 % acknowledgments out of the submission draft. Update this for the final paper.
@@ -43,12 +58,16 @@
 % Implementation details are presented concisely in Section 5.1 (\S\ref{sec:eval-setup}).
 % \input{sections/implementation}
 \input{sections/evaluation}
-\input{sections/discussion}
+% Discussion is consolidated into Section 4.4 (\S\ref{sec:discussion}) in sections/design.tex.
+% \input{sections/discussion}
 \input{sections/related-work}
 \input{sections/conclusion}
 
 % Add acknowledgments only to the non-anonymous camera-ready version.
 % \input{sections/acknowledgments}
+
+% 确保正文所有浮动图表都在参考文献之前落位。
+\FloatBarrier
 
 % 输出引言与背景所用的参考文献。
 \bibliographystyle{plain}

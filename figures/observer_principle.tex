@@ -1,0 +1,220 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+
+% Refined OSDI muted-academic palette (clean flat fills, zero coarse hatching)
+\definecolor{youngFill}{HTML}{D8E7F5}
+\definecolor{youngEdge}{HTML}{2F5D8A}
+\definecolor{overFill}{HTML}{F7D4B6}
+\definecolor{overFillHi}{HTML}{F2BD91}
+\definecolor{overEdge}{HTML}{B35512}
+\definecolor{avgNavy}{HTML}{18446B}
+\definecolor{periodBg}{HTML}{F1F5FA}
+\definecolor{axisGray}{HTML}{555E68}
+\definecolor{mutedText}{HTML}{5A636E}
+\definecolor{gridGray}{HTML}{C6CED6}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\fontsize{7.4}{8.6}\selectfont,
+  >=Stealth,
+  brace/.style={decorate, decoration={brace, amplitude=2.2pt, raise=1.0pt}, line width=0.52pt, draw=axisGray}
+]
+
+% Unified 4-tick horizontal grid shared by Panel (a) and Panel (b):
+% t_{k-2} = 0, t_{k-1} = 1, t_k = 2, t_{k+1} = 3  (period H = \tau = 1.90 cm)
+% x(t) = 1.60 + 1.90 * t
+\def\xZero{1.60}
+\def\xOne{3.50}
+\def\xTwo{5.40}
+\def\xThree{7.30}
+\def\xEnd{8.08}
+
+% ============================================================
+% Panel (a): Stacked packet aging + aligned O(t) & period average
+% ============================================================
+\begin{scope}[yshift=0cm]
+  % Clean 3-item top legend
+  \def\yLeg{3.56}
+  \filldraw[fill=youngFill, draw=youngEdge, line width=0.55pt, rounded corners=0.6pt]
+    (1.55, \yLeg-0.075) rectangle (1.87, \yLeg+0.075);
+  \node[anchor=west, font=\fontsize{7.1}{8.1}\selectfont, text=youngEdge!90!black]
+    at (1.92, \yLeg) {Young ($\tau$)};
+
+  \filldraw[fill=overFill, draw=overEdge, line width=0.55pt, rounded corners=0.6pt]
+    (3.56, \yLeg-0.075) rectangle (3.88, \yLeg+0.075);
+  \node[anchor=west, font=\fontsize{7.1}{8.1}\selectfont, text=overEdge!90!black]
+    at (3.93, \yLeg) {Over-aged ($D_b$)};
+
+  \draw[avgNavy, line width=1.65pt, line cap=round] (5.92, \yLeg) -- (6.26, \yLeg);
+  \node[anchor=west, font=\fontsize{7.1}{8.1}\selectfont, text=avgNavy]
+    at (6.31, \yLeg) {Period avg $\widehat{Q}_k$};
+
+  % Unified Period k highlight strip across both subplots of (a)
+  \def\yO{0.22}
+  \def\dy{0.44}
+  \def\yPktBase{1.58}
+  \def\bh{0.25}
+
+  \fill[periodBg] (\xTwo, \yO) rectangle (\xThree, \yPktBase+5*\bh);
+
+  % Subtle vertical period gridlines (flush with top of Pkt 5 so braces float cleanly above)
+  \draw[densely dotted, line width=0.5pt, gridGray] (\xOne, \yO) -- (\xOne, \yPktBase+5*\bh);
+  \draw[line width=0.6pt, youngEdge!75] (\xTwo, \yO) -- (\xTwo, \yPktBase+5*\bh);
+  \draw[line width=0.6pt, youngEdge!75] (\xThree, \yO) -- (\xThree, \yPktBase+5*\bh);
+
+  % ---------- Upper subplot: 5 smoothly stacked packet bars ----------
+  \draw[->, line width=0.52pt, axisGray] (\xZero, \yPktBase) -- (\xZero, \yPktBase+5*\bh+0.20);
+  \draw[line width=0.52pt, axisGray] (\xZero, \yPktBase) -- (\xEnd, \yPktBase);
+  \node[anchor=east, font=\fontsize{7.2}{8.2}\selectfont] at (\xZero - 0.14, \yPktBase+2.5*\bh) {Packets};
+
+  % Packet helper:
+  % Pkt 1 (unqueued): s=0.02 (1.638), c=1.02 (3.538)
+  \filldraw[fill=youngFill, draw=youngEdge, line width=0.52pt]
+    (1.638, \yPktBase+0.015) rectangle (3.538, \yPktBase+\bh);
+  \draw[line width=0.75pt, axisGray!80!black] (3.538, \yPktBase) -- (3.538, \yPktBase+\bh);
+
+  % Pkt 2: s=0.45 (2.455), age=1.45 (4.355), ack=2.12 (5.628)
+  \filldraw[fill=youngFill, draw=youngEdge, line width=0.52pt]
+    (2.455, \yPktBase+\bh) rectangle (4.355, \yPktBase+2*\bh);
+  \filldraw[fill=overFill, draw=overEdge, line width=0.52pt]
+    (4.355, \yPktBase+\bh) rectangle (5.628, \yPktBase+2*\bh);
+  \draw[line width=0.75pt, overEdge!80!black] (5.628, \yPktBase+\bh-0.01) -- (5.628, \yPktBase+2*\bh+0.01);
+
+  % Pkt 3: s=0.85 (3.215), age=1.85 (5.115), ack=2.42 (6.198)
+  \filldraw[fill=youngFill, draw=youngEdge, line width=0.52pt]
+    (3.215, \yPktBase+2*\bh) rectangle (5.115, \yPktBase+3*\bh);
+  \filldraw[fill=overFill, draw=overEdge, line width=0.52pt]
+    (5.115, \yPktBase+2*\bh) rectangle (6.198, \yPktBase+3*\bh);
+  \draw[line width=0.75pt, overEdge!80!black] (6.198, \yPktBase+2*\bh-0.01) -- (6.198, \yPktBase+3*\bh+0.01);
+
+  % Pkt 4: s=1.25 (3.975), age=2.25 (5.875), ack=2.80 (6.920)
+  \filldraw[fill=youngFill, draw=youngEdge, line width=0.52pt]
+    (3.975, \yPktBase+3*\bh) rectangle (5.875, \yPktBase+4*\bh);
+  \filldraw[fill=overFill, draw=overEdge, line width=0.52pt]
+    (5.875, \yPktBase+3*\bh) rectangle (6.920, \yPktBase+4*\bh);
+  \draw[line width=0.75pt, overEdge!80!black] (6.920, \yPktBase+3*\bh-0.01) -- (6.920, \yPktBase+4*\bh+0.01);
+
+  % Pkt 5: s=1.65 (4.735), age=2.65 (6.635), ack=3.20 (7.680)
+  \filldraw[fill=youngFill, draw=youngEdge, line width=0.52pt]
+    (4.735, \yPktBase+4*\bh) rectangle (6.635, \yPktBase+5*\bh);
+  \filldraw[fill=overFill, draw=overEdge, line width=0.52pt]
+    (6.635, \yPktBase+4*\bh) rectangle (7.680, \yPktBase+5*\bh);
+  \draw[line width=0.75pt, overEdge!80!black] (7.680, \yPktBase+4*\bh-0.01) -- (7.680, \yPktBase+5*\bh+0.01);
+
+  % Clean braces above top packet bar
+  \draw[brace, draw=youngEdge] (4.735, \yPktBase+5*\bh+0.03) -- (6.635, \yPktBase+5*\bh+0.03)
+    node[midway, yshift=5.2pt, text=youngEdge!90!black] {$\tau$};
+  \draw[brace, draw=overEdge] (6.635, \yPktBase+5*\bh+0.03) -- (7.680, \yPktBase+5*\bh+0.03)
+    node[midway, yshift=5.2pt, text=overEdge!90!black] {$D_b$};
+
+  % ---------- Lower subplot: Exact O(t) staircase (vertical sum of over-aged bars) ----------
+  % Subtle horizontal reference lines at y = 1, 2
+  \draw[densely dotted, line width=0.38pt, gridGray!75] (\xZero, \yO+\dy) -- (\xEnd-0.12, \yO+\dy);
+  \draw[densely dotted, line width=0.38pt, gridGray!75] (\xZero, \yO+2*\dy) -- (\xEnd-0.12, \yO+2*\dy);
+
+  % Outside Period k: soft amber fill
+  \fill[overFill!75]
+    (4.355, \yO) -- (4.355, \yO+\dy) -- (5.115, \yO+\dy)
+    -- (5.115, \yO+2*\dy) -- (\xTwo, \yO+2*\dy) -- (\xTwo, \yO) -- cycle;
+  \fill[overFill!75]
+    (\xThree, \yO) -- (\xThree, \yO+\dy) -- (7.680, \yO+\dy) -- (7.680, \yO) -- cycle;
+
+  % Inside Period k [t_k, t_{k+1}): richer amber fill highlighting integrated area \tau * \hat{Q}_k
+  \fill[overFillHi]
+    (\xTwo, \yO) -- (\xTwo, \yO+2*\dy) -- (5.628, \yO+2*\dy) -- (5.628, \yO+\dy)
+    -- (5.875, \yO+\dy) -- (5.875, \yO+2*\dy) -- (6.198, \yO+2*\dy) -- (6.198, \yO+\dy)
+    -- (6.635, \yO+\dy) -- (6.635, \yO+2*\dy) -- (6.920, \yO+2*\dy) -- (6.920, \yO+\dy)
+    -- (\xThree, \yO+\dy) -- (\xThree, \yO) -- cycle;
+
+  % Crisp staircase outline O(t) (only above baseline so x-axis remains uniformly crisp gray)
+  \draw[overEdge, line width=0.72pt]
+    (4.355, \yO) -- (4.355, \yO+\dy) -- (5.115, \yO+\dy)
+    -- (5.115, \yO+2*\dy) -- (5.628, \yO+2*\dy) -- (5.628, \yO+\dy)
+    -- (5.875, \yO+\dy) -- (5.875, \yO+2*\dy) -- (6.198, \yO+2*\dy)
+    -- (6.198, \yO+\dy) -- (6.635, \yO+\dy) -- (6.635, \yO+2*\dy)
+    -- (6.920, \yO+2*\dy) -- (6.920, \yO+\dy) -- (7.680, \yO+\dy)
+    -- (7.680, \yO);
+
+  % Period-average line \hat{Q}_k = 1.44 across Period k [t_k, t_{k+1})
+  \draw[avgNavy, line width=1.65pt, line cap=round]
+    (\xTwo+0.03, \yO+1.44*\dy) -- (\xThree-0.03, \yO+1.44*\dy);
+  \node[fill=white, fill opacity=0.88, text opacity=1, inner sep=0.9pt, rounded corners=1pt,
+        font=\fontsize{7.2}{8.2}\selectfont, text=avgNavy, anchor=west]
+    at (\xThree+0.07, \yO+1.44*\dy+0.04) {$\widehat{Q}_k$};
+
+  % Lower axes + clean ticks (drawn cleanly over baseline)
+  \draw[->, line width=0.52pt, axisGray] (\xZero, \yO) -- (\xZero, \yO+2*\dy+0.20);
+  \draw[->, line width=0.52pt, axisGray] (\xZero, \yO) -- (\xEnd, \yO);
+  \node[anchor=east, font=\fontsize{7.2}{8.2}\selectfont] at (\xZero - 0.30, \yO+\dy) {$O(t)$};
+  \foreach \k in {0, 1, 2} {
+    \draw[line width=0.45pt, axisGray] (\xZero-0.05, \yO+\k*\dy) -- (\xZero, \yO+\k*\dy);
+    \node[anchor=east, font=\fontsize{6.6}{7.6}\selectfont, text=mutedText]
+      at (\xZero-0.06, \yO+\k*\dy) {\k};
+  }
+
+  % Time tick labels aligned with Panel (b)
+  \node[anchor=north, text=mutedText] at (\xZero, \yO-0.04) {$t_{k-2}$};
+  \node[anchor=north, text=mutedText] at (\xOne, \yO-0.04) {$t_{k-1}$};
+  \node[anchor=north] at (\xTwo, \yO-0.04) {$t_k$};
+  \node[anchor=north] at (\xThree, \yO-0.04) {$t_{k+1}$};
+
+  % Panel (a) title
+  \node[font=\fontsize{7.6}{8.8}\selectfont] at (4.68, -0.35)
+    {(a) Packet aging and period-average over-aged backlog $\widehat{Q}_k$};
+\end{scope}
+
+% ============================================================
+% Panel (b): Two disjoint young-byte cohorts for H = \tau
+% ============================================================
+\begin{scope}[yshift=-2.36cm]
+  % Unified Period k highlight strip (exact same x-coordinates as Panel (a)!)
+  \fill[periodBg] (\xTwo, 0.14) rectangle (\xThree, 1.32);
+
+  \draw[brace] (\xOne, 1.35) -- (\xTwo, 1.35)
+    node[midway, yshift=5.2pt] {$H = \tau$};
+  \draw[brace, draw=youngEdge] (\xTwo, 1.35) -- (\xThree, 1.35)
+    node[midway, yshift=5.2pt, text=youngEdge!90!black] {Period $k$ ($\tau$)};
+
+  \draw[densely dotted, line width=0.5pt, gridGray] (\xZero, 0.10) -- (\xZero, 1.32);
+  \draw[densely dotted, line width=0.5pt, gridGray] (\xOne, 0.10) -- (\xOne, 1.32);
+  \draw[line width=0.6pt, youngEdge!75] (\xTwo, 0.10) -- (\xTwo, 1.32);
+  \draw[line width=0.6pt, youngEdge!75] (\xThree, 0.10) -- (\xThree, 1.32);
+
+  % Row 0: Earlier sends (s_b < t_{k-1} -> already aged out by t_k)
+  \node[anchor=east, text=mutedText] at (\xZero - 0.14, 1.11) {Earlier};
+  \filldraw[fill=black!5, draw=axisGray!70, densely dashed, line width=0.5pt, rounded corners=0.5pt]
+    (2.50, 0.99) rectangle (4.40, 1.23);
+
+  % Row 1: Cohort 1 (sent in [t_{k-1}, t_k) -> young in [t_k, t_k + delta_b))
+  \node[anchor=east] at (\xZero - 0.14, 0.72) {Cohort 1};
+  \filldraw[fill=white, draw=axisGray!75, line width=0.5pt]
+    (4.35, 0.60) rectangle (\xTwo, 0.84);
+  \filldraw[fill=youngFill, draw=youngEdge, line width=0.62pt]
+    (\xTwo, 0.60) rectangle (6.25, 0.84);
+  \node[text=youngEdge!90!black] at (5.825, 0.72) {$\delta_b$};
+
+  % Row 2: Cohort 2 (sent in [t_k, t_{k+1}) -> young in [t_k + delta_b, t_{k+1}))
+  \node[anchor=east] at (\xZero - 0.14, 0.33) {Cohort 2};
+  \filldraw[fill=youngFill, draw=youngEdge, line width=0.62pt]
+    (6.05, 0.21) rectangle (\xThree, 0.45);
+  \draw[densely dashed, draw=axisGray!70, line width=0.48pt]
+    (\xThree, 0.21) rectangle (7.86, 0.45);
+  \node[text=youngEdge!90!black] at (6.675, 0.33) {$\tau{-}\delta_b$};
+
+  \draw[->, line width=0.52pt, axisGray] (\xZero - 0.12, 0.10) -- (\xEnd, 0.10);
+  \node[anchor=north, text=mutedText] at (\xZero, 0.06) {$t_{k-2}$};
+  \node[anchor=north, text=mutedText] at (\xOne, 0.06) {$t_{k-1}$};
+  \node[anchor=north] at (\xTwo, 0.06) {$t_k$};
+  \node[anchor=north] at (\xThree, 0.06) {$t_{k+1}$};
+
+  \node[font=\fontsize{7.6}{8.8}\selectfont] at (4.68, -0.46)
+    {(b) Two disjoint young-byte cohorts in Period $k$};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "id": "waft-ch1-motivation",
+    "title": "Why Multipath Transport and Flow-Level Allocation Must Work Together",
+    "system": {
+      "name": "WAFT",
+      "one_liner": "Source-driven flow-level bandwidth allocation over multipath datacenter fabrics"
+    },
+    "kind": "mechanism",
+    "figure_kind": "comparison",
+    "venue_style": "usenix",
+    "column": "double",
+    "width_pt": 504,
+    "max_height_pt": 160,
+    "template": "mechanism",
+    "direction": "left-right",
+    "panels": 3,
+    "palette": "blue-outline",
+    "font": "helvetica",
+    "step_markers": "none",
+    "language": "en",
+    "version": 1,
+    "mechanism": {
+      "group": "comparison",
+      "groups": [],
+      "worked_example": false,
+      "base": "topology",
+      "arrangement": "panels-row",
+      "frame_template": "identical",
+      "delta_marking": "colour",
+      "zoom_callout": false,
+      "notes": "Three identical 2-path 100G templates showing ECMP+WBA vs Spraying+Equal CC vs Spraying+WAFT with proportional capacity bars and aligned verdict pills."
+    },
+    "caption_draft": "Combining multipath transport with flow-level bandwidth allocation across two 100 Gbps parallel paths (w1:w2 = 3:1)."
+  },
+  "panels": [
+    {
+      "id": "p-ecmp",
+      "label": "(a) Single-Path ECMP + WBA",
+      "axis": "alternatives",
+      "order": 0,
+      "differs": "Both flows collide on Path 1 (75G/25G) leaving Path 2 idle (0G).",
+      "verdict": "50% capacity stranded"
+    },
+    {
+      "id": "p-equal",
+      "label": "(b) Packet Spraying + Equal CC",
+      "axis": "alternatives",
+      "order": 1,
+      "template_of": "p-ecmp",
+      "differs": "Both paths are pooled (200G) but divided equally 1:1 (100G/100G).",
+      "verdict": "Ignores critical flow weight"
+    },
+    {
+      "id": "p-waft",
+      "label": "(c) Packet Spraying + WAFT",
+      "axis": "alternatives",
+      "order": 2,
+      "template_of": "p-ecmp",
+      "differs": "Both paths are pooled (200G) and divided 3:1 (150G/50G).",
+      "verdict": "Full 200G pool + 3:1 shares"
+    }
+  ],
+  "nodes": [
+    {"id": "f1", "label": "F1 (w=3)", "kind": "actor", "role": "novel", "order": 0},
+    {"id": "f2", "label": "F2 (w=1)", "kind": "actor", "role": "existing", "order": 1},
+    {"id": "path1", "label": "Path 1 (100G)", "kind": "queue", "role": "existing", "order": 2},
+    {"id": "path2", "label": "Path 2 (100G)", "kind": "queue", "role": "existing", "order": 3},
+    {"id": "agg1", "label": "F1 Agg.", "kind": "compute", "role": "novel", "order": 4},
+    {"id": "agg2", "label": "F2 Agg.", "kind": "compute", "role": "existing", "order": 5},
+    {"id": "verdict", "label": "Verdict", "kind": "note", "role": "existing", "order": 6}
+  ],
+  "edges": [
+    {"id": "e-f1-p1", "from": "f1", "to": "path1", "kind": "data"},
+    {"id": "e-f2-p1", "from": "f2", "to": "path1", "kind": "data"},
+    {"id": "e-f1-p2", "from": "f1", "to": "path2", "kind": "data"},
+    {"id": "e-f2-p2", "from": "f2", "to": "path2", "kind": "data"},
+    {"id": "e-p1-agg", "from": "path1", "to": "agg1", "kind": "data"},
+    {"id": "e-p2-agg", "from": "path2", "to": "agg2", "kind": "data"}
+  ],
+  "deltas": [
+    {"id": "d-ecmp-p2", "panel": "p-ecmp", "target": "path2", "change": "changed", "with": "Idle (0G)", "marking": "dashed-ghost"},
+    {"id": "d-equal-agg", "panel": "p-equal", "target": "agg1", "change": "changed", "with": "100G", "marking": "colour"},
+    {"id": "d-waft-agg", "panel": "p-waft", "target": "agg1", "change": "highlighted", "with": "150G", "marking": "colour"}
+  ],
+  "legend": {
+    "mode": "explicit",
+    "placement": "inside",
+    "items": [
+      {"id": "leg-f1", "label": "Critical flow F1 (w = 3)"},
+      {"id": "leg-f2", "label": "Background flow F2 (w = 1)"},
+      {"id": "leg-idle", "label": "Unused path capacity"}
+    ]
+  }
+}

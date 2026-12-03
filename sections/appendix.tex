@@ -8,39 +8,39 @@
 \section{Conservation and Multi-Bottleneck Optimality}
 \label{app:a}
 
-This appendix formalizes the discrete byte-level bridge from over-aged inflight observation to the fluid backlog conservation law (Eq.~\eqref{eq:signal-2} in \S\ref{sec:single}), proves multi-bottleneck weighted proportional fairness (\S\ref{sec:multi-bottleneck}), and derives the pipe-bias distortion of total-inflight control.
+This appendix formalizes the discrete byte-level bridge from over-aged inflight observation to backlog conservation (Eq.~\eqref{eq:signal-2} in \S\ref{sec:single}), proves Theorem~\ref{thm:main-wpf} (\S\ref{sec:multi-bottleneck}), and derives the pipe-bias distortion of total-inflight control. Specifically, \S\ref{app:a-1} and \S\ref{app:c-1} are exact discrete byte-level proofs; \S\ref{app:a-2} and \S\ref{app:b-1}--\S\ref{app:b-3} establish stationary convex-optimality and utility-gap results; and \S\ref{app:b-4}, \S\ref{app:c-2}, and \S\ref{app:d} analyze time-varying and quasi-static fluid dynamics.
 
 \subsection{Byte-Level Backlog Conservation and Over-Aged Estimation}
 \label{app:a-1}
 
-Consider a logical flow $i$ composed of unique payload units $b \in i$, where unit $b$ has byte size $v_b > 0$, initial send time $s_b$, and acknowledgment time $c_b$ (counting each payload byte once across out-of-order ACKs or retransmissions). Let $T_{0,i} > 0$ be flow $i$'s uncongested baseline RTT, satisfying $c_b - s_b \ge T_{0,i}$ for all $b \in i$.
+Consider a logical flow $i$ composed of unique payload units $b \in i$, where unit $b$ has byte size $v_b > 0$, initial send time $s_b$, and acknowledgment time $c_b$ (counting each payload byte once across out-of-order ACKs or retransmissions). Let $\tau_i > 0$ be flow $i$'s uncongested baseRTT, satisfying $c_b - s_b \ge \tau_i$ for all $b \in i$.
 
-With cumulative unique sent bytes $S_i(t) = \sum_{b \in i} v_b \mathbf{1}\{s_b \le t\}$ and cumulative acknowledged bytes $A_i(t) = \sum_{b \in i} v_b \mathbf{1}\{c_b \le t\}$, total inflight bytes $I_i(t) = S_i(t) - A_i(t)$ and over-aged inflight bytes $O_i(t) = S_i(t - T_{0,i}) - A_i(t)$ (Eq.~\eqref{eq:design-overaged} in \S\ref{sec:observer}) admit the exact indicator representations
+With cumulative unique sent bytes $S_i(t) = \sum_{b \in i} v_b \mathbf{1}\{s_b \le t\}$ and cumulative acknowledged bytes $A_i(t) = \sum_{b \in i} v_b \mathbf{1}\{c_b \le t\}$, total inflight bytes $I_i(t) = S_i(t) - A_i(t)$ and over-aged inflight bytes $O_i(t) = S_i(t - \tau_i) - A_i(t)$ (Eq.~\eqref{eq:design-overaged} in \S\ref{sec:observer}) admit the exact indicator representations
 \begin{align}
   I_i(t) &= \sum_{b \in i} v_b \mathbf{1}\{s_b \le t < c_b\}, \label{eq:app-a-2} \\
-  O_i(t) &= \sum_{b \in i} v_b \mathbf{1}\{s_b + T_{0,i} \le t < c_b\}. \label{eq:app-a-3}
+  O_i(t) &= \sum_{b \in i} v_b \mathbf{1}\{s_b + \tau_i \le t < c_b\}. \label{eq:app-a-3}
 \end{align}
-Because $c_b \ge s_b + T_{0,i}$, every unit sent in $(t - T_{0,i}, t]$ remains inflight at time $t$; hence young bytes $Y_i(t) = \sum_{b \in i} v_b \mathbf{1}\{t - T_{0,i} < s_b \le t\} = S_i(t) - S_i(t - T_{0,i})$ form a subset of $I_i(t)$, and $O_i(t) = I_i(t) - Y_i(t) \ge 0$ holds identically regardless of packet reordering or multipath route assignment. If unit $b$ enters a congested queue after forward uncongested delay $\tau_f \in [0, T_{0,i}]$ and experiences queueing (and any retransmission) residence $D_b = c_b - s_b - T_{0,i} \ge 0$, it enters $O_i(t)$ after aging delay $T_{0,i} - \tau_f \le T_{0,i}$ and remains in $O_i(t)$ for exact duration $D_b$.
+Because $c_b \ge s_b + \tau_i$, every unit sent in $(t - \tau_i, t]$ remains inflight at time $t$; hence young bytes $Y_i(t) = \sum_{b \in i} v_b \mathbf{1}\{t - \tau_i < s_b \le t\} = S_i(t) - S_i(t - \tau_i)$ form a subset of $I_i(t)$, and $O_i(t) = I_i(t) - Y_i(t) \ge 0$ holds identically regardless of packet reordering or multipath route assignment. If unit $b$ enters a congested queue after forward uncongested delay $\tau_f \in [0, \tau_i]$ and experiences queueing (and any retransmission) residence $D_b = c_b - s_b - \tau_i \ge 0$, it enters $O_i(t)$ after aging delay $\tau_i - \tau_f \le \tau_i$ and remains in $O_i(t)$ for exact duration $D_b$.
 
 \begin{proposition}[Long-Term Backlog Conservation]
 \label{prop:a-1}
-Suppose flow $i$ starts from an empty pipeline (any finite initial backlog vanishes over long horizons) and admits finite limits for its long-term throughput $r_i = \lim_{H \to \infty} S_i(H)/H$ and byte-weighted mean confirmation residence $T_i = \lim_{H \to \infty} \frac{\sum_{b:\, s_b \in [0, H]} v_b (c_b - s_b)}{S_i(H)}$, with sublinear right-boundary residual residence $\mathcal{B}_i^{\mathrm{tot}}(H) = \sum_{b:\, s_b \in [0, H]} v_b [c_b - H]^+ = o(H)$ and $I_i(H) = o(H)$ (automatically satisfied whenever inflight bytes and packet RTTs remain bounded). Setting $D_i = T_i - T_{0,i} \ge 0$, the time averages $\overline{I}_i = \lim_{H \to \infty} \frac{1}{H}\int_0^H I_i(t)\,dt$ and $\overline{O}_i = \lim_{H \to \infty} \frac{1}{H}\int_0^H O_i(t)\,dt$ exist and satisfy
+Suppose flow $i$ starts from an empty pipeline (any finite initial backlog vanishes over long horizons) and admits finite limits for its long-term throughput $r_i = \lim_{H \to \infty} S_i(H)/H$ and byte-weighted mean confirmation residence $T_i = \lim_{H \to \infty} \frac{\sum_{b:\, s_b \in [0, H]} v_b (c_b - s_b)}{S_i(H)}$, with sublinear right-boundary residual residence $\mathcal{B}_i^{\mathrm{tot}}(H) = \sum_{b:\, s_b \in [0, H]} v_b [c_b - H]^+ = o(H)$ and $I_i(H) = o(H)$ (automatically satisfied whenever inflight bytes and packet RTTs remain bounded). Setting $D_i = T_i - \tau_i \ge 0$, the time averages $\overline{I}_i = \lim_{H \to \infty} \frac{1}{H}\int_0^H I_i(t)\,dt$ and $\overline{O}_i = \lim_{H \to \infty} \frac{1}{H}\int_0^H O_i(t)\,dt$ exist and satisfy
 \begin{equation}
-  \overline{I}_i = r_i T_{0,i} + \overline{Q}_i,
+  \overline{I}_i = r_i \tau_i + \overline{Q}_i,
   \qquad
   \overline{O}_i = \overline{Q}_i = r_i D_i,
   \label{eq:app-a-1}
 \end{equation}
-where $\overline{Q}_i = \overline{I}_i - r_i T_{0,i}$ is flow $i$'s time-average in-network backlog (matching the lossless fluid relation in Eq.~\eqref{eq:signal-2}).
+where $\overline{Q}_i = \overline{I}_i - r_i \tau_i$ is flow $i$'s time-average backlog (matching the lossless fluid relation in Eq.~\eqref{eq:signal-2}).
 \end{proposition}
 
 \begin{proof}
-Let $T_b = c_b - s_b \ge T_{0,i}$. Integrating Eqs.~\eqref{eq:app-a-2}--\eqref{eq:app-a-3} over $[0, H]$ and exchanging the finite sums with the integrals yields
+Let $T_b = c_b - s_b \ge \tau_i$. Integrating Eqs.~\eqref{eq:app-a-2}--\eqref{eq:app-a-3} over $[0, H]$ and exchanging the finite sums with the integrals yields
 \begin{align}
   \int_0^H I_i(t)\,dt &= \sum_{b:\, s_b \in [0, H]} v_b T_b - \mathcal{B}_i^{\mathrm{tot}}(H), \label{eq:app-a-6} \\
-  \int_0^H O_i(t)\,dt &= \sum_{b:\, s_b \in [0, H]} v_b (T_b - T_{0,i}) - \mathcal{B}_i(H), \label{eq:app-a-7}
+  \int_0^H O_i(t)\,dt &= \sum_{b:\, s_b \in [0, H]} v_b (T_b - \tau_i) - \mathcal{B}_i(H), \label{eq:app-a-7}
 \end{align}
-where $\mathcal{B}_i(H) = \sum_{b:\, s_b \in [0, H]} v_b \big[c_b - \max\{H, s_b + T_{0,i}\}\big]^+$ captures residual over-aged residence after $t = H$ (in particular, any unit with $s_b + T_{0,i} \ge H$ satisfies $c_b \ge s_b + T_{0,i}$, so $(T_b - T_{0,i}) - [c_b - (s_b + T_{0,i})]^+ = 0$, matching its zero integral over $[0, H]$). Because $\max\{H, s_b + T_{0,i}\} \ge H$, we have $0 \le \mathcal{B}_i(H) \le \mathcal{B}_i^{\mathrm{tot}}(H) = o(H)$. Dividing Eqs.~\eqref{eq:app-a-6}--\eqref{eq:app-a-7} by $H$ factors each leading sum into $\frac{S_i(H)}{H}$ times the empirical byte-weighted mean of $T_b$ and $T_b - T_{0,i}$, respectively. Taking $H \to \infty$ gives $\overline{I}_i = r_i T_i = r_i T_{0,i} + r_i D_i$ and $\overline{O}_i = r_i(T_i - T_{0,i}) = r_i D_i = \overline{Q}_i$ (while $I_i(H) = o(H)$ ensures $\lim_{H \to \infty} A_i(H)/H = r_i$).
+where $\mathcal{B}_i(H) = \sum_{b:\, s_b \in [0, H]} v_b \big[c_b - \max\{H, s_b + \tau_i\}\big]^+$ captures residual over-aged residence after $t = H$ (in particular, any unit with $s_b + \tau_i \ge H$ satisfies $c_b \ge s_b + \tau_i$, so $(T_b - \tau_i) - [c_b - (s_b + \tau_i)]^+ = 0$, matching its zero integral over $[0, H]$). Because $\max\{H, s_b + \tau_i\} \ge H$, we have $0 \le \mathcal{B}_i(H) \le \mathcal{B}_i^{\mathrm{tot}}(H) = o(H)$. Dividing Eqs.~\eqref{eq:app-a-6}--\eqref{eq:app-a-7} by $H$ factors each leading sum into $\frac{S_i(H)}{H}$ times the empirical byte-weighted mean of $T_b$ and $T_b - \tau_i$, respectively. Taking $H \to \infty$ gives $\overline{I}_i = r_i T_i = r_i \tau_i + r_i D_i$ and $\overline{O}_i = r_i(T_i - \tau_i) = r_i D_i = \overline{Q}_i$ (while $I_i(H) = o(H)$ ensures $\lim_{H \to \infty} A_i(H)/H = r_i$).
 \end{proof}
 
 \subsection{Multi-Bottleneck Weighted Proportional Fairness}
@@ -73,12 +73,12 @@ Because $U_{\mathbf{q}}$ is continuous and strictly concave on the positive orth
 where the inequality uses $d_\ell \ge 0$ and $M\mathbf{y} \le \mathbf{C}$, and the final equality uses complementary slackness. Equation~\eqref{eq:app-a-16} establishes global optimality of $\mathbf{r} = \mathbf{r}^\star$. Conversely, because the constraints $M\mathbf{r} \le \mathbf{C}$ are affine and satisfy Slater's condition with $\mathbf{r}^\star > 0$, the Karush--Kuhn--Tucker conditions are necessary at $\mathbf{r}^\star$, guaranteeing multipliers $\mathbf{d} \ge 0$ satisfying Eq.~\eqref{eq:app-a-12} and $\frac{q_i}{r_i^\star} = \sum_\ell M_{\ell i} d_\ell$, i.e., $r_i^\star D_i = q_i$.
 \end{proof}
 
-In a stationary fluid FIFO network, any saturated link with standing queue $B_\ell > 0$ induces queueing delay $d_\ell = B_\ell / C_\ell > 0$, while any link with $(M\mathbf{r})_\ell < C_\ell$ drains to $B_\ell = 0$ ($d_\ell = 0$), directly realizing Eq.~\eqref{eq:app-a-12}. By contrast, if a controller instead regulates total inflight bytes $I_i = q_i$, Eq.~\eqref{eq:signal-2} gives $\frac{q_i}{r_i} - T_{0,i} = \sum_\ell M_{\ell i} d_\ell$, which are the KKT conditions for maximizing
+In a stationary fluid FIFO network, any saturated link with standing queue $B_\ell > 0$ induces queueing delay $d_\ell = B_\ell / C_\ell > 0$, while any link with $(M\mathbf{r})_\ell < C_\ell$ drains to $B_\ell = 0$ ($d_\ell = 0$), directly realizing Eq.~\eqref{eq:app-a-12}. By contrast, if a controller instead regulates total inflight bytes $I_i = q_i$, Eq.~\eqref{eq:signal-2} gives $\frac{q_i}{r_i} - \tau_i = \sum_\ell M_{\ell i} d_\ell$, which are the KKT conditions for maximizing
 \begin{equation}
-  \sum_i \big(q_i \log r_i - T_{0,i} r_i\big) \quad \text{over } \mathcal{X}_M.
+  \sum_i \big(q_i \log r_i - \tau_i r_i\big) \quad \text{over } \mathcal{X}_M.
   \label{eq:app-a-19}
 \end{equation}
-The linear penalty $-T_{0,i} r_i$ biases equilibrium rates against faster and longer-baseRTT flows, confirming why subtracting the uncongested pipe volume $r_i T_{0,i}$ (equivalently, young bytes $Y_i(t)$) is necessary to recover pure weighted proportional fairness and baseRTT invariance.
+The linear penalty $-\tau_i r_i$ biases equilibrium rates against faster and longer-baseRTT flows, confirming why subtracting the uncongested pipe volume $r_i \tau_i$ (equivalently, young bytes $Y_i(t)$) is necessary to recover pure weighted proportional fairness and baseRTT invariance.
 
 % =========================================================================
 % Appendix B: Multipath Allocation and Accuracy Bounds
@@ -86,7 +86,7 @@ The linear penalty $-T_{0,i} r_i$ biases equilibrium rates against faster and lo
 \section{Multipath Allocation and Accuracy Bounds}
 \label{app:b}
 
-This appendix characterizes multipath weighted proportional fairness when path delays differ under both fixed and adaptive path selection (\S\ref{sec:multipath}), derives allocation-error and utility-gap bounds, and analyzes queue-phase sampling in time-varying FIFO queues.
+This appendix proves Theorem~\ref{thm:main-mp} (\S\ref{sec:multipath}), derives allocation-error and utility-gap bounds, and analyzes queue-phase sampling in time-varying FIFO queues.
 
 \subsection{Fixed Path Splits and Parallel-Path Pooling}
 \label{app:b-1}
@@ -139,7 +139,7 @@ To illustrate the role of path adaptability, suppose two unit-capacity paths are
 \subsection{Allocation Error and Utility-Gap Bounds}
 \label{app:b-3}
 
-We next bound allocation sensitivity when realized in-network backlog $Q_i = q_i (1 + e_i)$ and effective queueing delay $D_i$ deviate from ideal values. Suppose $|e_i| \le \epsilon < 1$. On a shared service domain of capacity $C$ where $D_i = D(1 + \delta_i)$ with $|\delta_i| \le \rho < 1$, Eq.~\eqref{eq:signal-error} implies that pairwise rate ratios and normalized pool shares (with $t_i = \frac{1 + e_i}{1 + \delta_i}$, $q_\Sigma = \sum_m q_m$, and $\overline{t} = \sum_m \frac{q_m}{q_\Sigma} t_m$) satisfy
+We next bound allocation sensitivity when realized backlog $Q_i = q_i (1 + e_i)$ and effective queueing delay $D_i$ deviate from ideal values. Suppose $|e_i| \le \epsilon < 1$. On a shared service domain of capacity $C$ where $D_i = D(1 + \delta_i)$ with $|\delta_i| \le \rho < 1$, the backlog relation $r_i = Q_i / D_i = (q_i / D)\, t_i$ (with $t_i = \frac{1 + e_i}{1 + \delta_i}$, $q_\Sigma = \sum_m q_m$, and $\overline{t} = \sum_m \frac{q_m}{q_\Sigma} t_m$) implies that pairwise rate ratios and normalized pool shares satisfy
 \begin{equation}
   \frac{(1 - \epsilon)(1 - \rho)}{(1 + \epsilon)(1 + \rho)}
   \;\le\;
@@ -194,72 +194,108 @@ Without traffic mixing or pacing, synchronized bursts can sample distinct phases
 \section{Observer Exactness, Window Stability, and Calibration}
 \label{app:c}
 
-This appendix verifies the exactness of the constant-space observer (\S\ref{sec:observer}), derives the local stability Jacobian of the normalized window controller (\S\ref{sec:window}), and formalizes the offline parameter operating range (\S\ref{sec:allocator}).
+This appendix proves exact moment reconstruction (Eq.~\eqref{eq:design-14} in \S\ref{sec:observer}), derives Proposition~\ref{prop:window-stability} (\S\ref{sec:window}), and formalizes the offline parameter operating range for $a$ (\S\ref{sec:discussion}).
 
 \subsection{Exactness of Constant-Space Moment Reconstruction}
 \label{app:c-1}
 
 \begin{proof}[Proof of Eq.~\eqref{eq:design-14}]
-Let $H = T_0 / 2$ and $t_k = k H$. Integrating $O_i(t) = I_i(t) - Y_i(t)$ over the half-open period $[t_k, t_{k+1})$ gives $H \widehat{Q}_{i,k} = J_k - Y_k$, where $J_k = \int_{t_k}^{t_{k+1}} I_i(t)\,dt$ and $Y_k = \int_{t_k}^{t_{k+1}} Y_i(t)\,dt$. Using the byte-level representation $Y_i(t) = \sum_{b \in i} v_b \mathbf{1}\{s_b \le t < s_b + T_0\}$ from Appendix~\ref{app:a-1} (valid whenever $c_b - s_b \ge T_0$), Fubini's theorem yields
+Let $H = \tau$ and $t_k = k \tau$. Integrating $O_i(t) = I_i(t) - Y_i(t)$ over the half-open period $[t_k, t_{k+1})$ gives $\tau \widehat{Q}_{i,k} = J_k - Y_k$, where $J_k = \int_{t_k}^{t_{k+1}} I_i(t)\,dt$ and $Y_k = \int_{t_k}^{t_{k+1}} Y_i(t)\,dt$. Using the byte-level representation $Y_i(t) = \sum_{b \in i} v_b \mathbf{1}\{s_b \le t < s_b + \tau\}$ from Appendix~\ref{app:a-1} (valid whenever $c_b - s_b \ge \tau$), Fubini's theorem yields
 \begin{equation}
-  Y_k = \sum_{b \in i} v_b \,\big|[s_b, s_b + 2H) \cap [t_k, t_k + H)\big|.
+  Y_k = \sum_{b \in i} v_b \,\big|[s_b, s_b + \tau) \cap [t_k, t_k + \tau)\big|.
   \label{eq:app-d-overlap}
 \end{equation}
-The intersection in Eq.~\eqref{eq:app-d-overlap} is non-empty only if $t_{k-2} < s_b < t_{k+1}$. Partitioning send times across the three half-open periods $[t_{k-2}, t_{k-1})$, $[t_{k-1}, t_k)$, and $[t_k, t_{k+1})$ with intra-period offset $\delta_b = s_b - t_m \in [0, H)$ for $s_b \in [t_m, t_{m+1})$:
+The intersection in Eq.~\eqref{eq:app-d-overlap} is non-empty only if $t_{k-1} < s_b < t_{k+1}$. Partitioning send times across the two half-open periods $[t_{k-1}, t_k)$ and $[t_k, t_{k+1})$ with intra-period offset $\delta_b = s_b - t_m \in [0, \tau)$ for $s_b \in [t_m, t_{m+1})$:
 \begin{enumerate}
-  \item For $s_b \in [t_{k-2}, t_{k-1})$, $[s_b, s_b + 2H) \cap [t_k, t_{k+1}) = [t_k, t_k + \delta_b)$ of length $\delta_b$, summing to $\sum v_b \delta_b = V_{k-2}$.
-  \item For $s_b \in [t_{k-1}, t_k)$, $s_b < t_k$ and $s_b + 2H \ge t_{k+1}$, so the overlap is all of $[t_k, t_{k+1})$ of length $H$, summing to $H B_{k-1}$.
-  \item For $s_b \in [t_k, t_{k+1})$, the overlap is $[t_k + \delta_b, t_{k+1})$ of length $H - \delta_b$, summing to $H B_k - V_k$.
+  \item For $s_b \in [t_{k-1}, t_k)$, $[s_b, s_b + \tau) \cap [t_k, t_{k+1}) = [t_k, t_k + \delta_b)$ of length $\delta_b$, summing to $\sum v_b \delta_b = V_{k-1}$.
+  \item For $s_b \in [t_k, t_{k+1})$, the overlap is $[t_k + \delta_b, t_{k+1})$ of length $\tau - \delta_b$, summing to $\tau B_k - V_k$.
 \end{enumerate}
-Hence $Y_k = V_{k-2} + H B_{k-1} + (H B_k - V_k)$, proving Eq.~\eqref{eq:design-14}. Processing boundary-timestamped events ($t = t_{k+1}$) immediately after finalizing period $k$ respects the half-open convention $[t_k, t_{k+1})$. Because $I_i(t)$ is piecewise constant between send and ACK events, incremental area accumulation $J_k \gets J_k + I_i(t^-)(t - t_{\mathrm{last}})$ is exact in $O(1)$ time and $64$~bytes of state per flow, matching buffering per-packet timestamps across $(t - T_0, t]$ ($O(\mathrm{BDP})$ memory) or tracking per-path subflow histories ($O(P)$ memory) with zero period-average discrepancy.
+Hence $Y_k = V_{k-1} + (\tau B_k - V_k)$, proving Eq.~\eqref{eq:design-14}. Processing boundary-timestamped events ($t = t_{k+1}$) immediately after finalizing period $k$ respects the half-open convention $[t_k, t_{k+1})$. Because $I_i(t)$ is piecewise constant between send and ACK events, incremental area accumulation $J_k \gets J_k + I_i(t^-)(t - t_{\mathrm{last}})$ is exact in $O(1)$ time and $O(1)$ space per flow, matching buffering per-packet timestamps across $(t - \tau, t]$ ($O(\mathrm{BDP})$ memory) or tracking per-path subflow histories ($O(P)$ memory) with zero period-average discrepancy. More generally, for any integer divisor $H = \tau / m$ ($m \in \mathbb{Z}^+$), $[s_b, s_b + m H) \cap [t_k, t_{k+1})$ is non-empty for $s_b \in (t_{k-m}, t_{k+1})$ and partitions into $m + 1$ disjoint cohorts: $[t_{k-m}, t_{k-m+1})$ contributes $V_{k-m}$, each intermediate period $[t_{k-j}, t_{k-j+1})$ ($1 \le j \le m - 1$) stays young throughout period $k$ and contributes $H B_{k-j}$, and $[t_k, t_{k+1})$ contributes $H B_k - V_k$, yielding $Y_k = V_{k-m} + \sum_{j=1}^{m-1} H B_{k-j} + (H B_k - V_k)$ with $m - 1$ additional $(B, V)$ history slots (e.g., one extra slot at $H = \tau/2$).
 \end{proof}
 
-\subsection{Local Stability of the Normalized Window Controller}
+\subsection{Regime-Independent Local Stability of the Window Controller}
 \label{app:c-2}
 
-\begin{proof}[Derivation of Eq.~\eqref{eq:design-22}]
-Consider $n$ flows sharing a bottleneck of capacity $C$ with common baseline RTT $T_0$ under the quasi-static fluid approximation (where the shared FIFO queue equilibrates between controller updates). Let $B = C T_0$, $q_\Sigma = \sum_{i=1}^n q_i$, and $S = \sum_{i=1}^n W_i > B$. At the quasi-static shared-FIFO fluid equilibrium, total RTT is $S / C$, queueing delay is $d = (S - B)/C$, flow $i$'s rate is $r_i = C W_i / S$, and its in-network backlog is
+\begin{proof}[Derivation of Proposition~\ref{prop:window-stability}]
+Consider $n$ persistent flows sharing a bottleneck of capacity $C$ with common baseRTT $\tau$ under the quasi-static fluid approximation (where the shared FIFO queue equilibrates between controller updates). Let $B \triangleq \mathrm{BDP} = C \tau$, $q_\Sigma = \sum_{i=1}^n q_i > 0$, and $S = \sum_{i=1}^n W_i > B$. At the quasi-static shared-FIFO fluid equilibrium, total RTT is $S / C$, queueing delay is $d = (S - B)/C$, flow $i$'s rate is $r_i = C W_i / S$, and its backlog is
 \begin{equation}
   Q_i(\mathbf{W}) = r_i d = W_i \!\left(1 - \frac{B}{S}\right).
   \label{eq:app-e-9}
 \end{equation}
-Setting $Q_i(\mathbf{W}^\star) = q_i$ and summing over $i$ gives $S^\star = B + q_\Sigma$ and unique equilibrium windows $W_i^\star = (B + q_\Sigma) q_i / q_\Sigma$. Differentiating Eq.~\eqref{eq:app-e-9} yields $\frac{\partial Q_i}{\partial W_j} = \big(1 - \frac{B}{S}\big)\mathbf{1}\{i = j\} + \frac{B W_i}{S^2}$, where $1 - \frac{B}{S^\star} = \frac{q_\Sigma}{S^\star}$. Because $e_i(Q_i) = \frac{q_i - Q_i}{\max(q_i, Q_i)}$ equals $1 - Q_i / q_i$ for $Q_i \le q_i$ and $q_i / Q_i - 1$ for $Q_i > q_i$, its left and right derivatives at $Q_i = q_i > 0$ both equal $-1 / q_i$, so $e_i$ is continuously differentiable at equilibrium.
-
-With clipping inactive near $\mathbf{W}^\star$, the update map $F_i(\mathbf{W}) = W_i \big[1 + g e_i(Q_i(\mathbf{W}))\big]$ has $e_i(\mathbf{W}^\star) = 0$ and Jacobian entries
+Setting $Q_i(\mathbf{W}^\star) = q_i$ and summing over $i$ gives $S^\star = B + q_\Sigma$ and unique equilibrium windows $W_i^\star = \rho q_i$, where $\rho \triangleq \frac{B + q_\Sigma}{q_\Sigma} = 1 + \frac{B}{q_\Sigma} > 1$ is the common equilibrium window-to-backlog ratio shared by all flows. Differentiating Eq.~\eqref{eq:app-e-9} at $\mathbf{W}^\star$ yields
 \begin{equation}
   \begin{aligned}
-    \frac{\partial F_i}{\partial W_j}\Big|_{\mathbf{W}^\star}
-    &= \mathbf{1}\{i = j\} - g \frac{W_i^\star}{q_i} \frac{\partial Q_i}{\partial W_j}\Big|_{\mathbf{W}^\star} \\
-    &= (1 - g)\mathbf{1}\{i = j\} - \frac{g B W_i^\star}{q_\Sigma S^\star}, \\
-    J &= (1 - g)I - \frac{g B}{q_\Sigma S^\star} \mathbf{W}^\star \mathbf{1}^\top.
+    \frac{\partial Q_i}{\partial W_j}\Big|_{\mathbf{W}^\star}
+    &= \left(1 - \frac{B}{S^\star}\right)\mathbf{1}\{i = j\} + \frac{B W_i^\star}{(S^\star)^2} \\
+    &= \frac{1}{\rho}\mathbf{1}\{i = j\} + \frac{\rho - 1}{\rho S^\star} W_i^\star.
   \end{aligned}
+  \label{eq:app-e-grad}
+\end{equation}
+
+Let $\alpha_i(\mathbf{W}) \triangleq g\min\!\big(\kappa,\, W_i / \max(q_i, Q_i(\mathbf{W}))\big)$ and $\ell^\star \triangleq \min(\kappa, \rho) > 0$, so $\alpha_i(\mathbf{W}^\star) = g \ell^\star$. Because $\alpha_i(\mathbf{W})$ is continuous at $\mathbf{W}^\star$ and multiplies $q_i - Q_i(\mathbf{W})$, which vanishes at $\mathbf{W}^\star$, expanding the update map $F_i(\mathbf{W}) = W_i + \alpha_i(\mathbf{W})\big(q_i - Q_i(\mathbf{W})\big)$ (with clip bounds $[W_{\min}, B + q_i]$ inactive in a neighborhood of $\mathbf{W}^\star$ since $W_i^\star = r_i^\star \tau + q_i \le B + q_i$) around $\mathbf{W}^\star$ gives
+\[
+  F_i(\mathbf{W}^\star + \delta\mathbf{W}) - W_i^\star
+  = \delta W_i - g \ell^\star \sum_{j=1}^n \frac{\partial Q_i}{\partial W_j}\Big|_{\mathbf{W}^\star}\delta W_j + o(\|\delta\mathbf{W}\|).
+\]
+Thus $F$ is Fr\'echet differentiable at $\mathbf{W}^\star$ even across the kinks $Q_i = q_i$ and $\rho = \kappa$, with Jacobian
+\begin{equation}
+  J = \left(1 - g \frac{\ell^\star}{\rho}\right) I - g \ell^\star \frac{\rho - 1}{\rho S^\star} \mathbf{W}^\star \mathbf{1}^\top.
   \label{eq:app-e-20}
 \end{equation}
-Because $\mathbf{1}^\top \mathbf{W}^\star = S^\star > 0$, $\mathbb{R}^n$ decomposes directly into the $(n - 1)$-dimensional subspace $\{\mathbf{v} \in \mathbb{R}^n : \mathbf{1}^\top \mathbf{v} = 0\}$ and $\operatorname{span}(\mathbf{W}^\star)$. On the zero-sum share subspace ($\mathbf{1}^\top \mathbf{v} = 0$), $J \mathbf{v} = (1 - g)\mathbf{v}$, giving eigenvalue $\lambda_{\mathrm{share}} = 1 - g$ with multiplicity $n - 1$. Along the aggregate-scaling eigenvector $\mathbf{W}^\star$, $J \mathbf{W}^\star = \big(1 - g - \frac{gB}{q_\Sigma}\big)\mathbf{W}^\star = \big(1 - g\frac{B + q_\Sigma}{q_\Sigma}\big)\mathbf{W}^\star$, giving $\lambda_{\mathrm{aggregate}} = 1 - g\frac{B + q_\Sigma}{q_\Sigma}$. Requiring $|\lambda_{\mathrm{share}}| < 1$ ($0 < g < 2$) and $|\lambda_{\mathrm{aggregate}}| < 1$ ($0 < g < \frac{2q_\Sigma}{B + q_\Sigma} < 2$) yields the necessary and sufficient local stability condition $0 < g < \frac{2q_\Sigma}{B + q_\Sigma}$.
+Since $\mathbf{1}^\top \mathbf{W}^\star = S^\star > 0$, $\mathbb{R}^n$ decomposes into the $(n - 1)$-dimensional zero-sum share subspace $\{\mathbf{v} : \mathbf{1}^\top \mathbf{v} = 0\}$ and $\operatorname{span}(\mathbf{W}^\star)$:
+\begin{enumerate}
+  \item For $\mathbf{1}^\top \mathbf{v} = 0$, $J \mathbf{v} = (1 - g \ell^\star / \rho)\mathbf{v}$, giving multiplicity-$(n-1)$ eigenvalue
+  \[
+    \lambda_{\mathrm{share}} = 1 - g\frac{\ell^\star}{\rho} = 1 - g\min\!\left(1,\, \frac{\kappa q_\Sigma}{B + q_\Sigma}\right).
+  \]
+  \item For $\mathbf{v} = \mathbf{W}^\star$, $J \mathbf{W}^\star = \big(1 - g\frac{\ell^\star}{\rho} - g\ell^\star\frac{\rho - 1}{\rho}\big)\mathbf{W}^\star = (1 - g\ell^\star)\mathbf{W}^\star$, giving aggregate eigenvalue
+  \[
+    \lambda_{\mathrm{aggregate}} = 1 - g\ell^\star = 1 - g\min\!\left(\kappa,\, \frac{B + q_\Sigma}{q_\Sigma}\right).
+  \]
+\end{enumerate}
+Because $1 < \rho$ implies $0 < \ell^\star / \rho \le 1 < \ell^\star \le \kappa$ whenever $\kappa > 1$ (and $\ell^\star / \rho \le \ell^\star \le \kappa$ for any $\kappa > 0$), we have $\lambda_{\mathrm{aggregate}} \le \lambda_{\mathrm{share}} < 1$ for all $g > 0$. Local asymptotic stability for every $B > 0$ and $q_\Sigma > 0$ (as $\rho = 1 + B/q_\Sigma$ ranges over $(1, \infty)$) therefore holds if and only if $\inf_{\rho > 1} \lambda_{\mathrm{aggregate}} = 1 - g\kappa > -1$, i.e., $0 < g\kappa < 2$. Similarly, strictly non-oscillatory contraction ($\lambda_{\mathrm{share}}, \lambda_{\mathrm{aggregate}} \in (0, 1)$) holds for all $(B, q_\Sigma)$ if and only if $0 < g\kappa \le 1$. Moreover, under a discrete delay loop of $d$ ticks ($\Delta Q_{k+1} = \Delta Q_k - K \Delta Q_{k-d}$ with worst-case aggregate gain $K = g\kappa$), linear stability requires $K < 2\sin\big(\frac{\pi}{2(2d+1)}\big)$; at our default period $H = \tau$ ($d = 1$ tick), the bound is $2\sin(\pi/6) = 1.0$, giving our default $g = 0.25, \kappa = 2$ ($g\kappa = 0.50$) a full $2\times$ stability margin across all $(B, q_\Sigma)$ while keeping $\lambda_{\mathrm{share}} = 0.75$ whenever $q_\Sigma \ge B$ (whereas shortening the period to $H = \tau/m$ increases $d \approx m$ and tightens the bound, e.g., to $2\sin(\pi/10) \approx 0.618$ at $H = \tau/2$). Finally, when a flow is uncongested ($\widehat{Q}_{i,k} = 0$), Eq.~\eqref{eq:design-19} increases $W_{i,k}$ monotonically until it reaches and remains bounded at the finite ceiling $\mathrm{BDP} + q_i$.
 \end{proof}
 
 \subsection{Operating Interval for Offline Parameter Selection}
 \label{app:c-3}
 
-Under multi-bottleneck planning rate $s_{\mathrm{plan}} = \min_\ell \frac{C_\ell}{\sum_i M_{\ell i} w_i}$ (matching $C / \Omega_{\mathrm{plan}}$ in Eq.~\eqref{eq:design-24} on a single bottleneck), suppose usable service capacity is conservatively discounted by $1 - \upsilon$ ($0 \le \upsilon < 1$) and realized in-network backlog stays within $(1 + \epsilon_q) a w_i$. Keeping planned mean RTT plus transient jitter allowance $h$ within the protection threshold $\beta$ suffices when
+For a single bottleneck of capacity $C$, desired nominal queueing delay $D_{\mathrm{ref}}$ (e.g., $D_{\mathrm{ref}} = \tau$), and planned concurrent weight sum $\Omega_{\mathrm{plan}}$, the nominal offline choice of the unit backlog budget is
 \begin{equation}
-  a \le a_{\mathrm{hi}} = \frac{1 - \upsilon}{1 + \epsilon_q} s_{\mathrm{plan}} (\beta - T_0 - h),
+  a = \frac{C D_{\mathrm{ref}}}{\Omega_{\mathrm{plan}}}.
+  \label{eq:design-24}
+\end{equation}
+More generally, under multi-bottleneck planning rate $s_{\mathrm{plan}} = \min_\ell \frac{C_\ell}{\sum_i M_{\ell i} w_i}$ (matching $C / \Omega_{\mathrm{plan}}$ in Eq.~\eqref{eq:design-24} on a single bottleneck), suppose usable service capacity is conservatively discounted by $1 - \upsilon$ ($0 \le \upsilon < 1$) and realized backlog stays within $(1 + \epsilon_q) a w_i$. Keeping planned mean RTT plus transient jitter allowance $h$ within a headroom threshold $\beta$ suffices when
+\begin{equation}
+  a \le a_{\mathrm{hi}} = \frac{1 - \upsilon}{1 + \epsilon_q} s_{\mathrm{plan}} (\beta - \tau - h),
   \label{eq:app-e-27}
 \end{equation}
-which reduces to $a \le \frac{C}{\Omega_{\mathrm{plan}}}(\beta - T_0 - h)$ when $\upsilon = \epsilon_q = 0$ on a single bottleneck. Conversely, if packetization and integer window rounding induce absolute mean-backlog tracking error $|\overline{Q}_i - a w_i| \le b_i$, bounding relative tracking error by $\epsilon_q$ requires $a \ge a_{\mathrm{lo}} = \max_i \frac{b_i}{\epsilon_q w_i}$; similarly, resolving two weights separated by $\delta_w$ against worst-case opposing deviations of scale $b$ requires $a \delta_w \ge 2b$. Any $a \in [a_{\mathrm{lo}}, a_{\mathrm{hi}}]$ jointly satisfies weight resolution and normal-regime latency headroom.
+which reduces to $a \le \frac{C}{\Omega_{\mathrm{plan}}}(\beta - \tau - h)$ when $\upsilon = \epsilon_q = 0$ on a single bottleneck. Conversely, if packetization and integer window rounding induce absolute mean-backlog tracking error $|\overline{Q}_i - a w_i| \le b_i$, bounding relative tracking error by $\epsilon_q$ requires $a \ge a_{\mathrm{lo}} = \max_i \frac{b_i}{\epsilon_q w_i}$; similarly, resolving two weights separated by $\delta_w$ against worst-case opposing deviations of scale $b$ requires $a \delta_w \ge 2b$. Across $P$ parallel multipath queues, aggregate standing backlog $a \sum_j w_j$ should also remain comfortably above $P \cdot \mathrm{MTU}$ so individual path queues do not drain intermittently under low concurrency. Because weights are scale-invariant, normalizing them above a unit floor ($w_i \ge 1$) and choosing any $a \in [a_{\mathrm{lo}}, a_{\mathrm{hi}}]$ offline jointly satisfies weight resolution, queue non-emptiness, and normal-regime latency headroom.
 
 % =========================================================================
-% Appendix D: Analysis of RTT-Guided Congestion Protection
+% Appendix D: Optional RTT-Guided Scaling of a
 % =========================================================================
-\section{Analysis of RTT-Guided Congestion Protection}
+\section{Optional RTT-Guided Scaling of \texorpdfstring{$a$}{a}}
 \label{app:d}
 
-This appendix establishes the directional, synchronization, equilibrium, overload-scaling, and local-stability properties of the allocator's overload protection in \S\ref{sec:allocator}. Throughout, let $T_0 < \beta < \gamma$, $u_i = w_i / w_{\min} \in [1, U]$ ($U = w_{\max}/w_{\min}$), $q_i(s_i) = a w_{\min} s_i u_i^{s_i}$ for $s_i \in (0, 1]$, $z_{i,k} = \max(0, \overline{R}_{i,k}/T_0 - 1)$, $G = (\gamma - T_0)/T_0$, and $\Delta = (\gamma - \beta)/T_0$ ($0 < \Delta < G$).
+This appendix specifies the optional decentralized scaling layer discussed in \S\ref{sec:discussion} and establishes its update-direction, synchronization, equilibrium, overload-scaling, and local-stability properties. When deployments require a hard mean-RTT cap under extreme fan-in far exceeding planned load ($\sum_j w_j \gg \Omega_{\mathrm{plan}}$), operators configure two mean-RTT thresholds $\tau < \beta < \gamma$ ($\beta$ leaves headroom above planned load; $\gamma$ bounds equilibrium mean RTT under overload) and run a slower outer loop over epochs of length $L_{i,k} = 2\max(\overline{R}_{i,k-1}, \tau)$ using byte-weighted mean RTT $\overline{R}_{i,k}$. Each sender maintains a local scale $s_i \in (0, 1]$ (initialized to $1$) and feeds the scaled unit budget $s_i a$ directly into the unchanged window controller of \S\ref{sec:window}:
+\begin{equation}
+  q_i(s_i) = (s_i a)\, w_i.
+  \label{eq:design-31}
+\end{equation}
+At $s_i = 1$, $q_i(1) = a w_i$ enforces the nominal budget; reducing $s_i \in (0, 1)$ shrinks queueing proportionally while preserving exact weight ratios $q_i(s) / q_j(s) = w_i / w_j$ whenever contending flows converge to a common scale $s$. At the end of each epoch, each sender independently updates $s_i$ via
+\begin{equation}
+  \begin{aligned}
+    \widetilde{s}_i &= \min\!\left(1,\, \frac{s_i(\gamma - \tau)}{\max(0, \overline{R}_i - \tau) + (\gamma - \beta)s_i}\right), \\
+    s_i^{\mathrm{new}} &= s_i^{\,1 - \eta} \widetilde{s}_i^{\,\eta},
+  \end{aligned}
+  \label{eq:design-37}
+\end{equation}
+with smoothing gain $0 < \eta \le 1$. Throughout this appendix, let $z_{i,k} = \max(0, \overline{R}_{i,k}/\tau - 1)$, $G = (\gamma - \tau)/\tau$, and $\Delta = (\gamma - \beta)/\tau$ ($0 < \Delta < G$).
 
 \subsection{Update Direction and Coordination-Free Synchronization}
 \label{app:d-1}
 
-Recall from Eq.~\eqref{eq:design-37} that each completed epoch updates $s_{i,k+1} = s_{i,k}^{1-\eta} \widetilde{s}_{i,k}^{\,\eta}$ ($0 < \eta \le 1$) using $\widetilde{s}_{i,k} = \min\!\big(1, \frac{s_{i,k} G}{z_{i,k} + \Delta s_{i,k}}\big)$. Notice first that $q_i(s_i)$ is invariant to arbitrary weight-unit rescaling: multiplying $(w_i, w_{\min}, w_{\max})$ by $c > 0$ and $a$ by $1/c$ leaves both $u_i$ and $q_i(s_i)$ unchanged.
+Rewriting Eq.~\eqref{eq:design-37} in normalized variables gives $s_{i,k+1} = s_{i,k}^{1-\eta} \widetilde{s}_{i,k}^{\,\eta}$ with $\widetilde{s}_{i,k} = \min\!\big(1, \frac{s_{i,k} G}{z_{i,k} + \Delta s_{i,k}}\big)$. Notice first that $q_i(s_i)$ is invariant to arbitrary weight-unit rescaling: multiplying $w_i$ by $c > 0$ and $a$ by $1/c$ leaves $q_i(s_i)$ unchanged.
 
 \begin{lemma}[RTT-Dependent Direction and Scale Synchronization]
 \label{lem:f-2}
@@ -267,60 +303,92 @@ For any interior scale $s_i \in (0, 1)$, $s_{i,k+1} < s_i \iff \overline{R}_{i,k
 \end{lemma}
 
 \begin{proof}
-Because $s^{1-\eta} \widetilde{s}^{\,\eta}$ lies strictly between $s$ and $\widetilde{s}$ whenever $\widetilde{s} \ne s$, $\operatorname{sign}(s_{i,k+1} - s_i) = \operatorname{sign}(\widetilde{s}_{i,k} - s_i)$. For $s_i \in (0, 1)$, capping $\widetilde{s}_{i,k}$ at $1$ preserves this sign, so $\widetilde{s}_{i,k} < s_i \iff \frac{s_i G}{z_{i,k} + \Delta s_i} < s_i \iff z_{i,k} + \Delta s_i > G$, which rearranges upon substituting $z_{i,k}, G, \Delta$ to $\overline{R}_{i,k} > \gamma - (\gamma - \beta) s_i$ (and reversely for $s_{i,k+1} > s_i$). Evaluating at $s_i = 1$ gives $z_{i,k} + \Delta > G \iff \overline{R}_{i,k} > \beta$; when $\overline{R}_{i,k} \ge \gamma$, $z_{i,k} \ge G > 0$ forces $\frac{s_i G}{z_{i,k} + \Delta s_i} < s_i$ for all $s_i > 0$. Finally, any interior fixed point ($s_{i,k+1} = s_i < 1$) under common $z = \overline{R}/T_0 - 1$ satisfies $\widetilde{s}_i = s_i < 1$, hence $z + \Delta s_i = G$ and uniquely $s_i = (G - z)/\Delta$ across all flows.
+Because $s^{1-\eta} \widetilde{s}^{\,\eta}$ lies strictly between $s$ and $\widetilde{s}$ whenever $\widetilde{s} \ne s$, $\operatorname{sign}(s_{i,k+1} - s_i) = \operatorname{sign}(\widetilde{s}_{i,k} - s_i)$. For $s_i \in (0, 1)$, capping $\widetilde{s}_{i,k}$ at $1$ preserves this sign, so $\widetilde{s}_{i,k} < s_i \iff \frac{s_i G}{z_{i,k} + \Delta s_i} < s_i \iff z_{i,k} + \Delta s_i > G$, which rearranges upon substituting $z_{i,k}, G, \Delta$ to $\overline{R}_{i,k} > \gamma - (\gamma - \beta) s_i$ (and reversely for $s_{i,k+1} > s_i$). Evaluating at $s_i = 1$ gives $z_{i,k} + \Delta > G \iff \overline{R}_{i,k} > \beta$; when $\overline{R}_{i,k} \ge \gamma$, $z_{i,k} \ge G > 0$ forces $\frac{s_i G}{z_{i,k} + \Delta s_i} < s_i$ for all $s_i > 0$. Finally, any interior fixed point ($s_{i,k+1} = s_i < 1$) under common $z = \overline{R}/\tau - 1$ satisfies $\widetilde{s}_i = s_i < 1$, hence $z + \Delta s_i = G$ and uniquely $s_i = (G - z)/\Delta$ across all flows.
 \end{proof}
 
 \subsection{Uniqueness and Overload Scaling of Protected Equilibrium}
 \label{app:d-2}
 
-\begin{proposition}[Protected Equilibrium and Overload Scaling]
+\begin{proposition}[Protected Equilibrium under Pure Scaling of $a$]
 \label{prop:d-1}
-On a saturated bottleneck of capacity $C$ with $Q_i = q_i(s)$, let $R_{\mathrm{nom}} = T_0 + a \sum_i w_i / C$. If $R_{\mathrm{nom}} \le \beta$, $s^\star = 1$ is the unique fixed point of Eq.~\eqref{eq:design-37}. If $R_{\mathrm{nom}} > \beta$, Eq.~\eqref{eq:design-37} admits a unique fixed point $s^\star \in (0, 1)$ shared by all flows, with equilibrium RTT $R^\star = \gamma - (\gamma - \beta) s^\star \in (\beta, \gamma)$. Moreover, as a fixed weight mix is replicated $m \to \infty$ times, $s_m^\star \downarrow 0$, $R_m^\star \uparrow \gamma$, aggregate in-network backlog approaches $C(\gamma - T_0)$, and pairwise rate ratios satisfy $(w_i / w_j)^{s_m^\star} \to 1$.
+On a saturated bottleneck of capacity $C$ with $Q_i = q_i(s) = s a w_i$, let $R_{\mathrm{nom}} = \tau + a \sum_i w_i / C$. If $R_{\mathrm{nom}} \le \beta$, $s^\star = 1$ is the unique fixed point of Eq.~\eqref{eq:design-37}. If $R_{\mathrm{nom}} > \beta$, Eq.~\eqref{eq:design-37} admits a unique fixed point shared by all flows in closed form:
+\begin{equation}
+  \begin{aligned}
+    s^\star &= \frac{\gamma - \tau}{(R_{\mathrm{nom}} - \tau) + (\gamma - \beta)} \in (0, 1), \\
+    R^\star &= \gamma - (\gamma - \beta) s^\star \in (\beta, \gamma),
+  \end{aligned}
+  \label{eq:app-f-closed}
+\end{equation}
+preserving exact pairwise bandwidth ratios $r_i / r_j = w_i / w_j$. Moreover, as a fixed weight mix is replicated $m \to \infty$ times, $s_m^\star \downarrow 0$, $R_m^\star \uparrow \gamma$, and aggregate backlog approaches $C(\gamma - \tau)$.
 \end{proposition}
 
 \begin{proof}
-On a fully utilized service domain of capacity $C$ with accurate tracking $Q_i = q_i(s)$ and common scale $s \in (0, 1]$, aggregate in-network backlog is $q_\Sigma(s) = a w_{\min} s K(s)$ ($K(s) = \sum_i u_i^s$), equilibrium rates are $r_i = C u_i^s / K(s)$, and equilibrium RTT satisfies
+Under common scale $s \in (0, 1]$ on a fully utilized bottleneck of capacity $C$, aggregate backlog is $q_\Sigma(s) = s a \sum_i w_i$, equilibrium rates satisfy $r_i = C q_i(s) / q_\Sigma(s) = C w_i / \sum_j w_j$ (preserving exact ratios $w_i / w_j$ identically for every $s > 0$), and equilibrium RTT is strictly increasing and linear in $s$:
 \begin{equation}
-  \begin{aligned}
-    R(s) &= T_0 + \frac{a w_{\min}}{C} s K(s), \\
-    R'(s) &= \frac{a w_{\min}}{C} \sum_i u_i^s (1 + s \ln u_i) > 0.
-  \end{aligned}
+  R(s) = \tau + s(R_{\mathrm{nom}} - \tau).
   \label{eq:app-f-20}
 \end{equation}
-Let $R_{\mathrm{nom}} = R(1) = T_0 + a \sum_i w_i / C$. If $R_{\mathrm{nom}} \le \beta$, $\widetilde{s} = 1$ at $s = 1$, so $s^\star = 1$ is an equilibrium; no interior equilibrium $s \in (0, 1)$ can exist because Lemma~\ref{lem:f-2} would require $R(s) = \gamma - (\gamma - \beta) s > \beta \ge R(1)$, contradicting $R'(s) > 0$.
-
-If $R_{\mathrm{nom}} > \beta$, $s = 1$ is no longer a fixed point ($R(1) > \beta \implies \widetilde{s} < 1$). Any interior equilibrium must solve $R(s) = \gamma - (\gamma - \beta) s$, or equivalently
-\begin{equation}
-  F(s) := \frac{a w_{\min}}{C} s K(s) + (\gamma - \beta) s = \gamma - T_0.
-  \label{eq:app-f-25}
-\end{equation}
-Because $F(0) = 0$, $F(1) = (R_{\mathrm{nom}} - T_0) + (\gamma - \beta) > \gamma - T_0$, and $F'(s) = R'(s) + (\gamma - \beta) > 0$ on $(0, 1]$, the intermediate value theorem guarantees a unique root $s^\star \in (0, 1)$, with $R^\star = \gamma - (\gamma - \beta) s^\star \in (\beta, \gamma)$.
-
-Now replicate a fixed weight mix $m$ times so $K_m(s) = m K_0(s)$. In Eq.~\eqref{eq:app-f-25}, $\frac{a w_{\min}}{C} m s K_0(s) + (\gamma - \beta) s = \gamma - T_0$ is strictly increasing in both $m$ and $s > 0$, so the unique root $s_m^\star$ decreases strictly with $m$. Since $m s_m^\star K_0(s_m^\star)$ remains bounded above by $\frac{C}{a w_{\min}}(\gamma - T_0)$ while $K_0(s_m^\star) \ge K_0(0) > 0$, $s_m^\star \to 0$ as $m \to \infty$. Consequently, $R_m^\star = \gamma - (\gamma - \beta) s_m^\star \uparrow \gamma$, aggregate backlog $q_{\Sigma,m}^\star = C(R_m^\star - T_0) \uparrow C(\gamma - T_0)$, and pairwise rate ratios $(w_i / w_j)^{s_m^\star} \to 1$.
+If $R_{\mathrm{nom}} \le \beta$, then $\widetilde{s} = 1$ at $s = 1$, so $s^\star = 1$ is a fixed point; no interior equilibrium $s \in (0, 1)$ can exist because Lemma~\ref{lem:f-2} would require $R(s) = \gamma - (\gamma - \beta) s > \beta \ge R(1)$, contradicting $R(s) < R(1)$. If $R_{\mathrm{nom}} > \beta$, $s = 1$ is not a fixed point, and Lemma~\ref{lem:f-2} requires every interior equilibrium to satisfy $R(s) = \gamma - (\gamma - \beta) s$, i.e., $s\big[(R_{\mathrm{nom}} - \tau) + (\gamma - \beta)\big] = \gamma - \tau$, yielding the unique closed-form root $s^\star \in (0, 1)$ and $R^\star \in (\beta, \gamma)$ in Eq.~\eqref{eq:app-f-closed}. Replicating the weight mix $m$ times scales $R_{\mathrm{nom}} - \tau$ by $m$, so $s_m^\star = \Theta(1/m) \downarrow 0$, $R_m^\star \uparrow \gamma$, and $q_{\Sigma,m}^\star = C(R_m^\star - \tau) \uparrow C(\gamma - \tau)$.
 \end{proof}
 
-\subsection{Local Stability of the Outer Protection Loop}
+\subsection{Local Stability of the Outer Scaling Loop}
 \label{app:d-3}
 
-Finally, we verify local asymptotic stability of the outer budget update when $N$ flows perturb their scales $s_i$ independently around the interior equilibrium $s^\star \in (0, 1)$ of Proposition~\ref{prop:d-1} under the quasi-static model (where the fast inner loop equilibrates to $Q_i = q_i(s_i)$ within each outer epoch of length $\tau \ge 2 T_0$).
+We next verify local asymptotic stability when $N$ flows perturb their scales $s_i$ independently around the interior equilibrium $s^\star \in (0, 1)$ of Proposition~\ref{prop:d-1} under the quasi-static model (where the fast inner loop equilibrates to $Q_i = q_i(s_i)$ within each outer epoch of length $L \ge 2 \tau$).
 
-\begin{theorem}[Quasi-Static Local Stability of Protection]
+\begin{theorem}[Regime-Independent Quasi-Static Local Stability]
 \label{thm:f-2}
-Let $s \in (0, 1)$ be the unique interior equilibrium of Proposition~\ref{prop:d-1}, $v = \frac{a w_{\min}}{C T_0}$, and $\alpha_j = s u_j^s (1 + s \ln u_j) > 0$. In logarithmic coordinates $y_i = \ln s_i$, the linearized outer-loop update map around $y_i^\star = \ln s$ has Jacobian
+Let $s \in (0, 1)$ be the unique interior equilibrium of Proposition~\ref{prop:d-1}. In logarithmic coordinates $y_i = \ln s_i$, the linearized outer-loop update map of Eqs.~\eqref{eq:design-31}--\eqref{eq:design-37} around $y_i^\star = \ln s$ has Jacobian
 \begin{equation}
-  J_{\mathrm{prot}} = \left(1 - \frac{\eta \Delta s}{G}\right) I - \frac{\eta v}{G} \mathbf{1} \boldsymbol{\alpha}^\top,
+  J_{\mathrm{prot}} = \left(1 - \frac{\eta \Delta s}{G}\right) I - \frac{\eta a s}{C \tau G}\, \mathbf{1} \mathbf{w}^\top,
   \label{eq:app-f-39}
 \end{equation}
-with eigenvalues $\lambda_{\mathrm{diff}} = 1 - \frac{\eta \Delta s}{G}$ (multiplicity $N - 1$) and $\lambda_{\mathrm{scale}} = 1 - \eta \!\left[1 + \left(1 - \frac{\Delta s}{G}\right) s \frac{\sum_j u_j^s \ln u_j}{K(s)}\right]$. In particular, every gain satisfying
-\begin{equation}
-  0 < \eta \le \min\!\left\{\frac{1}{2},\, \frac{1}{1 + \ln U}\right\}
-  \label{eq:app-f-42}
-\end{equation}
-guarantees $0 \le \lambda_{\mathrm{scale}} < 1$ and $0 < \lambda_{\mathrm{diff}} < 1$, rendering the protected equilibrium locally asymptotically stable.
+with eigenvalues $\lambda_{\mathrm{diff}} = 1 - \frac{\eta \Delta s}{G}$ (multiplicity $N - 1$) and $\lambda_{\mathrm{scale}} = 1 - \eta$. Hence every smoothing gain $0 < \eta \le 1$ guarantees $0 \le \lambda_{\mathrm{scale}} < 1$ and $0 < \lambda_{\mathrm{diff}} < 1$, rendering the equilibrium locally asymptotically stable independently of weight distribution.
 \end{theorem}
 
 \begin{proof}
-Near the interior equilibrium $s \in (0, 1)$, $\widetilde{s}_i < 1$ is unclipped, so taking logarithms of Eq.~\eqref{eq:design-37} gives $y_i^+ = y_i + \eta \big[\ln G - \ln(z(\mathbf{y}) + \Delta e^{y_i})\big]$, where $z(\mathbf{y}) = v \sum_j e^{y_j} u_j^{e^{y_j}}$ satisfies $\frac{\partial z}{\partial y_j} = v s_j u_j^{s_j}(1 + s_j \ln u_j)$. Evaluating partial derivatives at $s_j = s$ (where $z + \Delta s = G$ and $\frac{\partial z}{\partial y_j} = v \alpha_j$) yields $\frac{\partial y_i^+}{\partial y_j} = \big(1 - \frac{\eta \Delta s}{G}\big)\mathbf{1}\{i = j\} - \frac{\eta v}{G} \alpha_j$, establishing Eq.~\eqref{eq:app-f-39}.
-
-Because $\boldsymbol{\alpha}^\top \mathbf{1} = \sum_j \alpha_j > 0$, $\mathbb{R}^N$ decomposes directly into $\{\boldsymbol{\xi} \in \mathbb{R}^N : \boldsymbol{\alpha}^\top \boldsymbol{\xi} = 0\}$ and $\operatorname{span}(\mathbf{1})$. Perturbations orthogonal to $\boldsymbol{\alpha}$ reflect inter-flow scale differences and contract with eigenvalue $\lambda_{\mathrm{diff}} = 1 - \frac{\eta \Delta s}{G}$; because $0 < \Delta < G$, $0 < s < 1$, and $\eta \le 1/2$, we have $0 < \lambda_{\mathrm{diff}} < 1$. Along the common-scale eigenvector $\mathbf{1}$, using $v \sum_j \alpha_j = v s K(s) + v s^2 \sum_j u_j^s \ln u_j$ and $v s K(s) = z = G - \Delta s$ simplifies $\lambda_{\mathrm{scale}} = 1 - \frac{\eta \Delta s}{G} - \frac{\eta v}{G} \sum_j \alpha_j$ to the stated expression. Because $0 < 1 - \frac{\Delta s}{G} < 1$, $0 < s < 1$, and $0 \le \ln u_j \le \ln U$ for all $j$, the bracketed factor in $\lambda_{\mathrm{scale}}$ lies in $[1, 1 + \ln U]$. Choosing $0 < \eta \le \frac{1}{1 + \ln U}$ with $\eta \le \frac{1}{2}$ ensures $0 \le \lambda_{\mathrm{scale}} \le 1 - \eta < 1$, placing all $N$ eigenvalues strictly inside the unit circle.
+Near the interior equilibrium $s \in (0, 1)$, $\widetilde{s}_i < 1$ is unclipped, so taking logarithms of Eq.~\eqref{eq:design-37} gives $y_i^+ = y_i + \eta \big[\ln G - \ln(z(\mathbf{y}) + \Delta e^{y_i})\big]$, where $z(\mathbf{y}) = \frac{a}{C\tau} \sum_j w_j e^{y_j}$ satisfies $\frac{\partial z}{\partial y_j}\big|_{\mathbf{y}^\star} = \frac{a s}{C\tau} w_j$ and $\sum_j \frac{\partial z}{\partial y_j}\big|_{\mathbf{y}^\star} = z(\mathbf{y}^\star) = G - \Delta s$. Differentiating at $z + \Delta s = G$ yields $\frac{\partial y_i^+}{\partial y_j} = \big(1 - \frac{\eta \Delta s}{G}\big)\mathbf{1}\{i = j\} - \frac{\eta a s}{C\tau G} w_j$, establishing Eq.~\eqref{eq:app-f-39}. Because $\mathbf{w}^\top \mathbf{1} = \sum_j w_j > 0$, $\mathbb{R}^N$ decomposes into $\{\boldsymbol{\xi} : \mathbf{w}^\top \boldsymbol{\xi} = 0\}$ and $\operatorname{span}(\mathbf{1})$. Inter-flow scale differences orthogonal to $\mathbf{w}$ contract with $\lambda_{\mathrm{diff}} = 1 - \frac{\eta \Delta s}{G} \in (0, 1)$ for all $0 < \eta \le 1$ (since $0 < \Delta < G$ and $0 < s < 1$). Along $\mathbf{1}$, substituting $\frac{a s}{C\tau}\sum_j w_j = G - \Delta s$ simplifies $\lambda_{\mathrm{scale}} = 1 - \frac{\eta \Delta s}{G} - \frac{\eta(G - \Delta s)}{G} = 1 - \eta \in [0, 1)$.
 \end{proof}
+
+\subsection{Optional Power-Law Anti-Starvation under Extreme Weight Spans}
+\label{app:d-4}
+
+Under pure linear scaling $q_i(s_i) = s_i a w_i$, combining extreme fan-in ($s \to 0$) with a wide weight span ($U = w_{\max} / w_{\min} \gg 1$) can shrink low-weight targets $s a w_{\min}$ toward the packetization floor and delay low-weight short flows behind heavy-weight contenders. Deployments that prefer graceful degradation toward equal sharing under severe overload can optionally replace Eq.~\eqref{eq:design-31} with the power-law target mapping
+\begin{equation}
+  q_i^{\mathrm{anti}}(s_i) = a w_{\min} s_i \left(\frac{w_i}{w_{\min}}\right)^{s_i} = a w_{\min} s_i u_i^{s_i},
+  \label{eq:app-d-power}
+\end{equation}
+where $u_i = w_i / w_{\min} \in [1, U]$, while keeping the exact same outer update Eq.~\eqref{eq:design-37}. At $s_i = 1$, $q_i^{\mathrm{anti}}(1) = a w_i$ reproduces nominal weights; on equal-weight workloads ($u_i \equiv 1$, such as \S\ref{sec:eval-transport}), Eqs.~\eqref{eq:design-31} and~\eqref{eq:app-d-power} are mathematically identical. As $s_i \to 0$ under severe weighted overload, Eq.~\eqref{eq:app-d-power} shrinks high-weight queues faster and softens pairwise bandwidth ratios smoothly as $(w_i / w_j)^{s_i} \to 1$.
+
+Both equilibrium uniqueness and local stability extend directly to Eq.~\eqref{eq:app-d-power}: letting $K(s) = \sum_i u_i^s$, equilibrium RTT $R(s) = \tau + \frac{a w_{\min}}{C} s K(s)$ has derivative $R'(s) = \frac{a w_{\min}}{C}\sum_i u_i^s(1 + s\ln u_i) > 0$, so whenever $R_{\mathrm{nom}} > \beta$ the strictly increasing equation $F(s) := \frac{a w_{\min}}{C} s K(s) + (\gamma - \beta) s = \gamma - \tau$ admits a unique common fixed point $s^\star \in (0, 1)$ with $R^\star \in (\beta, \gamma)$, and $m$-fold load replication drives $s_m^\star \downarrow 0$, $R_m^\star \uparrow \gamma$, and $(w_i/w_j)^{s_m^\star} \to 1$. Linearizing Eq.~\eqref{eq:design-37} in $y_i = \ln s_i$ replaces $w_j$ in Eq.~\eqref{eq:app-f-39} with $\alpha_j = s u_j^s(1 + s\ln u_j) > 0$, leaving $\lambda_{\mathrm{diff}} = 1 - \frac{\eta \Delta s}{G}$ unchanged and giving $\lambda_{\mathrm{scale}} = 1 - \eta\big[1 + (1 - \frac{\Delta s}{G}) s \frac{\sum_j u_j^s \ln u_j}{K(s)}\big]$. Because the bracketed factor lies in $[1, 1 + \ln U]$, any gain satisfying $0 < \eta \le \min\!\big\{\frac{1}{2}, \frac{1}{1 + \ln U}\big\}$ guarantees $0 \le \lambda_{\mathrm{scale}} < 1$ and local asymptotic stability.
+
+\subsection{Overload Protection Evaluation}
+\label{app:d-eval}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.96\columnwidth]{figures/eval_wba_overload.pdf}
+  \caption{Weighted $128$-flow fan-in overload evaluation on a $100$~Gbps bottleneck ($\tau = 6~\mu\text{s}$, $a = 4$~KB, $\beta = 12~\mu\text{s}$, $\gamma = 24~\mu\text{s}$): \textbf{(a)}~mean RTT across the $8 \to 128 \to 8$ surge; \textbf{(b)}~P99 FCT of $64$~KB low-weight ($w = 0.5$) short probes.}
+  \label{fig:app-wba-overload}
+\end{figure}
+
+% Placed right after Fig. 16 (end of p. 22) so this double-column float lands at top of p. 23 alongside Appendix E.
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/eval_wba_step.pdf}
+  \caption{Full multipath dynamic trajectories over $2\times 100$~Gbps REPS paths (dashed: pooled WPF ideal): \textbf{(a)--(e)}~online weight steps $1{:}1{:}1{:}1 \to 1{:}2{:}3{:}4 \to 4{:}3{:}2{:}1 \to 1{:}1{:}1{:}1$ (also shown in Figure~\ref{fig:eval-wba-step}); \textbf{(f)--(j)}~staggered arrivals and departures of heterogeneous flows ($w = 1, 2, 3, 4$).}
+  \label{fig:app-wba-joinleave}
+\end{figure*}
+
+Figure~\ref{fig:app-wba-overload} evaluates the optional RTT-driven scaling layer (\S\ref{sec:discussion}) with the anti-starvation mapping Eq.~\eqref{eq:app-d-power} and update Eq.~\eqref{eq:design-37} under an extreme $30\times$ weight surge on a single $100$~Gbps bottleneck ($\tau = 6~\mu\text{s}$, $a = 4$~KB, $\beta = 12~\mu\text{s}$, $\gamma = 24~\mu\text{s}$; note that on equal-weight workloads such as \S\ref{sec:eval-transport}, $u_i \equiv 1$ so pure scaling Eq.~\eqref{eq:design-31} and Eq.~\eqref{eq:app-d-power} are identical). During $[4, 12)$~ms, persistent flows step from $8$ ($\sum w_i = 12$) to $128$ ($\sum w_i = 360$, weights $0.5$--$8$) while $64$ low-weight ($w = 0.5$, $64$~KB) short probes arrive concurrently. With fixed $a$ (\texttt{No protect}), overload mean RTT swells to $140.5~\mu\text{s}$ ($154.3~\mu\text{s}$ probe P99 FCT), while Seawall and S\"oze swell to $930.6~\mu\text{s}$ ($987.3~\mu\text{s}$ P99 FCT) and $1{,}895~\mu\text{s}$ ($1{,}913~\mu\text{s}$ P99 FCT). Enabling RTT-driven scaling holds overload mean RTT at $20.09~\mu\text{s} < \gamma$, cutting low-weight probe P99 FCT by $5.58\times$ to $27.64~\mu\text{s}$ and restoring nominal shares within $400~\mu\text{s}$ after $12$~ms (whereas aggressive W-Swift incurs $412.6\%$ share error and fails exit recovery). Gating initial windows to $16$~KB for $> 1\,\mathrm{BDP}$ flows (\texttt{16~KB gate}) further cuts the synchronous join peak queue by $4.38\times$ ($10.06 \to 2.30$~MB) while keeping probe P99 FCT at $28.19~\mu\text{s}$.
+
+% =========================================================================
+% Appendix E: Extended Evaluation Results
+% =========================================================================
+\section{Extended Evaluation Results}
+\label{app:e}
+
+This appendix provides the full multipath dynamic trajectories summarized in \S\ref{sec:eval-dynamics}.
+
+\paragraph{Staggered heterogeneous joins and departures.}
+Figure~\ref{fig:app-wba-joinleave}(f)--(j) complements Figure~\ref{fig:eval-wba-step} by staggering the arrivals and departures of four flows with fixed weights $w = 1, 2, 3, 4$ over $2\times 100$~Gbps REPS paths. WAFT settles the four-flow epoch within $60~\mu\text{s}$ ($1.89\%$ worst error) and immediately reclaims full $95.24$~Gbps line rate within $20$--$60~\mu\text{s}$ as flows leave, whereas S\"oze exhibits queue-induced rate oscillation (failing to settle), W-Swift compresses weight ratios, NUMFabric incurs $340$--$660~\mu\text{s}$ join lag, and Flowtune exhibits pre-grant gaps across its $100~\mu\text{s}$ control RTT.

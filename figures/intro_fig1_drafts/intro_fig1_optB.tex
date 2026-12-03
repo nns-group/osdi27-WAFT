@@ -1,0 +1,402 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,patterns,shapes.geometric}
+
+% Palette matching Section 3 signal_fluid.tex + subtle winner emerald
+\definecolor{aLight}{HTML}{FDF2E4}
+\definecolor{aFill}{HTML}{F7CEA2}
+\definecolor{aEdge}{HTML}{B45F06}
+\definecolor{aText}{HTML}{7A3E00}
+
+\definecolor{bLight}{HTML}{EAF2FB}
+\definecolor{bFill}{HTML}{BDD7F2}
+\definecolor{bEdge}{HTML}{2B547E}
+\definecolor{bText}{HTML}{163554}
+
+\definecolor{cFill}{HTML}{E5E7EB}
+\definecolor{cHatch}{HTML}{64748B}
+\definecolor{cEdge}{HTML}{334155}
+\definecolor{cText}{HTML}{1E293B}
+
+\definecolor{winBg}{HTML}{F1FAF5}
+\definecolor{winEdge}{HTML}{1F7A5A}
+\definecolor{winText}{HTML}{14533C}
+\definecolor{warnText}{HTML}{B42318}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{muted}{HTML}{52606D}
+\definecolor{gridLine}{HTML}{CBD5E1}
+\definecolor{cellBg}{HTML}{FAFBFD}
+
+% Circled step badge helper
+\newcommand{\stepbadge}[1]{%
+  \tikz[baseline=(char.base)]{%
+    \node[shape=circle, fill=ink, text=white, inner sep=0.7pt, font=\fontsize{6.2}{6.2}\selectfont\bfseries] (char) {#1};%
+  }%
+}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\fontsize{7.0}{8.0}\selectfont,
+  >=Stealth
+]
+
+% ====================================================================
+% PANEL (a): Workload DAG (x: 0.00 .. 3.05 cm)
+% Exact §5.5.1 overlap workload: A (100MB, w=4) -> Comp C (4.2ms), plus B1, B2 (100MB, w=1)
+% ====================================================================
+\begin{scope}[xshift=0cm]
+  \node[font=\fontsize{7.4}{8.2}\selectfont, text=ink] at (1.50, 4.98) {\textbf{(a) Workload DAG}};
+
+  % Start node
+  \node[draw=ink!80, fill=white, rounded corners=3.5pt, minimum width=0.90cm, minimum height=0.33cm,
+        line width=0.55pt, font=\fontsize{6.5}{7.2}\selectfont, text=ink] (start) at (1.36, 4.38) {Start};
+
+  % Flow A (critical)
+  \node[circle, draw=aEdge, fill=aFill, line width=0.7pt, minimum size=0.60cm, inner sep=0pt,
+        text=aText, font=\fontsize{7.3}{8.0}\selectfont\bfseries] (A) at (1.92, 3.26) {$A$};
+  \node[anchor=west, text=aText, align=left, font=\fontsize{5.8}{6.6}\selectfont] at (2.25, 3.26) {100\,MB\\$w\!=\!4$};
+
+  % Compute C (dependent on A)
+  \fill[cFill, rounded corners=2pt] (1.60, 1.72) rectangle (2.24, 2.28);
+  \fill[pattern=north east lines, pattern color=cHatch!45, rounded corners=2pt] (1.60, 1.72) rectangle (2.24, 2.28);
+  \draw[cEdge, line width=0.7pt, rounded corners=2pt] (1.60, 1.72) rectangle (2.24, 2.28);
+  \node[fill=cFill, inner sep=0.8pt, text=cText, font=\fontsize{7.0}{7.6}\selectfont\bfseries] (C) at (1.92, 2.00) {$C$};
+  \node[anchor=west, text=cText, align=left, font=\fontsize{5.8}{6.6}\selectfont] at (2.27, 2.00) {Comp\\4.2\,ms};
+
+  % Flows B1, B2 (parallel peers)
+  \node[circle, draw=bEdge, fill=bFill, line width=0.65pt, minimum size=0.52cm, inner sep=0pt,
+        text=bText, font=\fontsize{6.7}{7.4}\selectfont\bfseries] (B1) at (0.38, 2.66) {$B_1$};
+  \node[circle, draw=bEdge, fill=bFill, line width=0.65pt, minimum size=0.52cm, inner sep=0pt,
+        text=bText, font=\fontsize{6.7}{7.4}\selectfont\bfseries] (B2) at (1.00, 2.66) {$B_2$};
+
+  % Done / Barrier node
+  \node[draw=ink!80, fill=white, rounded corners=3.5pt, minimum width=1.18cm, minimum height=0.33cm,
+        line width=0.55pt, font=\fontsize{6.5}{7.2}\selectfont, text=ink] (done) at (1.36, 0.90) {\textbf{Done} (JCT)};
+
+  % DAG edges
+  \draw[->, ink!75, line width=0.58pt] (start.south) -- (A.north);
+  \draw[->, ink!75, line width=0.58pt] (start.south) -- (B1.north);
+  \draw[->, ink!75, line width=0.58pt] (start.south) -- (B2.north);
+  \draw[->, aEdge, line width=0.72pt] (A.south) -- (1.92, 2.30);
+  \draw[->, cEdge, line width=0.65pt] (1.92, 1.70) -- (done.north east);
+  \draw[->, bEdge, line width=0.58pt] (B1.south) .. controls (0.38, 1.56) and (0.82, 1.32) .. (done.north west);
+  \draw[->, bEdge, line width=0.58pt] (B2.south) .. controls (1.00, 1.62) and (1.12, 1.38) .. (done.north);
+
+  % Label for B1, B2 with clean white halo clear of edges
+  \node[fill=white, inner sep=1.2pt, text=bText, align=center, font=\fontsize{5.8}{6.5}\selectfont] at (0.69, 2.02)
+    {100\,MB each\\$w\!=\!1$};
+
+  % Compact summary note
+  \node[text=muted, align=center, font=\fontsize{6.0}{6.9}\selectfont] at (1.46, 0.34)
+    {100G NICs $\cdot$ 2$\times$100G paths\\Ends when $C, B_1, B_2$ finish};
+\end{scope}
+
+% Divider 1
+\draw[gridLine, line width=0.55pt] (3.16, 0.16) -- (3.16, 5.14);
+
+% ====================================================================
+% PANEL (b): Core Idea — Multipath Pooling (1) + Weighted Allocation (2)
+% x: 3.36 .. 7.72 cm (compact ribbon schematic, NO backlog math)
+% ====================================================================
+\begin{scope}[xshift=3.36cm]
+  \node[font=\fontsize{7.4}{8.2}\selectfont, text=ink] at (2.10, 4.98) {\textbf{(b) Pooling + Weighting}};
+
+  % Badge 1: Multipath pooling frame around both parallel paths
+  \draw[dashed, ink!50, rounded corners=3pt, line width=0.55pt, fill=cellBg]
+    (1.14, 1.44) rectangle (2.74, 4.22);
+  \node[fill=white, inner sep=1.4pt, text=ink, font=\fontsize{6.4}{7.2}\selectfont] at (1.94, 4.44)
+    {\stepbadge{1} Pool parallel paths};
+
+  % Left flow stubs (x=0.38..0.58)
+  \node[anchor=east, text=aText, font=\fontsize{6.8}{7.6}\selectfont\bfseries] at (0.34, 3.44) {$A$};
+  \filldraw[fill=aLight, draw=aEdge, line width=0.55pt] (0.38, 3.04) rectangle (0.58, 3.84);
+
+  \node[anchor=east, text=bText, font=\fontsize{6.8}{7.6}\selectfont\bfseries] at (0.34, 2.38) {$B_1$};
+  \filldraw[fill=bLight, draw=bEdge, line width=0.55pt] (0.38, 2.18) rectangle (0.58, 2.58);
+
+  \node[anchor=east, text=bText, font=\fontsize{6.8}{7.6}\selectfont\bfseries] at (0.34, 1.76) {$B_2$};
+  \filldraw[fill=bLight, draw=bEdge, line width=0.55pt] (0.38, 1.56) rectangle (0.58, 1.96);
+
+  % Spray ribbons left (x=0.58..1.26)
+  % B2 -> Path 1
+  \fill[bLight, fill opacity=0.82]
+    (0.58, 1.96) .. controls (0.90, 1.96) and (0.94, 3.16) .. (1.26, 3.16)
+    -- (1.26, 2.92) .. controls (0.94, 2.92) and (0.90, 1.76) .. (0.58, 1.76) -- cycle;
+  \draw[bEdge!65, line width=0.4pt] (0.58, 1.96) .. controls (0.90, 1.96) and (0.94, 3.16) .. (1.26, 3.16);
+  \draw[bEdge!65, line width=0.4pt] (0.58, 1.76) .. controls (0.90, 1.76) and (0.94, 2.92) .. (1.26, 2.92);
+
+  % B1 -> Path 1 & Path 2
+  \fill[bLight, fill opacity=0.88]
+    (0.58, 2.58) .. controls (0.90, 2.58) and (0.94, 3.40) .. (1.26, 3.40)
+    -- (1.26, 3.16) .. controls (0.94, 3.16) and (0.90, 2.38) .. (0.58, 2.38) -- cycle;
+  \draw[bEdge!75, line width=0.42pt] (0.58, 2.58) .. controls (0.90, 2.58) and (0.94, 3.40) .. (1.26, 3.40);
+  \draw[bEdge!75, line width=0.42pt] (0.58, 2.38) .. controls (0.90, 2.38) and (0.94, 3.16) .. (1.26, 3.16);
+
+  \fill[bLight, fill opacity=0.88]
+    (0.58, 2.38) .. controls (0.90, 2.38) and (0.94, 2.04) .. (1.26, 2.04)
+    -- (1.26, 1.80) .. controls (0.94, 1.80) and (0.90, 2.18) .. (0.58, 2.18) -- cycle;
+  \draw[bEdge!75, line width=0.42pt] (0.58, 2.38) .. controls (0.90, 2.38) and (0.94, 2.04) .. (1.26, 2.04);
+  \draw[bEdge!75, line width=0.42pt] (0.58, 2.18) .. controls (0.90, 2.18) and (0.94, 1.80) .. (1.26, 1.80);
+
+  % B2 -> Path 2
+  \fill[bLight]
+    (0.58, 1.76) .. controls (0.90, 1.76) and (0.94, 1.80) .. (1.26, 1.80)
+    -- (1.26, 1.56) -- (0.58, 1.56) -- cycle;
+  \draw[bEdge, line width=0.45pt] (0.58, 1.76) .. controls (0.90, 1.76) and (0.94, 1.80) .. (1.26, 1.80);
+  \draw[bEdge, line width=0.45pt] (0.58, 1.56) -- (1.26, 1.56);
+
+  % A -> Path 2 & Path 1
+  \fill[aLight, fill opacity=0.90]
+    (0.58, 3.44) .. controls (0.90, 3.44) and (0.94, 2.52) .. (1.26, 2.52)
+    -- (1.26, 2.04) .. controls (0.94, 2.04) and (0.90, 3.04) .. (0.58, 3.04) -- cycle;
+  \draw[aEdge!85, line width=0.45pt] (0.58, 3.44) .. controls (0.90, 3.44) and (0.94, 2.52) .. (1.26, 2.52);
+  \draw[aEdge!85, line width=0.45pt] (0.58, 3.04) .. controls (0.90, 3.04) and (0.94, 2.04) .. (1.26, 2.04);
+
+  \fill[aLight]
+    (0.58, 3.84) .. controls (0.90, 3.84) and (0.94, 3.88) .. (1.26, 3.88)
+    -- (1.26, 3.40) .. controls (0.94, 3.40) and (0.90, 3.44) .. (0.58, 3.44) -- cycle;
+  \draw[aEdge, line width=0.48pt] (0.58, 3.84) .. controls (0.90, 3.84) and (0.94, 3.88) .. (1.26, 3.88);
+  \draw[aEdge, line width=0.48pt] (0.58, 3.44) .. controls (0.90, 3.44) and (0.94, 3.40) .. (1.26, 3.40);
+
+  % Path 1 box (x=1.26..2.62, y=2.92..3.88)
+  \fill[aFill] (1.26, 3.40) rectangle (2.62, 3.88);
+  \fill[bFill] (1.26, 2.92) rectangle (2.62, 3.40);
+  \draw[bEdge!55, line width=0.38pt, densely dashed] (1.26, 3.16) -- (2.62, 3.16);
+  \draw[ink!75, line width=0.45pt] (1.26, 3.40) -- (2.62, 3.40);
+  \draw[ink, line width=0.72pt] (1.26, 2.92) rectangle (2.62, 3.88);
+  \node[text=aText, font=\fontsize{6.2}{6.8}\selectfont] at (1.94, 3.64) {$A$ (50G)};
+  \node[text=bText, font=\fontsize{5.9}{6.5}\selectfont] at (1.94, 3.16) {$B_1, B_2$ (50G)};
+  \node[text=muted, font=\fontsize{6.0}{6.6}\selectfont] at (1.94, 4.05) {Path 1 (100G)};
+
+  % Path 2 box (x=1.26..2.62, y=1.56..2.52)
+  \fill[aFill] (1.26, 2.04) rectangle (2.62, 2.52);
+  \fill[bFill] (1.26, 1.56) rectangle (2.62, 2.04);
+  \draw[bEdge!55, line width=0.38pt, densely dashed] (1.26, 1.80) -- (2.62, 1.80);
+  \draw[ink!75, line width=0.45pt] (1.26, 2.04) -- (2.62, 2.04);
+  \draw[ink, line width=0.72pt] (1.26, 1.56) rectangle (2.62, 2.52);
+  \node[text=aText, font=\fontsize{6.2}{6.8}\selectfont] at (1.94, 2.28) {$A$ (50G)};
+  \node[text=bText, font=\fontsize{5.9}{6.5}\selectfont] at (1.94, 1.80) {$B_1, B_2$ (50G)};
+  \node[text=muted, font=\fontsize{6.0}{6.6}\selectfont] at (1.94, 2.68) {Path 2 (100G)};
+
+  % Recombine ribbons right (x=2.62..3.22)
+  \fill[bLight, fill opacity=0.82]
+    (2.62, 3.16) .. controls (2.92, 3.16) and (2.94, 1.96) .. (3.22, 1.96)
+    -- (3.22, 1.76) .. controls (2.94, 1.76) and (2.92, 2.92) .. (2.62, 2.92) -- cycle;
+  \draw[bEdge!65, line width=0.4pt] (2.62, 3.16) .. controls (2.92, 3.16) and (2.94, 1.96) .. (3.22, 1.96);
+  \draw[bEdge!65, line width=0.4pt] (2.62, 2.92) .. controls (2.92, 2.92) and (2.94, 1.76) .. (3.22, 1.76);
+
+  \fill[bLight, fill opacity=0.88]
+    (2.62, 3.40) .. controls (2.92, 3.40) and (2.94, 2.58) .. (3.22, 2.58)
+    -- (3.22, 2.38) .. controls (2.94, 2.38) and (2.92, 3.16) .. (2.62, 3.16) -- cycle;
+  \draw[bEdge!75, line width=0.42pt] (2.62, 3.40) .. controls (2.92, 3.40) and (2.94, 2.58) .. (3.22, 2.58);
+  \draw[bEdge!75, line width=0.42pt] (2.62, 3.16) .. controls (2.92, 3.16) and (2.94, 2.38) .. (3.22, 2.38);
+
+  \fill[bLight, fill opacity=0.88]
+    (2.62, 2.04) .. controls (2.92, 2.04) and (2.94, 2.38) .. (3.22, 2.38)
+    -- (3.22, 2.18) .. controls (2.94, 2.18) and (2.92, 1.80) .. (2.62, 1.80) -- cycle;
+  \draw[bEdge!75, line width=0.42pt] (2.62, 2.04) .. controls (2.92, 2.04) and (2.94, 2.38) .. (3.22, 2.38);
+  \draw[bEdge!75, line width=0.42pt] (2.62, 1.80) .. controls (2.92, 1.80) and (2.94, 2.18) .. (3.22, 2.18);
+
+  \fill[bLight]
+    (2.62, 1.80) .. controls (2.92, 1.80) and (2.94, 1.76) .. (3.22, 1.76)
+    -- (3.22, 1.56) -- (2.62, 1.56) -- cycle;
+  \draw[bEdge, line width=0.45pt] (2.62, 1.80) .. controls (2.92, 1.80) and (2.94, 1.76) .. (3.22, 1.76);
+  \draw[bEdge, line width=0.45pt] (2.62, 1.56) -- (3.22, 1.56);
+
+  \fill[aLight, fill opacity=0.90]
+    (2.62, 2.52) .. controls (2.92, 2.52) and (2.94, 3.44) .. (3.22, 3.44)
+    -- (3.22, 3.04) .. controls (2.94, 3.04) and (2.92, 2.04) .. (2.62, 2.04) -- cycle;
+  \draw[aEdge!85, line width=0.45pt] (2.62, 2.52) .. controls (2.92, 2.52) and (2.94, 3.44) .. (3.22, 3.44);
+  \draw[aEdge!85, line width=0.45pt] (2.62, 2.04) .. controls (2.92, 2.04) and (2.94, 3.04) .. (3.22, 3.04);
+
+  \fill[aLight]
+    (2.62, 3.88) .. controls (2.92, 3.88) and (2.94, 3.84) .. (3.22, 3.84)
+    -- (3.22, 3.44) .. controls (2.94, 3.44) and (2.92, 3.40) .. (2.62, 3.40) -- cycle;
+  \draw[aEdge, line width=0.48pt] (2.62, 3.88) .. controls (2.92, 3.88) and (2.94, 3.84) .. (3.22, 3.84);
+  \draw[aEdge, line width=0.48pt] (2.62, 3.40) .. controls (2.92, 3.40) and (2.94, 3.44) .. (3.22, 3.44);
+
+  % Clean right output stubs + arrows
+  \fill[aLight] (3.22, 3.04) rectangle (3.36, 3.84);
+  \draw[aEdge, line width=0.52pt] (3.22, 3.84) -- (3.36, 3.84) (3.22, 3.04) -- (3.36, 3.04);
+  \draw[->, aEdge, line width=0.8pt] (3.25, 3.44) -- (3.54, 3.44);
+  \node[anchor=west, text=aText, align=left, font=\fontsize{6.1}{6.8}\selectfont] at (3.54, 3.44) {\textbf{100G}\\(NIC)};
+
+  \fill[bLight] (3.22, 2.18) rectangle (3.36, 2.58);
+  \draw[bEdge, line width=0.52pt] (3.22, 2.58) -- (3.36, 2.58) (3.22, 2.18) -- (3.36, 2.18);
+  \draw[->, bEdge, line width=0.7pt] (3.25, 2.38) -- (3.54, 2.38);
+  \node[anchor=west, text=bText, font=\fontsize{6.1}{6.8}\selectfont] at (3.54, 2.38) {50G};
+
+  \fill[bLight] (3.22, 1.56) rectangle (3.36, 1.96);
+  \draw[bEdge, line width=0.52pt] (3.22, 1.96) -- (3.36, 1.96) (3.22, 1.56) -- (3.36, 1.56);
+  \draw[->, bEdge, line width=0.7pt] (3.25, 1.76) -- (3.54, 1.76);
+  \node[anchor=west, text=bText, font=\fontsize{6.1}{6.8}\selectfont] at (3.54, 1.76) {50G};
+
+  % Badge 2 callout at bottom
+  \node[text=ink, align=center, font=\fontsize{6.4}{7.3}\selectfont] at (2.06, 0.96)
+    {\stepbadge{2} Weight aggregate shares};
+  \node[text=muted, align=center, font=\fontsize{6.0}{6.9}\selectfont] at (2.06, 0.42)
+    {Path-oblivious: no per-path state\\full 200G pooled, $A$ prioritized first};
+\end{scope}
+
+% Divider 2
+\draw[gridLine, line width=0.55pt] (7.74, 0.16) -- (7.74, 5.14);
+
+% ====================================================================
+% PANEL (c): 2x2 Execution Matrix (x: 7.86 .. 17.65 cm)
+% Exact §5.5.1 ns-3 v2 data: SP-Eq 21.0ms | SP-W 16.8ms | MP-Eq 16.7ms | MP-W 12.6ms
+% Cell width = 4.24 cm, t_scale = 0.132 cm/ms (21 ms = 2.772 cm; leaves 1.12 cm right margin!)
+% ====================================================================
+\begin{scope}[xshift=7.86cm]
+  \node[font=\fontsize{7.4}{8.2}\selectfont, text=ink] at (5.00, 4.98)
+    {\textbf{(c) Execution Timelines \& JCT} {\normalfont\fontsize{6.3}{7.1}\selectfont(height = rate, area = bytes; \S5.5.1 ns-3)}};
+
+  % Top horizontal arrow (2): Bandwidth allocation
+  \draw[->, ink, line width=0.8pt] (1.65, 4.56) -- (8.55, 4.56);
+  \node[fill=white, inner sep=2pt, font=\fontsize{6.6}{7.4}\selectfont, text=ink] at (5.10, 4.56)
+    {\stepbadge{2} Weighted bandwidth allocation};
+  \node[font=\fontsize{6.8}{7.6}\selectfont\bfseries, text=muted] at (2.94, 4.24) {Equal Sharing};
+  \node[font=\fontsize{6.8}{7.6}\selectfont\bfseries, text=winText] at (7.40, 4.24) {Weighted (WAFT)};
+
+  % Left vertical arrow (1): Multipath pooling
+  \draw[->, ink, line width=0.8pt] (0.24, 3.68) -- (0.24, 0.68);
+  \node[fill=white, inner sep=1.2pt, rotate=90, font=\fontsize{6.5}{7.2}\selectfont, text=ink] at (0.24, 2.18)
+    {\stepbadge{1} Multipath pooling};
+
+  \node[rotate=90, font=\fontsize{6.7}{7.5}\selectfont\bfseries, text=muted] at (0.60, 3.16) {Single-Path};
+  \node[rotate=90, font=\fontsize{6.7}{7.5}\selectfont\bfseries, text=winText] at (0.60, 1.18) {Multipath};
+
+  % ==================== CELL 1: SP + Equal (21.0 ms) ====================
+  \begin{scope}[shift={(0.82, 2.26)}]
+    \draw[gridLine!90, fill=cellBg, rounded corners=2.5pt, line width=0.55pt] (0, 0) rectangle (4.24, 1.80);
+    \foreach \ly/\lbl/\col in {1.26/$A$/aText, 0.74/$B_1$/bText, 0.22/$B_2$/bText} {
+      \draw[ink!35, line width=0.4pt] (0.36, \ly) -- ({0.36+2.772}, \ly);
+      \node[anchor=east, text=\col, font=\fontsize{6.1}{6.8}\selectfont\bfseries] at (0.34, \ly+0.18) {\lbl};
+    }
+    % A: 50G (0.20 cm) for 0..16.8ms (2.218 cm)
+    \filldraw[fill=aFill, draw=aEdge, line width=0.5pt] (0.36, 1.26) rectangle ({0.36+2.218}, 1.46);
+    \node[text=aText, font=\fontsize{5.8}{6.4}\selectfont] at ({0.36+1.11}, 1.36) {$A$ (50G)};
+    % Comp C: 16.8..21.0ms (0.554 cm -> 2.772 cm)
+    \fill[cFill] ({0.36+2.218}, 1.26) rectangle ({0.36+2.772}, 1.56);
+    \fill[pattern=north east lines, pattern color=cHatch!50] ({0.36+2.218}, 1.26) rectangle ({0.36+2.772}, 1.56);
+    \draw[cEdge, line width=0.55pt] ({0.36+2.218}, 1.26) rectangle ({0.36+2.772}, 1.56);
+    \node[fill=cFill, inner sep=0.4pt, text=cText, font=\fontsize{5.8}{6.4}\selectfont\bfseries] at ({0.36+2.495}, 1.41) {$C$};
+    % B1: 50G for 0..16.8ms
+    \filldraw[fill=bFill, draw=bEdge, line width=0.5pt] (0.36, 0.74) rectangle ({0.36+2.218}, 0.94);
+    \node[text=bText, font=\fontsize{5.7}{6.4}\selectfont] at ({0.36+1.11}, 0.84) {$B_1$ (50G)};
+    % B2: 100G for 0..8.4ms (1.109 cm)
+    \filldraw[fill=bFill, draw=bEdge, line width=0.5pt] (0.36, 0.22) rectangle ({0.36+1.109}, 0.62);
+    \node[text=bText, font=\fontsize{5.7}{6.4}\selectfont] at ({0.36+0.555}, 0.42) {$B_2$ (100G)};
+    \node[anchor=west, text=muted, font=\fontsize{5.4}{6.0}\selectfont\itshape] at ({0.36+1.16}, 0.40) {Path 2 idle};
+    % JCT finish line (21.0 ms = 2.772 cm)
+    \draw[densely dashed, warnText!80, line width=0.65pt] ({0.36+2.772}, 0.14) -- ({0.36+2.772}, 1.72);
+    \node[anchor=west, align=left, text=ink, font=\fontsize{6.1}{7.0}\selectfont] at ({0.36+2.83}, 1.40)
+      {\textbf{21.0\,ms}\\(base)};
+    \node[anchor=west, align=left, text=warnText, font=\fontsize{5.5}{6.3}\selectfont] at ({0.36+2.83}, 0.64)
+      {Slow,\\$C$ exposed};
+  \end{scope}
+
+  % ==================== CELL 2: SP + Weighted (16.8 ms, -20%) ====================
+  \begin{scope}[shift={(5.28, 2.26)}]
+    \draw[gridLine!90, fill=cellBg, rounded corners=2.5pt, line width=0.55pt] (0, 0) rectangle (4.24, 1.80);
+    \foreach \ly/\lbl/\col in {1.26/$A$/aText, 0.74/$B_1$/bText, 0.22/$B_2$/bText} {
+      \draw[ink!35, line width=0.4pt] (0.36, \ly) -- ({0.36+2.218}, \ly);
+      \node[anchor=east, text=\col, font=\fontsize{6.1}{6.8}\selectfont\bfseries] at (0.34, \ly+0.18) {\lbl};
+    }
+    % A: 80G (0.32 cm) for 0..10.5ms (1.386 cm)
+    \filldraw[fill=aFill, draw=aEdge, line width=0.5pt] (0.36, 1.26) rectangle ({0.36+1.386}, 1.58);
+    \node[text=aText, font=\fontsize{5.8}{6.4}\selectfont] at ({0.36+0.693}, 1.42) {$A$ (80G)};
+    % Comp C: 10.5..14.7ms (0.554 cm -> 1.940 cm)
+    \fill[cFill] ({0.36+1.386}, 1.26) rectangle ({0.36+1.940}, 1.56);
+    \fill[pattern=north east lines, pattern color=cHatch!50] ({0.36+1.386}, 1.26) rectangle ({0.36+1.940}, 1.56);
+    \draw[cEdge, line width=0.55pt] ({0.36+1.386}, 1.26) rectangle ({0.36+1.940}, 1.56);
+    \node[fill=cFill, inner sep=0.4pt, text=cText, font=\fontsize{5.8}{6.4}\selectfont\bfseries] at ({0.36+1.663}, 1.41) {$C$};
+    % B1: stepped 20G (0..10.5ms) then 100G (10.5..16.8ms = 2.218 cm)
+    \filldraw[fill=bFill, draw=bEdge, line width=0.5pt]
+      (0.36, 0.74) -- (0.36, 0.82) -- ({0.36+1.386}, 0.82) -- ({0.36+1.386}, 1.14)
+      -- ({0.36+2.218}, 1.14) -- ({0.36+2.218}, 0.74) -- cycle;
+    \node[text=bText, font=\fontsize{5.5}{6.1}\selectfont] at ({0.36+1.802}, 0.94) {100G};
+    % B2: 100G for 0..8.4ms (1.109 cm)
+    \filldraw[fill=bFill, draw=bEdge, line width=0.5pt] (0.36, 0.22) rectangle ({0.36+1.109}, 0.62);
+    \node[text=bText, font=\fontsize{5.7}{6.4}\selectfont] at ({0.36+0.555}, 0.42) {$B_2$ (100G)};
+    % JCT finish line (16.8 ms = 2.218 cm)
+    \draw[densely dashed, ink!70, line width=0.65pt] ({0.36+2.218}, 0.14) -- ({0.36+2.218}, 1.72);
+    \node[anchor=west, align=left, text=ink, font=\fontsize{6.1}{7.0}\selectfont] at ({0.36+2.28}, 1.40)
+      {\textbf{16.8\,ms}\\(-20\%)};
+    \node[anchor=west, align=left, text=muted, font=\fontsize{5.6}{6.4}\selectfont] at ({0.36+2.28}, 0.64)
+      {$C$ hidden,\\1-path bound};
+  \end{scope}
+
+  % ==================== CELL 3: MP + Equal (16.7 ms, -20%) ====================
+  \begin{scope}[shift={(0.82, 0.28)}]
+    \draw[gridLine!90, fill=cellBg, rounded corners=2.5pt, line width=0.55pt] (0, 0) rectangle (4.24, 1.80);
+    \foreach \ly/\lbl/\col in {1.26/$A$/aText, 0.74/$B_1$/bText, 0.22/$B_2$/bText} {
+      \draw[ink!35, line width=0.4pt] (0.36, \ly) -- ({0.36+2.218}, \ly);
+      \node[anchor=east, text=\col, font=\fontsize{6.1}{6.8}\selectfont\bfseries] at (0.34, \ly+0.18) {\lbl};
+    }
+    % A, B1, B2: 66.7G (0.27 cm) for 0..12.6ms (1.663 cm)
+    \filldraw[fill=aFill, draw=aEdge, line width=0.5pt] (0.36, 1.26) rectangle ({0.36+1.663}, 1.53);
+    \node[text=aText, font=\fontsize{5.8}{6.4}\selectfont] at ({0.36+0.832}, 1.395) {$A$ (67G)};
+    % Comp C: 12.6..16.8ms (0.554 cm -> 2.218 cm)
+    \fill[cFill] ({0.36+1.663}, 1.26) rectangle ({0.36+2.218}, 1.56);
+    \fill[pattern=north east lines, pattern color=cHatch!50] ({0.36+1.663}, 1.26) rectangle ({0.36+2.218}, 1.56);
+    \draw[cEdge, line width=0.55pt] ({0.36+1.663}, 1.26) rectangle ({0.36+2.218}, 1.56);
+    \node[fill=cFill, inner sep=0.4pt, text=cText, font=\fontsize{5.8}{6.4}\selectfont\bfseries] at ({0.36+1.940}, 1.41) {$C$};
+    % B1, B2
+    \filldraw[fill=bFill, draw=bEdge, line width=0.5pt] (0.36, 0.74) rectangle ({0.36+1.663}, 1.01);
+    \node[text=bText, font=\fontsize{5.8}{6.4}\selectfont] at ({0.36+0.832}, 0.875) {$B_1$ (67G)};
+    \filldraw[fill=bFill, draw=bEdge, line width=0.5pt] (0.36, 0.22) rectangle ({0.36+1.663}, 0.49);
+    \node[text=bText, font=\fontsize{5.8}{6.4}\selectfont] at ({0.36+0.832}, 0.355) {$B_2$ (67G)};
+    % JCT finish line (16.7 ms ~ 2.218 cm)
+    \draw[densely dashed, warnText!80, line width=0.65pt] ({0.36+2.218}, 0.14) -- ({0.36+2.218}, 1.72);
+    \node[anchor=west, align=left, text=ink, font=\fontsize{6.1}{7.0}\selectfont] at ({0.36+2.28}, 1.40)
+      {\textbf{16.7\,ms}\\(-20\%)};
+    \node[anchor=west, align=left, text=warnText, font=\fontsize{5.6}{6.4}\selectfont] at ({0.36+2.28}, 0.64)
+      {200G pooled,\\$C$ exposed};
+  \end{scope}
+
+  % ==================== CELL 4: MP + WAFT (12.6 ms, -40% WINNER) ====================
+  \begin{scope}[shift={(5.28, 0.28)}]
+    \draw[winEdge, fill=winBg, rounded corners=2.5pt, line width=0.95pt] (0, 0) rectangle (4.24, 1.80);
+    \foreach \ly/\lbl/\col in {1.26/$A$/aText, 0.74/$B_1$/bText, 0.22/$B_2$/bText} {
+      \draw[ink!35, line width=0.4pt] (0.36, \ly) -- ({0.36+1.663}, \ly);
+      \node[anchor=east, text=\col, font=\fontsize{6.1}{6.8}\selectfont\bfseries] at (0.34, \ly+0.18) {\lbl};
+    }
+    % A: full 100G (0.40 cm) for 0..8.4ms (1.109 cm)
+    \filldraw[fill=aFill, draw=aEdge, line width=0.55pt] (0.36, 1.26) rectangle ({0.36+1.109}, 1.66);
+    \node[text=aText, font=\fontsize{5.7}{6.4}\selectfont\bfseries] at ({0.36+0.555}, 1.46) {$A$ (100G)};
+    % Comp C: 8.4..12.6ms (0.554 cm -> 1.663 cm) -- 100% hidden!
+    \fill[cFill] ({0.36+1.109}, 1.26) rectangle ({0.36+1.663}, 1.56);
+    \fill[pattern=north east lines, pattern color=cHatch!50] ({0.36+1.109}, 1.26) rectangle ({0.36+1.663}, 1.56);
+    \draw[cEdge, line width=0.55pt] ({0.36+1.109}, 1.26) rectangle ({0.36+1.663}, 1.56);
+    \node[fill=cFill, inner sep=0.4pt, text=cText, font=\fontsize{5.8}{6.4}\selectfont\bfseries] at ({0.36+1.386}, 1.41) {$C$};
+    % B1: 50G (0..8.4ms) then 100G (8.4..12.6ms)
+    \filldraw[fill=bFill, draw=bEdge, line width=0.5pt]
+      (0.36, 0.74) -- (0.36, 0.94) -- ({0.36+1.109}, 0.94) -- ({0.36+1.109}, 1.14)
+      -- ({0.36+1.663}, 1.14) -- ({0.36+1.663}, 0.74) -- cycle;
+    \node[text=bText, font=\fontsize{5.3}{5.9}\selectfont] at ({0.36+0.555}, 0.84) {50G};
+    \node[text=bText, font=\fontsize{5.2}{5.8}\selectfont] at ({0.36+1.386}, 0.94) {100G};
+    % B2: 50G (0..8.4ms) then 100G (8.4..12.6ms)
+    \filldraw[fill=bFill, draw=bEdge, line width=0.5pt]
+      (0.36, 0.22) -- (0.36, 0.42) -- ({0.36+1.109}, 0.42) -- ({0.36+1.109}, 0.62)
+      -- ({0.36+1.663}, 0.62) -- ({0.36+1.663}, 0.22) -- cycle;
+    \node[text=bText, font=\fontsize{5.3}{5.9}\selectfont] at ({0.36+0.555}, 0.32) {50G};
+    \node[text=bText, font=\fontsize{5.2}{5.8}\selectfont] at ({0.36+1.386}, 0.42) {100G};
+    % JCT finish line (12.6 ms = 1.663 cm)
+    \draw[densely dashed, winEdge, line width=0.8pt] ({0.36+1.663}, 0.14) -- ({0.36+1.663}, 1.72);
+    \node[anchor=west, align=left, text=winText, font=\fontsize{6.5}{7.4}\selectfont\bfseries] at ({0.36+1.74}, 1.38)
+      {12.6\,ms\\(-40\%)};
+    \node[anchor=west, align=left, text=winText, font=\fontsize{5.7}{6.5}\selectfont] at ({0.36+1.74}, 0.64)
+      {200G pooled\\+ $C$ hidden!\\(-25\% vs. MP-Eq)};
+  \end{scope}
+
+  % Shared time-axis label at bottom right
+  \node[anchor=east, text=muted, font=\fontsize{6.0}{6.8}\selectfont] at (9.50, 0.08) {Time $t \rightarrow$};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

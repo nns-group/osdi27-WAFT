@@ -1,2 +1,9 @@
+% =========================================================================
+% Section 7: Conclusion
+% =========================================================================
+% 中文翻译：结论
 \section{Conclusion}
-% TODO: Summarize the contribution and the main takeaway.
+\label{sec:conclusion}
+
+% 中文翻译：本文提出了 WAFT，一种源端驱动的多路径数据中心加权带宽分配系统。通过单一聚合窗口约束发送端跨所有路径的超龄在途字节，WAFT 无需交换机遥测、集中式求解器或逐路径状态，即可在未修改的 FIFO 交换机与包级负载均衡器上实现多路径加权比例公平。硬件测试床与大规模仿真评估表明，WAFT 能够提供准确、敏捷且可扩展的加权带宽分配能力，并在多样化的数据中心负载中显著提升端到端应用性能。
+We presented WAFT, a source-driven system for weighted bandwidth allocation in multipath datacenters. Bounding sender-local age-exceedance bytes across all paths via one aggregate window achieves multipath weighted proportional fairness over unmodified FIFO switches and packet-level load balancers without switch telemetry, central solvers, or per-path state. Hardware testbed and large-scale simulation evaluations show that WAFT delivers accurate, agile, and scalable weighted bandwidth allocation, improving end-to-end application performance across diverse datacenter workloads.

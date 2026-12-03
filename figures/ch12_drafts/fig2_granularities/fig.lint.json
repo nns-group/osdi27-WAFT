@@ -1,0 +1,793 @@
+{
+ "svg": "fig.svg",
+ "spec": "spec.json",
+ "width": 504.0,
+ "height": 150.0,
+ "errors": 0,
+ "warnings": 59,
+ "findings": [
+  {
+   "severity": "warn",
+   "code": "edge.crosses",
+   "message": "e:e-p1@p-subflow runs through n:state1@p-subflow",
+   "elements": [
+    "e:e-p1@p-subflow",
+    "n:state1@p-subflow"
+   ],
+   "bbox": [
+    157,
+    54,
+    183,
+    66
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.crosses",
+   "message": "e:e-p2@p-subflow runs through n:state2@p-subflow",
+   "elements": [
+    "e:e-p2@p-subflow",
+    "n:state2@p-subflow"
+   ],
+   "bbox": [
+    157,
+    75,
+    183,
+    87
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.crosses",
+   "message": "e:e-p3@p-subflow runs through n:state3@p-subflow",
+   "elements": [
+    "e:e-p3@p-subflow",
+    "n:state3@p-subflow"
+   ],
+   "bbox": [
+    157,
+    96,
+    183,
+    108
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-ecmp runs through \"1\"",
+   "elements": [
+    "e:e-p1@p-ecmp",
+    "p:p-ecmp"
+   ],
+   "bbox": [
+    32.328125,
+    57.85000152587891,
+    35.671875,
+    62.150001525878906
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-ecmp runs through \"2\"",
+   "elements": [
+    "e:e-p1@p-ecmp",
+    "p:p-ecmp"
+   ],
+   "bbox": [
+    43.728126525878906,
+    57.85000152587891,
+    47.728126525878906,
+    62.150001525878906
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-ecmp runs through \"3\"",
+   "elements": [
+    "e:e-p1@p-ecmp",
+    "p:p-ecmp"
+   ],
+   "bbox": [
+    55.12812423706055,
+    57.7999984741211,
+    59.12812423706055,
+    62.199998474121095
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-ecmp runs through \"4\"",
+   "elements": [
+    "e:e-p1@p-ecmp",
+    "p:p-ecmp"
+   ],
+   "bbox": [
+    66.52812194824219,
+    57.85000152587891,
+    70.52812194824219,
+    62.150001525878906
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-ecmp runs through \"5\"",
+   "elements": [
+    "e:e-p1@p-ecmp",
+    "p:p-ecmp"
+   ],
+   "bbox": [
+    77.9281234741211,
+    57.7999984741211,
+    81.9281234741211,
+    62.199998474121095
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-ecmp runs through \"6\"",
+   "elements": [
+    "e:e-p1@p-ecmp",
+    "p:p-ecmp"
+   ],
+   "bbox": [
+    89.328125,
+    57.7999984741211,
+    93.328125,
+    62.199998474121095
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-subflow runs through \"cwnd1\"",
+   "elements": [
+    "e:e-p1@p-subflow",
+    "n:state1@p-subflow"
+   ],
+   "bbox": [
+    160.65625,
+    57.75000152587891,
+    179.34375,
+    62.25000152587891
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p2@p-subflow runs through \"cwnd2\"",
+   "elements": [
+    "e:e-p2@p-subflow",
+    "n:state2@p-subflow"
+   ],
+   "bbox": [
+    160.65625,
+    78.7500015258789,
+    179.99237060546875,
+    83.2500015258789
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p3@p-subflow runs through \"cwnd3\"",
+   "elements": [
+    "e:e-p3@p-subflow",
+    "n:state3@p-subflow"
+   ],
+   "bbox": [
+    160.65625,
+    99.7500015258789,
+    179.99237060546875,
+    104.2500015258789
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-subflow runs through \"1\"",
+   "elements": [
+    "e:e-p1@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    193.328125,
+    57.85000152587891,
+    196.671875,
+    62.150001525878906
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-subflow runs through \"4\"",
+   "elements": [
+    "e:e-p1@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    207.328125,
+    57.85000152587891,
+    211.328125,
+    62.150001525878906
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p2@p-subflow runs through \"2\"",
+   "elements": [
+    "e:e-p2@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    193.328125,
+    78.85000152587891,
+    197.328125,
+    83.1500015258789
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p2@p-subflow runs through \"5\"",
+   "elements": [
+    "e:e-p2@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    207.328125,
+    78.7999984741211,
+    211.328125,
+    83.19999847412109
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p3@p-subflow runs through \"3\"",
+   "elements": [
+    "e:e-p3@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    193.328125,
+    99.7999984741211,
+    197.328125,
+    104.19999847412109
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p3@p-subflow runs through \"6\"",
+   "elements": [
+    "e:e-p3@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    207.328125,
+    99.7999984741211,
+    211.328125,
+    104.19999847412109
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-flowlet runs through \"1\"",
+   "elements": [
+    "e:e-p1@p-flowlet",
+    "p:p-flowlet"
+   ],
+   "bbox": [
+    285.328125,
+    57.85000152587891,
+    288.671875,
+    62.150001525878906
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-flowlet runs through \"2\"",
+   "elements": [
+    "e:e-p1@p-flowlet",
+    "p:p-flowlet"
+   ],
+   "bbox": [
+    296.52813720703125,
+    57.85000152587891,
+    300.52813720703125,
+    62.150001525878906
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-flowlet runs through \"3\"",
+   "elements": [
+    "e:e-p1@p-flowlet",
+    "p:p-flowlet"
+   ],
+   "bbox": [
+    307.7281188964844,
+    57.7999984741211,
+    311.7281188964844,
+    62.199998474121095
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p2@p-flowlet runs through \"4\"",
+   "elements": [
+    "e:e-p2@p-flowlet",
+    "p:p-flowlet"
+   ],
+   "bbox": [
+    320.9281311035156,
+    78.85000152587891,
+    324.9281311035156,
+    83.1500015258789
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p2@p-flowlet runs through \"5\"",
+   "elements": [
+    "e:e-p2@p-flowlet",
+    "p:p-flowlet"
+   ],
+   "bbox": [
+    332.12811279296875,
+    78.7999984741211,
+    336.12811279296875,
+    83.19999847412109
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p2@p-flowlet runs through \"6\"",
+   "elements": [
+    "e:e-p2@p-flowlet",
+    "p:p-flowlet"
+   ],
+   "bbox": [
+    343.328125,
+    78.7999984741211,
+    347.328125,
+    83.19999847412109
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-spray runs through \"1\"",
+   "elements": [
+    "e:e-p1@p-spray",
+    "p:p-spray"
+   ],
+   "bbox": [
+    411.328125,
+    57.85000152587891,
+    414.671875,
+    62.150001525878906
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p2@p-spray runs through \"2\"",
+   "elements": [
+    "e:e-p2@p-spray",
+    "p:p-spray"
+   ],
+   "bbox": [
+    422.7281188964844,
+    78.85000152587891,
+    426.7281188964844,
+    83.1500015258789
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p3@p-spray runs through \"3\"",
+   "elements": [
+    "e:e-p3@p-spray",
+    "p:p-spray"
+   ],
+   "bbox": [
+    434.12811279296875,
+    99.7999984741211,
+    438.12811279296875,
+    104.19999847412109
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p1@p-spray runs through \"4\"",
+   "elements": [
+    "e:e-p1@p-spray",
+    "p:p-spray"
+   ],
+   "bbox": [
+    445.52813720703125,
+    57.85000152587891,
+    449.52813720703125,
+    62.150001525878906
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p2@p-spray runs through \"5\"",
+   "elements": [
+    "e:e-p2@p-spray",
+    "p:p-spray"
+   ],
+   "bbox": [
+    456.9281311035156,
+    78.7999984741211,
+    460.9281311035156,
+    83.19999847412109
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "overlap.text-line",
+   "message": "line e:e-p3@p-spray runs through \"6\"",
+   "elements": [
+    "e:e-p3@p-spray",
+    "p:p-spray"
+   ],
+   "bbox": [
+    468.328125,
+    99.7999984741211,
+    472.328125,
+    104.19999847412109
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.identical",
+   "message": "n:tx sits -11.2,+0.0 pt from where it is in panel p-ecmp; frame_template is identical, so keep template elements at the same offset in every panel (or say aligned / free)",
+   "elements": [
+    "n:tx@p-subflow"
+   ],
+   "bbox": [
+    132,
+    49,
+    145,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.identical",
+   "message": "n:tx sits +22.8,+0.0 pt from where it is in panel p-ecmp; frame_template is identical, so keep template elements at the same offset in every panel (or say aligned / free)",
+   "elements": [
+    "n:tx@p-flowlet"
+   ],
+   "bbox": [
+    258,
+    49,
+    271,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.identical",
+   "message": "n:tx sits +22.8,+0.0 pt from where it is in panel p-ecmp; frame_template is identical, so keep template elements at the same offset in every panel (or say aligned / free)",
+   "elements": [
+    "n:tx@p-spray"
+   ],
+   "bbox": [
+    384,
+    49,
+    397,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.identical",
+   "message": "n:rx sits -11.2,+0.0 pt from where it is in panel p-ecmp; frame_template is identical, so keep template elements at the same offset in every panel (or say aligned / free)",
+   "elements": [
+    "n:rx@p-subflow"
+   ],
+   "bbox": [
+    234,
+    49,
+    247,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.identical",
+   "message": "n:rx sits +22.8,+0.0 pt from where it is in panel p-ecmp; frame_template is identical, so keep template elements at the same offset in every panel (or say aligned / free)",
+   "elements": [
+    "n:rx@p-flowlet"
+   ],
+   "bbox": [
+    360,
+    49,
+    373,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.identical",
+   "message": "n:rx sits +22.8,+0.0 pt from where it is in panel p-ecmp; frame_template is identical, so keep template elements at the same offset in every panel (or say aligned / free)",
+   "elements": [
+    "n:rx@p-spray"
+   ],
+   "bbox": [
+    486,
+    49,
+    499,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:tx@p-ecmp belongs to panel p-ecmp but is drawn outside p:p-ecmp",
+   "elements": [
+    "n:tx@p-ecmp",
+    "p:p-ecmp"
+   ],
+   "bbox": [
+    5,
+    49,
+    18,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:rx@p-ecmp belongs to panel p-ecmp but is drawn outside p:p-ecmp",
+   "elements": [
+    "n:rx@p-ecmp",
+    "p:p-ecmp"
+   ],
+   "bbox": [
+    107,
+    49,
+    120,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:tx@p-subflow belongs to panel p-subflow but is drawn outside p:p-subflow",
+   "elements": [
+    "n:tx@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    132,
+    49,
+    145,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:rx@p-subflow belongs to panel p-subflow but is drawn outside p:p-subflow",
+   "elements": [
+    "n:rx@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    234,
+    49,
+    247,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:state1@p-subflow belongs to panel p-subflow but is drawn outside p:p-subflow",
+   "elements": [
+    "n:state1@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    157,
+    54,
+    183,
+    66
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:state2@p-subflow belongs to panel p-subflow but is drawn outside p:p-subflow",
+   "elements": [
+    "n:state2@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    157,
+    75,
+    183,
+    87
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:state3@p-subflow belongs to panel p-subflow but is drawn outside p:p-subflow",
+   "elements": [
+    "n:state3@p-subflow",
+    "p:p-subflow"
+   ],
+   "bbox": [
+    157,
+    96,
+    183,
+    108
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:tx@p-flowlet belongs to panel p-flowlet but is drawn outside p:p-flowlet",
+   "elements": [
+    "n:tx@p-flowlet",
+    "p:p-flowlet"
+   ],
+   "bbox": [
+    258,
+    49,
+    271,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:rx@p-flowlet belongs to panel p-flowlet but is drawn outside p:p-flowlet",
+   "elements": [
+    "n:rx@p-flowlet",
+    "p:p-flowlet"
+   ],
+   "bbox": [
+    360,
+    49,
+    373,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:tx@p-spray belongs to panel p-spray but is drawn outside p:p-spray",
+   "elements": [
+    "n:tx@p-spray",
+    "p:p-spray"
+   ],
+   "bbox": [
+    384,
+    49,
+    397,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "panel.member",
+   "message": "n:rx@p-spray belongs to panel p-spray but is drawn outside p:p-spray",
+   "elements": [
+    "n:rx@p-spray",
+    "p:p-spray"
+   ],
+   "bbox": [
+    486,
+    49,
+    499,
+    113
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1@p-ecmp data-from=tx@p-ecmp but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1@p-subflow data-from=tx@p-subflow but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1@p-flowlet data-from=tx@p-flowlet but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1@p-spray data-from=tx@p-spray but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p2@p-ecmp data-from=tx@p-ecmp but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p2@p-subflow data-from=tx@p-subflow but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p2@p-flowlet data-from=tx@p-flowlet but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p2@p-spray data-from=tx@p-spray but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p3@p-ecmp data-from=tx@p-ecmp but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p3@p-subflow data-from=tx@p-subflow but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p3@p-flowlet data-from=tx@p-flowlet but spec says tx",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p3@p-spray data-from=tx@p-spray but spec says tx",
+   "elements": [],
+   "bbox": null
+  }
+ ]
+}

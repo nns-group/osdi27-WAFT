@@ -1,2 +1,19 @@
+% =========================================================================
+% Section 6: Discussion
+% =========================================================================
+% 中文翻译：讨论
 \section{Discussion}
-% TODO: Discuss limitations, assumptions, and implications as appropriate.
+\label{sec:discussion}
+
+% 中文翻译：单位预算 $a$ 的选取与极端扇入下的可选过载保护。在常规负载下，WAFT 仅需配置一个全网共享的常数 $a$。由于 $a$ 在稳态带宽比（式 \eqref{eq:signal-5}）中精确消去，操作员只需按期望的常规排队标尺与计划并发总权重离线粗选 $a$；正如附录 \ref{app:c-3} 所示，只要 $a$ 落在兼顾权重分辨率与常规时延裕量的宽容区间 $[a_{\mathrm{lo}}, a_{\mathrm{hi}}]$ 内，无需精细调参即可稳定工作。式 \eqref{eq:signal-5} 同时刻画了固定线性映射 $q_i = a w_i$ 的运行边界：当遭遇远超规划负载的大规模扇入突发或持续重度过载（$\sum_j w_j \gg \Omega_{\mathrm{plan}}$）时，稳态排队时延 $d = a \sum_j w_j / C$ 会随活跃总权重线性增长，且在权重跨度悬殊时可能挤压低权重短流。我们刻意不将过载压缩耦合进 WAFT 核心控制器，以免在常规运行中干涉或扭曲应用层显式声明的相对权重。对于既要支持差异化权重又必须严格封顶极端扇入排队时延的部署场景，可以在窗口控制器的目标输入侧叠加一层可选的、去中心化的慢周期 RTT 过载保护：当平均 RTT 超过安全裕量时，各发送端无需协调即可同步压低总积压并温和收窄极端权重跨度以防短流饥饿，待拥塞消退后自动恢复名义目标 $q_i = a w_i$。该可选保护机制的形式化定义、收敛与稳定性证明以及 128 流扇入评估一并详述于附录 \ref{app:d}。
+\paragraph{Choosing $a$ and optional overload protection.}
+\label{sec:discussion-overload}
+Under normal load, WAFT requires only a single deployment-wide constant $a$. Because $a$ cancels out of steady-state rate ratios (Eq.~\eqref{eq:signal-5}), operators need only set $a$ offline from a desired nominal queueing delay scale and expected concurrent weight sum; as analyzed in Appendix~\ref{app:c-3}, WAFT tolerates a wide operating interval $[a_{\mathrm{lo}}, a_{\mathrm{hi}}]$ that jointly satisfies weight resolution and latency headroom without sensitive tuning. At the same time, Eq.~\eqref{eq:signal-5} identifies the boundary of a fixed linear map $q_i = a w_i$: during extreme fan-in or sustained overload far beyond planned concurrency ($\sum_j w_j \gg \Omega_{\mathrm{plan}}$), standing queueing delay $d = a \sum_j w_j / C$ grows linearly with active weight sum and can squeeze low-weight short flows under wide weight spans. We intentionally keep overload mitigation out of WAFT's core controller so that normal operation never overrides or distorts application-declared weights. For deployments that also require a hard mean-RTT cap under extreme fan-in, an optional, decentralized RTT-guided scaling layer can be placed in front of the window controller's target without modifying the observer or control loop: when sustained mean RTT exceeds a headroom threshold, contenders independently scale down backlog targets and smoothly relax extreme weight ratios to prevent short-flow starvation, automatically restoring $q_i = a w_i$ once congestion clears. We present its exact formulation, equilibrium and stability proofs, and extended fan-in evaluation in Appendix~\ref{app:d}.
+
+% 中文翻译：并行路径传播时延不对称。当链路故障、异构光缆或局部拓扑不对称使同一逻辑流的等开销并行路径间出现基准传播时延差 $\Delta T$ 时，较长路径上多出的传播时间会被计入超龄在途量，带来轻微的等效时延偏移；§\ref{sec:eval-multipath} 表明，WAFT 在典型数据中心不对称范围（$\Delta T \le 4~\mu\text{s}$）内仍保持近满利用率与低份额误差。
+\paragraph{Baseline propagation skew across parallel paths.}
+When link failures, heterogeneous fiber lengths, or local topology asymmetry introduce baseline propagation skew $\Delta T$ across parallel paths of the same logical flow, the extra propagation time on longer paths enters over-aged inflight bytes as a modest delay offset. As evaluated in \S\ref{sec:eval-multipath}, WAFT maintains near-full utilization and low allocation error across typical datacenter skews ($\Delta T \le 4~\mu\text{s}$).
+
+% 中文翻译：部署形态与多队列交换机。由于 WAFT 观测器与控制器每流仅需 $64$~字节状态与无分支 $O(1)$ 算术且不修改报文格式，它既易于集成到内核或用户态传输协议栈，也适合卸载至 SmartNIC 或 DPU 数据面。此外，当底层交换机配置多个硬件优先队列时，WAFT 的积压关系在共享同一 FIFO 业务类的流集合内依然完整成立，从而与粗粒度优先级隔离自然互补。
+\paragraph{Deployment targets and multi-queue fabrics.}
+Because WAFT maintains only $64$~bytes of observer state per flow, executes branch-free $O(1)$ arithmetic, and leaves packet formats untouched, it integrates cleanly into kernel or user-space transports as well as SmartNIC and DPU datapaths. Finally, on commodity switches configured with multiple hardware priority queues, WAFT's backlog relation holds intact within every shared FIFO traffic class, complementing coarse priority isolation with fine-grained intra-class sharing.

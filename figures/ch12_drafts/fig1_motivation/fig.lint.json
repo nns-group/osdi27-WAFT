@@ -1,0 +1,403 @@
+{
+ "svg": "fig.svg",
+ "spec": "spec.json",
+ "width": 504.0,
+ "height": 152.0,
+ "errors": 0,
+ "warnings": 45,
+ "findings": [
+  {
+   "severity": "warn",
+   "code": "centre.x",
+   "message": "label of n:path1@p-ecmp is +7.8 pt off the box centre horizontally",
+   "elements": [
+    "n:path1@p-ecmp"
+   ],
+   "bbox": [
+    63.3984375,
+    55.15,
+    106.25018310546875,
+    59.85
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "centre.x",
+   "message": "label of n:path1@p-waft is +7.8 pt off the box centre horizontally",
+   "elements": [
+    "n:path1@p-waft"
+   ],
+   "bbox": [
+    403.3984375,
+    55.15,
+    446.25018310546875,
+    59.85
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "centre.x",
+   "message": "label of n:path2@p-waft is +7.8 pt off the box centre horizontally",
+   "elements": [
+    "n:path2@p-waft"
+   ],
+   "bbox": [
+    403.3984375,
+    88.15,
+    446.25018310546875,
+    92.85
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p1-agg@p-ecmp end should touch agg1@p-ecmp but is 23.5 pt away",
+   "elements": [
+    "e:e-p1-agg@p-ecmp",
+    "n:agg1@p-ecmp"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p1-agg@p-equal start should touch path1@p-equal but is 20.5 pt away",
+   "elements": [
+    "e:e-p1-agg@p-equal",
+    "n:path1@p-equal"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p2-agg@p-equal start should touch path2@p-equal but is 20.0 pt away",
+   "elements": [
+    "e:e-p2-agg@p-equal",
+    "n:path2@p-equal"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p1-agg@p-waft start should touch path1@p-waft but is 20.5 pt away",
+   "elements": [
+    "e:e-p1-agg@p-waft",
+    "n:path1@p-waft"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p2-agg@p-waft start should touch path2@p-waft but is 20.0 pt away",
+   "elements": [
+    "e:e-p2-agg@p-waft",
+    "n:path2@p-waft"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-f1-p1@p-ecmp data-from=f1@p-ecmp but spec says f1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-f1-p1@p-equal data-from=f1@p-equal but spec says f1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-f1-p1@p-waft data-from=f1@p-waft but spec says f1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-f2-p1@p-ecmp data-from=f2@p-ecmp but spec says f2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-f2-p1@p-equal data-from=f2@p-equal but spec says f2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-f2-p1@p-waft data-from=f2@p-waft but spec says f2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-f1-p2@p-equal data-from=f1@p-equal but spec says f1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-f1-p2@p-waft data-from=f1@p-waft but spec says f1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-f2-p2@p-equal data-from=f2@p-equal but spec says f2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-f2-p2@p-waft data-from=f2@p-waft but spec says f2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1-agg@p-ecmp data-from=path1@p-ecmp but spec says path1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1-agg@p-equal data-from=path1@p-equal but spec says path1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1-agg@p-waft data-from=path1@p-waft but spec says path1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p2-agg@p-equal data-from=path2@p-equal but spec says path2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p2-agg@p-waft data-from=path2@p-waft but spec says path2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:f1@p-ecmp text \"f1w=3\" does not match spec label \"F1 (w=3)\"",
+   "elements": [
+    "n:f1@p-ecmp"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:f1@p-equal text \"f1w=3\" does not match spec label \"F1 (w=3)\"",
+   "elements": [
+    "n:f1@p-equal"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:f1@p-waft text \"f1w=3\" does not match spec label \"F1 (w=3)\"",
+   "elements": [
+    "n:f1@p-waft"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:f2@p-ecmp text \"f2w=1\" does not match spec label \"F2 (w=1)\"",
+   "elements": [
+    "n:f2@p-ecmp"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:f2@p-equal text \"f2w=1\" does not match spec label \"F2 (w=1)\"",
+   "elements": [
+    "n:f2@p-equal"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:f2@p-waft text \"f2w=1\" does not match spec label \"F2 (w=1)\"",
+   "elements": [
+    "n:f2@p-waft"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:path1@p-ecmp text \"75g 25g\" does not match spec label \"Path 1 (100G)\"",
+   "elements": [
+    "n:path1@p-ecmp"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:path1@p-equal text \"50g 50g\" does not match spec label \"Path 1 (100G)\"",
+   "elements": [
+    "n:path1@p-equal"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:path1@p-waft text \"75g 25g\" does not match spec label \"Path 1 (100G)\"",
+   "elements": [
+    "n:path1@p-waft"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:path2@p-ecmp text \"idle (0g)\" does not match spec label \"Path 2 (100G)\"",
+   "elements": [
+    "n:path2@p-ecmp"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:path2@p-equal text \"50g 50g\" does not match spec label \"Path 2 (100G)\"",
+   "elements": [
+    "n:path2@p-equal"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:path2@p-waft text \"75g 25g\" does not match spec label \"Path 2 (100G)\"",
+   "elements": [
+    "n:path2@p-waft"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg1@p-ecmp text \"f175g\" does not match spec label \"F1 Agg.\"",
+   "elements": [
+    "n:agg1@p-ecmp"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg1@p-equal text \"f1100g\" does not match spec label \"F1 Agg.\"",
+   "elements": [
+    "n:agg1@p-equal"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg1@p-waft text \"f1150g\" does not match spec label \"F1 Agg.\"",
+   "elements": [
+    "n:agg1@p-waft"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg2@p-ecmp text \"f225g\" does not match spec label \"F2 Agg.\"",
+   "elements": [
+    "n:agg2@p-ecmp"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg2@p-equal text \"f2100g\" does not match spec label \"F2 Agg.\"",
+   "elements": [
+    "n:agg2@p-equal"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg2@p-waft text \"f250g\" does not match spec label \"F2 Agg.\"",
+   "elements": [
+    "n:agg2@p-waft"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:verdict@p-ecmp text \"50% capacity stranded\" does not match spec label \"Verdict\"",
+   "elements": [
+    "n:verdict@p-ecmp"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:verdict@p-equal text \"ignores critical flow weight\" does not match spec label \"Verdict\"",
+   "elements": [
+    "n:verdict@p-equal"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:verdict@p-waft text \"full 200g pool + 3:1 shares\" does not match spec label \"Verdict\"",
+   "elements": [
+    "n:verdict@p-waft"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "stroke.widths",
+   "message": "4 distinct stroke widths [0.5, 0.75, 1.0, 1.25]; use 2 (box 0.5–0.75, main path 1–1.5)",
+   "elements": [],
+   "bbox": null
+  }
+ ]
+}

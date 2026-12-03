@@ -1,0 +1,6 @@
+# Figure Brief: Spectrum of Datacenter Multipath Transports (§2.1)
+
+1. **What it is**: Double-column 4-panel mechanism comparison (`504 × 150 pt`) showing how one logical flow's 6 packets (`1..6`) traverse 3 parallel paths (`P1..P3`) across four multipath granularities: (a) ECMP, (b) Persistent Subflows, (c) Flowlet / Entropy Rerouting, and (d) Per-Packet Spraying.
+2. **One point argued**: As datacenter transports move to finer multipath granularities to pool link capacity, only persistent subflow designs maintain per-path transport state (`cwnd_p`); modern flowlet switching and per-packet spraying expose no persistent per-path state to couple.
+3. **Layout & style**: Four aligned panels (`panels-row`), identical 3-path `Tx -> (P1, P2, P3) -> Rx` skeleton, packets `1..6` placed at aligned horizontal send-order slots, warm amber badges solely for per-path state (`cwnd_p`) in panel (b), and a shared blue spanning status banner under panels (c) and (d) highlighting "No persistent per-path state".
+4. **Caption draft**: Datacenter multipath transports spread a logical flow's packets (1--6) across parallel paths at progressively finer granularities. Only persistent subflow designs (b) maintain per-path congestion state; modern flowlet switching (c) and per-packet spraying (d) leave no persistent per-path state to couple.

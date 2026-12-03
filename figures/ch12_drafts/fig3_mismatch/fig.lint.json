@@ -1,0 +1,539 @@
+{
+ "svg": "fig.svg",
+ "spec": "spec.json",
+ "width": 504.0,
+ "height": 166.0,
+ "errors": 0,
+ "warnings": 57,
+ "findings": [
+  {
+   "severity": "warn",
+   "code": "centre.x",
+   "message": "label of n:path1@p-perlink is -6.5 pt off the box centre horizontally",
+   "elements": [
+    "n:path1@p-perlink"
+   ],
+   "bbox": [
+    52.82218933105469,
+    66.19999694824219,
+    114.25138854980469,
+    70.79999694824218
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "centre.x",
+   "message": "label of n:path2@p-perlink is +6.7 pt off the box centre horizontally",
+   "elements": [
+    "n:path2@p-perlink"
+   ],
+   "bbox": [
+    65.99812316894531,
+    102.19999694824219,
+    127.50032043457031,
+    106.79999694824218
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.dangling",
+   "message": "e:e-p1-a@p-perlink end is 13.0 pt from the nearest box (n:agg-a@p-perlink)",
+   "elements": [
+    "e:e-p1-a@p-perlink"
+   ],
+   "bbox": [
+    146,
+    57,
+    150,
+    61
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.dangling",
+   "message": "e:e-p1-b@p-perlink end is 13.0 pt from the nearest box (n:agg-b@p-perlink)",
+   "elements": [
+    "e:e-p1-b@p-perlink"
+   ],
+   "bbox": [
+    146,
+    81.5,
+    150,
+    85.5
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.dangling",
+   "message": "e:e-p2-b@p-perlink end is 13.0 pt from the nearest box (n:agg-b@p-perlink)",
+   "elements": [
+    "e:e-p2-b@p-perlink"
+   ],
+   "bbox": [
+    146,
+    86.5,
+    150,
+    90.5
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.dangling",
+   "message": "e:e-p2-c@p-perlink end is 13.0 pt from the nearest box (n:agg-c@p-perlink)",
+   "elements": [
+    "e:e-p2-c@p-perlink"
+   ],
+   "bbox": [
+    146,
+    111,
+    150,
+    115
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.dangling",
+   "message": "e:e-p1-a@p-agg end is 13.0 pt from the nearest box (n:agg-a@p-agg)",
+   "elements": [
+    "e:e-p1-a@p-agg"
+   ],
+   "bbox": [
+    402,
+    57,
+    406,
+    61
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.dangling",
+   "message": "e:e-p1-b@p-agg end is 13.0 pt from the nearest box (n:agg-b@p-agg)",
+   "elements": [
+    "e:e-p1-b@p-agg"
+   ],
+   "bbox": [
+    402,
+    81.5,
+    406,
+    85.5
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.dangling",
+   "message": "e:e-p2-b@p-agg end is 13.0 pt from the nearest box (n:agg-b@p-agg)",
+   "elements": [
+    "e:e-p2-b@p-agg"
+   ],
+   "bbox": [
+    402,
+    86.5,
+    406,
+    90.5
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.dangling",
+   "message": "e:e-p2-c@p-agg end is 13.0 pt from the nearest box (n:agg-c@p-agg)",
+   "elements": [
+    "e:e-p2-c@p-agg"
+   ],
+   "bbox": [
+    402,
+    111,
+    406,
+    115
+   ]
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p1-a@p-perlink end should touch agg-a@p-perlink but is 13.0 pt away",
+   "elements": [
+    "e:e-p1-a@p-perlink",
+    "n:agg-a@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p1-b@p-perlink end should touch agg-b@p-perlink but is 13.0 pt away",
+   "elements": [
+    "e:e-p1-b@p-perlink",
+    "n:agg-b@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p2-b@p-perlink end should touch agg-b@p-perlink but is 13.0 pt away",
+   "elements": [
+    "e:e-p2-b@p-perlink",
+    "n:agg-b@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p2-c@p-perlink end should touch agg-c@p-perlink but is 13.0 pt away",
+   "elements": [
+    "e:e-p2-c@p-perlink",
+    "n:agg-c@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p1-a@p-agg end should touch agg-a@p-agg but is 13.0 pt away",
+   "elements": [
+    "e:e-p1-a@p-agg",
+    "n:agg-a@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p1-b@p-agg end should touch agg-b@p-agg but is 13.0 pt away",
+   "elements": [
+    "e:e-p1-b@p-agg",
+    "n:agg-b@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p2-b@p-agg end should touch agg-b@p-agg but is 13.0 pt away",
+   "elements": [
+    "e:e-p2-b@p-agg",
+    "n:agg-b@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "edge.endpoint",
+   "message": "e:e-p2-c@p-agg end should touch agg-c@p-agg but is 13.0 pt away",
+   "elements": [
+    "e:e-p2-c@p-agg",
+    "n:agg-c@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-a-p1@p-perlink data-from=fa@p-perlink but spec says fa",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-a-p1@p-agg data-from=fa@p-agg but spec says fa",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-b-p1@p-perlink data-from=fb@p-perlink but spec says fb",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-b-p1@p-agg data-from=fb@p-agg but spec says fb",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-b-p2@p-perlink data-from=fb@p-perlink but spec says fb",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-b-p2@p-agg data-from=fb@p-agg but spec says fb",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-c-p2@p-perlink data-from=fc@p-perlink but spec says fc",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-c-p2@p-agg data-from=fc@p-agg but spec says fc",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1-a@p-perlink data-from=path1@p-perlink but spec says path1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1-a@p-agg data-from=path1@p-agg but spec says path1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1-b@p-perlink data-from=path1@p-perlink but spec says path1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p1-b@p-agg data-from=path1@p-agg but spec says path1",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p2-b@p-perlink data-from=path2@p-perlink but spec says path2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p2-b@p-agg data-from=path2@p-agg but spec says path2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p2-c@p-perlink data-from=path2@p-perlink but spec says path2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.edge",
+   "message": "e:e-p2-c@p-agg data-from=path2@p-agg but spec says path2",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:fa@p-perlink text \"aw=1\" does not match spec label \"A (w=1)\"",
+   "elements": [
+    "n:fa@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:fa@p-agg text \"aw=1\" does not match spec label \"A (w=1)\"",
+   "elements": [
+    "n:fa@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:fb@p-perlink text \"bw=2\" does not match spec label \"B (w=2)\"",
+   "elements": [
+    "n:fb@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:fb@p-agg text \"bw=2\" does not match spec label \"B (w=2)\"",
+   "elements": [
+    "n:fb@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:fc@p-perlink text \"cw=1\" does not match spec label \"C (w=1)\"",
+   "elements": [
+    "n:fc@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:fc@p-agg text \"cw=1\" does not match spec label \"C (w=1)\"",
+   "elements": [
+    "n:fc@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:path1@p-perlink text \"a: 3.3g b: 6.7g\" does not match spec label \"Path 1 (10G)\"",
+   "elements": [
+    "n:path1@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:path1@p-agg text \"a: 5.0g b: 5.0g\" does not match spec label \"Path 1 (10G)\"",
+   "elements": [
+    "n:path1@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:path2@p-perlink text \"b: 6.7g c: 3.3g\" does not match spec label \"Path 2 (10G)\"",
+   "elements": [
+    "n:path2@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:path2@p-agg text \"b: 5.0g c: 5.0g\" does not match spec label \"Path 2 (10G)\"",
+   "elements": [
+    "n:path2@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg-a@p-perlink text \"a 3.3g\" does not match spec label \"A agg\"",
+   "elements": [
+    "n:agg-a@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg-a@p-agg text \"a 5.0g\" does not match spec label \"A agg\"",
+   "elements": [
+    "n:agg-a@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg-b@p-perlink text \"b\" does not match spec label \"B agg\"",
+   "elements": [
+    "n:agg-b@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg-b@p-agg text \"b\" does not match spec label \"B agg\"",
+   "elements": [
+    "n:agg-b@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg-c@p-perlink text \"c 3.3g\" does not match spec label \"C agg\"",
+   "elements": [
+    "n:agg-c@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:agg-c@p-agg text \"c 5.0g\" does not match spec label \"C agg\"",
+   "elements": [
+    "n:agg-c@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:verdict@p-perlink text \"aggregate 1 : 4 : 1 — double-counts b ac\" does not match spec label \"Verdict\"",
+   "elements": [
+    "n:verdict@p-perlink"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "spec.label",
+   "message": "n:verdict@p-agg text \"aggregate 1 : 2 : 1 — exact & 100% link \" does not match spec label \"Verdict\"",
+   "elements": [
+    "n:verdict@p-agg"
+   ],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "stroke.widths",
+   "message": "4 distinct stroke widths [0.5, 0.75, 1.0, 1.25]; use 2 (box 0.5–0.75, main path 1–1.5)",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "value.missing",
+   "message": "spec value v-p1-a-bad (\"3.3G\") has no <g id=\"v:v-p1-a-bad\" data-kind=\"value\">",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "value.missing",
+   "message": "spec value v-p1-b-bad (\"6.7G\") has no <g id=\"v:v-p1-b-bad\" data-kind=\"value\">",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "value.missing",
+   "message": "spec value v-p1-a-ok (\"5.0G\") has no <g id=\"v:v-p1-a-ok\" data-kind=\"value\">",
+   "elements": [],
+   "bbox": null
+  },
+  {
+   "severity": "warn",
+   "code": "value.missing",
+   "message": "spec value v-p1-b-ok (\"5.0G\") has no <g id=\"v:v-p1-b-ok\" data-kind=\"value\">",
+   "elements": [],
+   "bbox": null
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,patterns}
+
+\definecolor{errRed}{HTML}{B8292F}
+\definecolor{intBlue}{HTML}{1B4978}
+\definecolor{intFill}{HTML}{D8E7F5}
+\definecolor{intHatch}{HTML}{6E9AC4}
+\definecolor{waveInk}{HTML}{1F3A56}
+\definecolor{mutedText}{HTML}{4D4D4D}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\fontsize{7.5}{8.6}\selectfont,
+  >=Stealth,
+  brace/.style={decorate, decoration={brace, amplitude=2.0pt, raise=1.0pt}, line width=0.5pt, draw=black!65}
+]
+
+% Compact single-panel geometry: x0=1.28, P=1.82 -> x1=3.10, x2=4.92, x3=6.74
+\def\xZ{1.28}
+\def\P{1.82}
+\def\xO{3.10}
+\def\xT{4.92}
+\def\xH{6.74}
+\def\xTickCol{7.42}
+\def\xAvgCol{8.06}
+
+% Top legend + right-column headers (all on one clean row y=1.96)
+\fill[errRed] (1.36, 1.96) circle (1.8pt);
+\node[anchor=west, text=mutedText] at (1.48, 1.96) {Tick sample};
+
+\fill[intFill] (3.34, 1.88) rectangle (3.76, 2.04);
+\fill[pattern=north east lines, pattern color=intHatch!60] (3.34, 1.88) rectangle (3.76, 2.04);
+\draw[line width=1.25pt, intBlue] (3.34, 1.96) -- (3.76, 1.96);
+\node[anchor=west, text=intBlue] at (3.83, 1.96) {Period integral ($=$ True $Q$)};
+
+\node[font=\fontsize{7.1}{8.2}\selectfont\bfseries, text=errRed] at (\xTickCol, 1.96) {Tick};
+\node[font=\fontsize{7.1}{8.2}\selectfont\bfseries, text=intBlue] at (\xAvgCol, 1.96) {Avg};
+\draw[line width=0.4pt, black!25] (\xTickCol - 0.30, 1.80) -- (\xAvgCol + 0.30, 1.80);
+
+% Vertical tick gridlines spanning both Flow A and Flow B
+\foreach \xx in {\xZ, \xO, \xT, \xH} {
+  \draw[densely dotted, line width=0.5pt, black!45] (\xx, 0.08) -- (\xx, 1.62);
+}
+
+% ============================================================
+% Row 1: Flow A (pulse at [0.2P, 0.7P] -> 0 at ticks, avg 0.5)
+% ============================================================
+\node[anchor=east] at (\xZ - 0.32, 1.28) {Flow A};
+\node[anchor=east, text=mutedText, font=\fontsize{6.6}{7.6}\selectfont] at (\xZ - 0.06, 1.50) {$1$};
+\node[anchor=east, text=mutedText, font=\fontsize{6.6}{7.6}\selectfont] at (\xZ - 0.06, 1.06) {$0$};
+
+\foreach \k in {0, 1, 2} {
+  \fill[intFill] ({\xZ + \k*\P + 0.364}, 1.06) rectangle ({\xZ + \k*\P + 1.274}, 1.50);
+  \fill[pattern=north east lines, pattern color=intHatch!55]
+    ({\xZ + \k*\P + 0.364}, 1.06) rectangle ({\xZ + \k*\P + 1.274}, 1.50);
+}
+\draw[->, line width=0.5pt] (\xZ, 1.06) -- (\xH + 0.28, 1.06);
+\draw[line width=0.5pt] (\xZ, 1.06) -- (\xZ, 1.56);
+\draw[line width=0.7pt, waveInk]
+  (\xZ, 1.06)
+  -- ({\xZ+0.364}, 1.06) -- ({\xZ+0.364}, 1.50) -- ({\xZ+1.274}, 1.50) -- ({\xZ+1.274}, 1.06)
+  -- ({\xO+0.364}, 1.06) -- ({\xO+0.364}, 1.50) -- ({\xO+1.274}, 1.50) -- ({\xO+1.274}, 1.06)
+  -- ({\xT+0.364}, 1.06) -- ({\xT+0.364}, 1.50) -- ({\xT+1.274}, 1.50) -- ({\xT+1.274}, 1.06)
+  -- (\xH + 0.14, 1.06);
+% Period-average integral segments
+\draw[line width=1.25pt, intBlue] (\xZ+0.05, 1.28) -- (\xO-0.05, 1.28);
+\draw[line width=1.25pt, intBlue] (\xO+0.05, 1.28) -- (\xT-0.05, 1.28);
+\draw[line width=1.25pt, intBlue] (\xT+0.05, 1.28) -- (\xH-0.05, 1.28);
+% Endpoint tick samples (all hit 0)
+\foreach \xx in {\xO, \xT, \xH} {
+  \filldraw[fill=errRed, draw=white, line width=0.45pt] (\xx, 1.06) circle (1.9pt);
+}
+% Pulse duration & period braces
+\draw[brace, draw=intBlue] ({\xZ+0.364}, 1.52) -- ({\xZ+1.274}, 1.52)
+  node[midway, yshift=5.2pt, text=intBlue, font=\fontsize{6.6}{7.6}\selectfont] {$0.5\tau$};
+\draw[brace] (\xO, 1.52) -- (\xT, 1.52)
+  node[midway, yshift=5.2pt, text=mutedText, font=\fontsize{6.6}{7.6}\selectfont] {$\tau$};
+% Right-hand readings
+\node[text=errRed] at (\xTickCol, 1.28) {$0$};
+\node[text=intBlue] at (\xAvgCol, 1.28) {$0.5$};
+
+% ============================================================
+% Row 2: Flow B (pulse split across ticks -> 1 at ticks, avg 0.5)
+% ============================================================
+\node[anchor=east] at (\xZ - 0.32, 0.38) {Flow B};
+\node[anchor=east, text=mutedText, font=\fontsize{6.6}{7.6}\selectfont] at (\xZ - 0.06, 0.60) {$1$};
+\node[anchor=east, text=mutedText, font=\fontsize{6.6}{7.6}\selectfont] at (\xZ - 0.06, 0.16) {$0$};
+
+\foreach \xa/\xb in {\xZ/{\xZ+0.364}, {\xZ+1.274}/{\xO+0.364}, {\xO+1.274}/{\xT+0.364}, {\xT+1.274}/\xH} {
+  \fill[intFill] (\xa, 0.16) rectangle (\xb, 0.60);
+  \fill[pattern=north east lines, pattern color=intHatch!55] (\xa, 0.16) rectangle (\xb, 0.60);
+}
+\draw[->, line width=0.5pt] (\xZ, 0.16) -- (\xH + 0.28, 0.16);
+\draw[line width=0.5pt] (\xZ, 0.16) -- (\xZ, 0.66);
+\draw[line width=0.7pt, waveInk]
+  (\xZ, 0.60) -- ({\xZ+0.364}, 0.60) -- ({\xZ+0.364}, 0.16)
+  -- ({\xZ+1.274}, 0.16) -- ({\xZ+1.274}, 0.60) -- ({\xO+0.364}, 0.60) -- ({\xO+0.364}, 0.16)
+  -- ({\xO+1.274}, 0.16) -- ({\xO+1.274}, 0.60) -- ({\xT+0.364}, 0.60) -- ({\xT+0.364}, 0.16)
+  -- ({\xT+1.274}, 0.16) -- ({\xT+1.274}, 0.60) -- (\xH + 0.14, 0.60);
+% Period-average integral segments
+\draw[line width=1.25pt, intBlue] (\xZ+0.05, 0.38) -- (\xO-0.05, 0.38);
+\draw[line width=1.25pt, intBlue] (\xO+0.05, 0.38) -- (\xT-0.05, 0.38);
+\draw[line width=1.25pt, intBlue] (\xT+0.05, 0.38) -- (\xH-0.05, 0.38);
+% Endpoint tick samples (all hit 1)
+\foreach \xx in {\xO, \xT, \xH} {
+  \filldraw[fill=errRed, draw=white, line width=0.45pt] (\xx, 0.60) circle (1.9pt);
+}
+% Split pulse braces (clear red dot at t1)
+\draw[brace, draw=intBlue] (\xZ, 0.63) -- ({\xZ+0.364}, 0.63)
+  node[midway, yshift=5.0pt, text=intBlue, fill=white, inner sep=0.3pt, font=\fontsize{6.4}{7.4}\selectfont] {$0.2\tau$};
+\draw[brace, draw=intBlue] ({\xZ+1.274}, 0.63) -- ({\xO - 0.05}, 0.63)
+  node[midway, yshift=5.0pt, text=intBlue, fill=white, inner sep=0.3pt, font=\fontsize{6.4}{7.4}\selectfont] {$0.3\tau$};
+% Right-hand readings
+\node[text=errRed] at (\xTickCol, 0.38) {$1$};
+\node[text=intBlue] at (\xAvgCol, 0.38) {$0.5$};
+
+% Shared time tick labels
+\node[anchor=north, text=mutedText] at (\xZ, 0.11) {$t_0$};
+\node[anchor=north, text=mutedText] at (\xO, 0.11) {$t_1$};
+\node[anchor=north, text=mutedText] at (\xT, 0.11) {$t_2$};
+\node[anchor=north, text=mutedText] at (\xH, 0.11) {$t_3$};
+
+\end{tikzpicture}
+\end{document}

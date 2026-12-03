@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 166" width="504pt" height="166pt" font-family="'TeX Gyre Heros', 'Helvetica Neue', Helvetica, Arimo, Arial, sans-serif" font-size="6.5" data-spec="waft-ch2-mismatch" data-spec-version="1">
+<rect x="0" y="0" width="504" height="166" fill="#ffffff"/>
+<defs><marker id="arr-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4.0" markerHeight="4.0" orient="auto"><path d="M0.5 1 L7.2 4 L0.5 7 Z" fill="#175953"/></marker><marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4.0" markerHeight="4.0" orient="auto"><path d="M0.5 1 L7.2 4 L0.5 7 Z" fill="#1e4d7b"/></marker><marker id="arr-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4.0" markerHeight="4.0" orient="auto"><path d="M0.5 1 L7.2 4 L0.5 7 Z" fill="#8c4600"/></marker></defs>
+<g id="legend" data-kind="legend">
+<g id="legend:leg-a" data-kind="legend-item">
+<rect x="60.59" y="6.5" width="9.5" height="7.0" rx="1.2" fill="#7ec4b6" stroke="#175953" stroke-width="0.65"/>
+<text x="73.59" y="11.65" text-anchor="start" font-size="6.3" fill="#111827">Flow A (w=1, Path 1)</text>
+</g>
+<g id="legend:leg-b" data-kind="legend-item">
+<rect x="143.96" y="6.5" width="9.5" height="7.0" rx="1.2" fill="#7cb3e6" stroke="#1e4d7b" stroke-width="0.65"/>
+<text x="156.96" y="11.65" text-anchor="start" font-size="6.3" fill="#111827">Flow B (w=2, Paths 1 & 2)</text>
+</g>
+<g id="legend:leg-c" data-kind="legend-item">
+<rect x="241.68" y="6.5" width="9.5" height="7.0" rx="1.2" fill="#f0b672" stroke="#8c4600" stroke-width="0.65"/>
+<text x="254.68" y="11.70" text-anchor="start" font-size="6.3" fill="#111827">Flow C (w=1, Path 2)</text>
+</g>
+<line x1="321.40" y1="5.5" x2="321.40" y2="14.5" stroke="#cbd5e1" stroke-width="0.7"/>
+<text x="328.40" y="11.70" text-anchor="start" font-size="6.4" font-weight="bold" fill="#1e4d7b">Target aggregate: A : B : C = 1 : 2 : 1</text>
+</g>
+<line x1="6" y1="19.5" x2="498" y2="19.5" stroke="#e2e8f0" stroke-width="0.5"/>
+<line x1="252" y1="24" x2="252" y2="162" stroke="#cbd5e1" stroke-width="0.65"/>
+<g id="p:p-perlink" data-kind="panel">
+<text x="124.00" y="30.90" font-size="7.2" text-anchor="middle" fill="#111827" font-weight="bold">(a) Per-Link Independent Weighting (Per-Port WFQ / DWRR)</text>
+<text x="19.00" y="44.65" font-size="6" text-anchor="middle" fill="#4b5563">Flows</text>
+<text x="90.00" y="53.10" font-size="6" text-anchor="middle" fill="#4b5563">Path 1 (10G, local 1:2)</text>
+<text x="90.00" y="89.10" font-size="6" text-anchor="middle" fill="#4b5563">Path 2 (10G, local 2:1)</text>
+<text x="193.00" y="44.00" font-size="6" text-anchor="middle" fill="#4b5563">Aggregate throughput</text>
+<g id="e:e-a-p1@p-perlink" data-kind="edge" data-from="fa@p-perlink" data-to="path1@p-perlink" data-edge-kind="data"><path d="M33 59 H42 V64.5 H48.5" stroke="#175953" stroke-width="0.9" fill="none" marker-end="url(#arr-teal)"/></g>
+<g id="e:e-b-p1@p-perlink" data-kind="edge" data-from="fb@p-perlink" data-to="path1@p-perlink" data-edge-kind="data"><path d="M33 83.5 L48.0 72.5" stroke="#1e4d7b" stroke-width="0.95" fill="none" marker-end="url(#arr-blue)"/></g>
+<g id="e:e-b-p2@p-perlink" data-kind="edge" data-from="fb@p-perlink" data-to="path2@p-perlink" data-edge-kind="data"><path d="M33 88.5 L48.0 100.5" stroke="#1e4d7b" stroke-width="0.95" fill="none" marker-end="url(#arr-blue)"/></g>
+<g id="e:e-c-p2@p-perlink" data-kind="edge" data-from="fc@p-perlink" data-to="path2@p-perlink" data-edge-kind="data"><path d="M33 113 H42 V108.5 H48.5" stroke="#8c4600" stroke-width="0.9" fill="none" marker-end="url(#arr-amber)"/></g>
+<g id="e:e-p1-a@p-perlink" data-kind="edge" data-from="path1@p-perlink" data-to="agg-a@p-perlink" data-edge-kind="data"><path d="M130 64.5 H138 V59 H148.0" stroke="#175953" stroke-width="0.85" fill="none" marker-end="url(#arr-teal)"/></g>
+<g id="e:e-p1-b@p-perlink" data-kind="edge" data-from="path1@p-perlink" data-to="agg-b@p-perlink" data-edge-kind="data"><path d="M130 72.5 L148.0 83.5" stroke="#1e4d7b" stroke-width="0.9" fill="none" marker-end="url(#arr-blue)"/></g>
+<g id="e:e-p2-b@p-perlink" data-kind="edge" data-from="path2@p-perlink" data-to="agg-b@p-perlink" data-edge-kind="data"><path d="M130 100.5 L148.0 88.5" stroke="#1e4d7b" stroke-width="0.9" fill="none" marker-end="url(#arr-blue)"/></g>
+<g id="e:e-p2-c@p-perlink" data-kind="edge" data-from="path2@p-perlink" data-to="agg-c@p-perlink" data-edge-kind="data"><path d="M130 108.5 H138 V113 H148.0" stroke="#8c4600" stroke-width="0.85" fill="none" marker-end="url(#arr-amber)"/></g>
+<g id="n:fa@p-perlink" data-kind="node" data-role="existing">
+<rect x="5" y="49" width="28" height="20" rx="2.5" fill="#d3eee8" stroke="#175953" stroke-width="0.75"/>
+<text font-size="6" text-anchor="middle" fill="#175953" font-weight="bold"><tspan x="19.00" y="57.60">A</tspan><tspan x="19.00" y="64.80">w=1</tspan></text>
+</g>
+<g id="n:fb@p-perlink" data-kind="node" data-role="novel">
+<rect x="5" y="76" width="28" height="20" rx="2.5" fill="#cfe2f8" stroke="#1e4d7b" stroke-width="0.75"/>
+<text font-size="6" text-anchor="middle" fill="#1e4d7b" font-weight="bold"><tspan x="19.00" y="84.60">B</tspan><tspan x="19.00" y="91.80">w=2</tspan></text>
+</g>
+<g id="n:fc@p-perlink" data-kind="node" data-role="existing">
+<rect x="5" y="103" width="28" height="20" rx="2.5" fill="#fde6c8" stroke="#8c4600" stroke-width="0.75"/>
+<text font-size="6" text-anchor="middle" fill="#8c4600" font-weight="bold"><tspan x="19.00" y="111.65">C</tspan><tspan x="19.00" y="118.85">w=1</tspan></text>
+</g>
+<g id="n:path1@p-perlink" data-kind="node" data-role="existing" data-scale="data">
+<defs><clipPath id="clip-p1-p-perlink"><rect x="50" y="58" width="80" height="21" rx="1.8"/></clipPath></defs>
+<g clip-path="url(#clip-p1-p-perlink)">
+<rect x="50" y="58" width="26.67" height="21" fill="#7ec4b6"/>
+<rect x="76.67" y="58" width="53.33" height="21" fill="#7cb3e6"/>
+<line x1="76.67" y1="58" x2="76.67" y2="79" stroke="#ffffff" stroke-width="0.8"/>
+</g>
+<rect x="50" y="58" width="80" height="21" rx="1.8" fill="none" stroke="#334155" stroke-width="0.7"/>
+<text x="63.33" y="70.70" font-size="6" text-anchor="middle" fill="#0b3632" font-weight="bold">A: 3.3G</text>
+<text x="103.33" y="70.70" font-size="6.1" text-anchor="middle" fill="#0f2b46" font-weight="bold">B: 6.7G</text>
+</g>
+<g id="n:path2@p-perlink" data-kind="node" data-role="existing" data-scale="data">
+<defs><clipPath id="clip-p2-p-perlink"><rect x="50" y="94" width="80" height="21" rx="1.8"/></clipPath></defs>
+<g clip-path="url(#clip-p2-p-perlink)">
+<rect x="50" y="94" width="53.33" height="21" fill="#7cb3e6"/>
+<rect x="103.33" y="94" width="26.67" height="21" fill="#f0b672"/>
+<line x1="103.33" y1="94" x2="103.33" y2="115" stroke="#ffffff" stroke-width="0.8"/>
+</g>
+<rect x="50" y="94" width="80" height="21" rx="1.8" fill="none" stroke="#334155" stroke-width="0.7"/>
+<text x="76.67" y="106.70" font-size="6.1" text-anchor="middle" fill="#0f2b46" font-weight="bold">B: 6.7G</text>
+<text x="116.67" y="106.70" font-size="6" text-anchor="middle" fill="#5c2d00" font-weight="bold">C: 3.3G</text>
+</g>
+<line x1="201.00" y1="50" x2="201.00" y2="122" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2.0 1.8"/>
+<g id="n:agg-a@p-perlink" data-kind="node" data-role="existing" data-scale="data" data-label="outside">
+<text x="154.50" y="61.30" text-anchor="middle" font-size="6.3" font-weight="bold" fill="#175953" data-label="outside">A</text>
+<rect x="161.00" y="51.50" width="13.33" height="15" rx="1.6" fill="#7ec4b6" stroke="#175953" stroke-width="0.65"/>
+<text x="177.33" y="61.30" text-anchor="start" font-size="6.3" fill="#111827" data-label="outside">3.3G</text>
+</g>
+<g id="n:agg-b@p-perlink" data-kind="node" data-role="novel" data-scale="data" data-label="outside">
+<text x="154.50" y="88.30" text-anchor="middle" font-size="6.3" font-weight="bold" fill="#1e4d7b" data-label="outside">B</text>
+<rect x="161.00" y="78.50" width="53.33" height="15" rx="1.6" fill="#7cb3e6" stroke="#c0392b" stroke-width="1.1"/>
+<g id="v:v-agg-b-bad" data-kind="value">
+<text x="217.33" y="88.30" text-anchor="start" font-size="6.3" font-weight="bold" fill="#991b1b" data-label="outside">13.3G</text>
+</g>
+</g>
+<g id="n:agg-c@p-perlink" data-kind="node" data-role="existing" data-scale="data" data-label="outside">
+<text x="154.50" y="115.30" text-anchor="middle" font-size="6.3" font-weight="bold" fill="#8c4600" data-label="outside">C</text>
+<rect x="161.00" y="105.50" width="13.33" height="15" rx="1.6" fill="#f0b672" stroke="#8c4600" stroke-width="0.65"/>
+<text x="177.33" y="115.30" text-anchor="start" font-size="6.3" fill="#111827" data-label="outside">3.3G</text>
+</g>
+<text x="201.00" y="129.20" font-size="6" text-anchor="middle" fill="#94a3b8">10G</text>
+<g id="n:verdict@p-perlink" data-kind="node" data-role="existing">
+<rect x="8" y="136" width="232" height="22" rx="3" fill="#fdecec" stroke="#c0392b" stroke-width="0.85"/>
+<g data-symbol="cross"><path d="M39.26 144.60 L44.06 149.40 M44.06 144.60 L39.26 149.40" stroke="#991b1b" stroke-width="1.15" stroke-linecap="round" fill="none"/></g>
+<text x="48.66" y="148.65" text-anchor="start" font-size="6.4" font-weight="bold" fill="#991b1b">Aggregate 1 : 4 : 1  —  double-counts B across paths</text>
+</g>
+</g>
+<g id="p:p-agg" data-kind="panel">
+<text x="380.00" y="30.90" font-size="7.2" text-anchor="middle" fill="#111827" font-weight="bold">(b) Aggregate Weighted Allocation (Target / WAFT)</text>
+<text x="275.00" y="44.65" font-size="6" text-anchor="middle" fill="#4b5563">Flows</text>
+<text x="346.00" y="53.10" font-size="6" text-anchor="middle" fill="#4b5563">Path 1 (10G, 1:1 split)</text>
+<text x="346.00" y="89.10" font-size="6" text-anchor="middle" fill="#4b5563">Path 2 (10G, 1:1 split)</text>
+<text x="449.00" y="44.00" font-size="6" text-anchor="middle" fill="#4b5563">Aggregate throughput</text>
+<g id="e:e-a-p1@p-agg" data-kind="edge" data-from="fa@p-agg" data-to="path1@p-agg" data-edge-kind="data"><path d="M289 59 H298 V64.5 H304.5" stroke="#175953" stroke-width="0.9" fill="none" marker-end="url(#arr-teal)"/></g>
+<g id="e:e-b-p1@p-agg" data-kind="edge" data-from="fb@p-agg" data-to="path1@p-agg" data-edge-kind="data"><path d="M289 83.5 L304.0 72.5" stroke="#1e4d7b" stroke-width="0.95" fill="none" marker-end="url(#arr-blue)"/></g>
+<g id="e:e-b-p2@p-agg" data-kind="edge" data-from="fb@p-agg" data-to="path2@p-agg" data-edge-kind="data"><path d="M289 88.5 L304.0 100.5" stroke="#1e4d7b" stroke-width="0.95" fill="none" marker-end="url(#arr-blue)"/></g>
+<g id="e:e-c-p2@p-agg" data-kind="edge" data-from="fc@p-agg" data-to="path2@p-agg" data-edge-kind="data"><path d="M289 113 H298 V108.5 H304.5" stroke="#8c4600" stroke-width="0.9" fill="none" marker-end="url(#arr-amber)"/></g>
+<g id="e:e-p1-a@p-agg" data-kind="edge" data-from="path1@p-agg" data-to="agg-a@p-agg" data-edge-kind="data"><path d="M386 64.5 H394 V59 H404.0" stroke="#175953" stroke-width="0.85" fill="none" marker-end="url(#arr-teal)"/></g>
+<g id="e:e-p1-b@p-agg" data-kind="edge" data-from="path1@p-agg" data-to="agg-b@p-agg" data-edge-kind="data"><path d="M386 72.5 L404.0 83.5" stroke="#1e4d7b" stroke-width="0.9" fill="none" marker-end="url(#arr-blue)"/></g>
+<g id="e:e-p2-b@p-agg" data-kind="edge" data-from="path2@p-agg" data-to="agg-b@p-agg" data-edge-kind="data"><path d="M386 100.5 L404.0 88.5" stroke="#1e4d7b" stroke-width="0.9" fill="none" marker-end="url(#arr-blue)"/></g>
+<g id="e:e-p2-c@p-agg" data-kind="edge" data-from="path2@p-agg" data-to="agg-c@p-agg" data-edge-kind="data"><path d="M386 108.5 H394 V113 H404.0" stroke="#8c4600" stroke-width="0.85" fill="none" marker-end="url(#arr-amber)"/></g>
+<g id="n:fa@p-agg" data-kind="node" data-role="existing">
+<rect x="261" y="49" width="28" height="20" rx="2.5" fill="#d3eee8" stroke="#175953" stroke-width="0.75"/>
+<text font-size="6" text-anchor="middle" fill="#175953" font-weight="bold"><tspan x="275.00" y="57.60">A</tspan><tspan x="275.00" y="64.80">w=1</tspan></text>
+</g>
+<g id="n:fb@p-agg" data-kind="node" data-role="novel">
+<rect x="261" y="76" width="28" height="20" rx="2.5" fill="#cfe2f8" stroke="#1e4d7b" stroke-width="0.75"/>
+<text font-size="6" text-anchor="middle" fill="#1e4d7b" font-weight="bold"><tspan x="275.00" y="84.60">B</tspan><tspan x="275.00" y="91.80">w=2</tspan></text>
+</g>
+<g id="n:fc@p-agg" data-kind="node" data-role="existing">
+<rect x="261" y="103" width="28" height="20" rx="2.5" fill="#fde6c8" stroke="#8c4600" stroke-width="0.75"/>
+<text font-size="6" text-anchor="middle" fill="#8c4600" font-weight="bold"><tspan x="275.00" y="111.65">C</tspan><tspan x="275.00" y="118.85">w=1</tspan></text>
+</g>
+<g id="n:path1@p-agg" data-kind="node" data-role="existing" data-scale="data">
+<defs><clipPath id="clip-p1-p-agg"><rect x="306" y="58" width="80" height="21" rx="1.8"/></clipPath></defs>
+<g clip-path="url(#clip-p1-p-agg)">
+<rect x="306" y="58" width="40.00" height="21" fill="#7ec4b6"/>
+<rect x="346.00" y="58" width="40.00" height="21" fill="#7cb3e6"/>
+<line x1="346.00" y1="58" x2="346.00" y2="79" stroke="#ffffff" stroke-width="0.8"/>
+</g>
+<rect x="306" y="58" width="80" height="21" rx="1.8" fill="none" stroke="#334155" stroke-width="0.7"/>
+<text x="326.00" y="70.70" font-size="6" text-anchor="middle" fill="#0b3632" font-weight="bold">A: 5.0G</text>
+<text x="366.00" y="70.70" font-size="6.1" text-anchor="middle" fill="#0f2b46" font-weight="bold">B: 5.0G</text>
+</g>
+<g id="n:path2@p-agg" data-kind="node" data-role="existing" data-scale="data">
+<defs><clipPath id="clip-p2-p-agg"><rect x="306" y="94" width="80" height="21" rx="1.8"/></clipPath></defs>
+<g clip-path="url(#clip-p2-p-agg)">
+<rect x="306" y="94" width="40.00" height="21" fill="#7cb3e6"/>
+<rect x="346.00" y="94" width="40.00" height="21" fill="#f0b672"/>
+<line x1="346.00" y1="94" x2="346.00" y2="115" stroke="#ffffff" stroke-width="0.8"/>
+</g>
+<rect x="306" y="94" width="80" height="21" rx="1.8" fill="none" stroke="#334155" stroke-width="0.7"/>
+<text x="326.00" y="106.70" font-size="6.1" text-anchor="middle" fill="#0f2b46" font-weight="bold">B: 5.0G</text>
+<text x="366.00" y="106.70" font-size="6" text-anchor="middle" fill="#5c2d00" font-weight="bold">C: 5.0G</text>
+</g>
+<line x1="457.00" y1="50" x2="457.00" y2="122" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2.0 1.8"/>
+<g id="n:agg-a@p-agg" data-kind="node" data-role="existing" data-scale="data" data-label="outside">
+<text x="410.50" y="61.30" text-anchor="middle" font-size="6.3" font-weight="bold" fill="#175953" data-label="outside">A</text>
+<rect x="417.00" y="51.50" width="20.00" height="15" rx="1.6" fill="#7ec4b6" stroke="#175953" stroke-width="0.65"/>
+<text x="440.00" y="61.30" text-anchor="start" font-size="6.3" fill="#111827" data-label="outside">5.0G</text>
+</g>
+<g id="n:agg-b@p-agg" data-kind="node" data-role="novel" data-scale="data" data-label="outside" data-delta="d-agg-b">
+<text x="410.50" y="88.30" text-anchor="middle" font-size="6.3" font-weight="bold" fill="#1e4d7b" data-label="outside">B</text>
+<rect x="417.00" y="78.50" width="40.00" height="15" rx="1.6" fill="#7cb3e6" stroke="#1e4d7b" stroke-width="0.9"/>
+<g id="v:v-agg-b-ok" data-kind="value">
+<text x="460.00" y="88.30" text-anchor="start" font-size="6.3" font-weight="bold" fill="#1e4d7b" data-label="outside">10.0G</text>
+</g>
+</g>
+<g id="n:agg-c@p-agg" data-kind="node" data-role="existing" data-scale="data" data-label="outside">
+<text x="410.50" y="115.30" text-anchor="middle" font-size="6.3" font-weight="bold" fill="#8c4600" data-label="outside">C</text>
+<rect x="417.00" y="105.50" width="20.00" height="15" rx="1.6" fill="#f0b672" stroke="#8c4600" stroke-width="0.65"/>
+<text x="440.00" y="115.30" text-anchor="start" font-size="6.3" fill="#111827" data-label="outside">5.0G</text>
+</g>
+<text x="457.00" y="129.20" font-size="6" text-anchor="middle" fill="#94a3b8">10G</text>
+<g id="n:verdict@p-agg" data-kind="node" data-role="existing">
+<rect x="264" y="136" width="232" height="22" rx="3" fill="#e7f5ec" stroke="#1e7e44" stroke-width="0.85"/>
+<g data-symbol="check"><path d="M298.15 147.20 L300.35 149.40 L304.25 144.70" stroke="#145a30" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+<text x="307.95" y="148.70" text-anchor="start" font-size="6.4" font-weight="bold" fill="#145a30">Aggregate 1 : 2 : 1  —  exact & 100% link utilization</text>
+</g>
+</g>
+</svg>

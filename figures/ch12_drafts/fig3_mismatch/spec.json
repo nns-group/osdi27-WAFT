@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "id": "waft-ch2-mismatch",
+    "title": "Why Per-Link Weighting Inflates Multi-Path Aggregate Shares (1:2:1 vs 1:4:1)",
+    "system": {
+      "name": "WAFT",
+      "one_liner": "Worked example contrasting per-link independent weighting against aggregate weighted allocation"
+    },
+    "kind": "mechanism",
+    "figure_kind": "comparison",
+    "venue_style": "usenix",
+    "column": "double",
+    "width_pt": 504,
+    "max_height_pt": 175,
+    "template": "mechanism",
+    "direction": "left-right",
+    "panels": 2,
+    "palette": "blue-outline",
+    "font": "helvetica",
+    "step_markers": "none",
+    "language": "en",
+    "version": 1,
+    "mechanism": {
+      "group": "comparison",
+      "groups": [],
+      "worked_example": true,
+      "base": "topology",
+      "arrangement": "panels-row",
+      "frame_template": "identical",
+      "delta_marking": "colour",
+      "zoom_callout": false,
+      "notes": "Two identical-topology panels with proportional link bars (10G) and proportional aggregate bars (up to 15G) illustrating the 1:2:1 vs 1:4:1 worked example."
+    },
+    "caption_draft": "Worked example: per-link independent weighting inflates dual-path Flow B to 1:4:1, whereas aggregate weighted allocation achieves exact 1:2:1 shares at full utilization."
+  },
+  "panels": [
+    {
+      "id": "p-perlink",
+      "label": "(a) Per-Link Independent Weighting (Per-Port WFQ/DWRR)",
+      "axis": "alternatives",
+      "order": 0,
+      "differs": "Each link splits locally 1:2 (3.3G / 6.7G), inflating B's aggregate rate to 13.3G (1:4:1).",
+      "verdict": "Aggregate 1:4:1 -- double-counts B across paths"
+    },
+    {
+      "id": "p-agg",
+      "label": "(b) Aggregate Weighted Allocation (Target / WAFT)",
+      "axis": "alternatives",
+      "order": 1,
+      "template_of": "p-perlink",
+      "differs": "Each link splits 5.0G / 5.0G, achieving exact aggregate rates (5, 10, 5) Gbps (1:2:1).",
+      "verdict": "Aggregate 1:2:1 -- exact & 100% utilized"
+    }
+  ],
+  "nodes": [
+    {"id": "fa", "label": "A (w=1)", "kind": "actor", "role": "existing", "order": 0},
+    {"id": "fb", "label": "B (w=2)", "kind": "actor", "role": "novel", "order": 1},
+    {"id": "fc", "label": "C (w=1)", "kind": "actor", "role": "existing", "order": 2},
+    {"id": "path1", "label": "Path 1 (10G)", "kind": "queue", "role": "existing", "order": 3},
+    {"id": "path2", "label": "Path 2 (10G)", "kind": "queue", "role": "existing", "order": 4},
+    {"id": "agg-a", "label": "A agg", "kind": "compute", "role": "existing", "order": 5},
+    {"id": "agg-b", "label": "B agg", "kind": "compute", "role": "novel", "order": 6},
+    {"id": "agg-c", "label": "C agg", "kind": "compute", "role": "existing", "order": 7},
+    {"id": "verdict", "label": "Verdict", "kind": "note", "role": "existing", "order": 8}
+  ],
+  "edges": [
+    {"id": "e-a-p1", "from": "fa", "to": "path1", "kind": "data"},
+    {"id": "e-b-p1", "from": "fb", "to": "path1", "kind": "data"},
+    {"id": "e-b-p2", "from": "fb", "to": "path2", "kind": "data"},
+    {"id": "e-c-p2", "from": "fc", "to": "path2", "kind": "data"},
+    {"id": "e-p1-a", "from": "path1", "to": "agg-a", "kind": "data"},
+    {"id": "e-p1-b", "from": "path1", "to": "agg-b", "kind": "data"},
+    {"id": "e-p2-b", "from": "path2", "to": "agg-b", "kind": "data"},
+    {"id": "e-p2-c", "from": "path2", "to": "agg-c", "kind": "data"}
+  ],
+  "values": [
+    {"id": "v-p1-a-bad", "text": "3.3G", "role": "intermediate", "panel": "p-perlink"},
+    {"id": "v-p1-b-bad", "text": "6.7G", "role": "intermediate", "panel": "p-perlink"},
+    {"id": "v-agg-b-bad", "text": "13.3G", "role": "result", "panel": "p-perlink", "highlight": true},
+    {"id": "v-p1-a-ok", "text": "5.0G", "role": "intermediate", "panel": "p-agg"},
+    {"id": "v-p1-b-ok", "text": "5.0G", "role": "intermediate", "panel": "p-agg"},
+    {"id": "v-agg-b-ok", "text": "10.0G", "role": "result", "panel": "p-agg", "highlight": true}
+  ],
+  "deltas": [
+    {"id": "d-agg-b", "panel": "p-agg", "target": "agg-b", "change": "changed", "with": "10.0G (exact 1:2:1)", "marking": "colour"}
+  ],
+  "legend": {
+    "mode": "explicit",
+    "placement": "inside",
+    "items": [
+      {"id": "leg-a", "label": "Flow A (w=1, Path 1)"},
+      {"id": "leg-b", "label": "Flow B (w=2, Paths 1 & 2)"},
+      {"id": "leg-c", "label": "Flow C (w=1, Path 2)"}
+    ]
+  }
+}

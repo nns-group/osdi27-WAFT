@@ -11,140 +11,123 @@
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/waft_architecture.pdf}
-  \vspace{-1.2em}
-  % 中文翻译：WAFT 发送端每条逻辑流的控制架构。观测器与控制器以 $T_0/2$ 为周期构成内环以测量并跟踪超额在途目标，分配器则根据应用权重与较慢尺度的平均 RTT 设定目标 $q_i$；多路径选路与可靠传输仍由底层传输层负责。
-  \caption{WAFT sender architecture per logical flow. The observer and controller close a fast $T_0/2$ loop to measure and track the excess-inflight target $q_i$, while the allocator sets $q_i$ from the application weight $w_i$ and slower mean-RTT feedback above an unmodified multipath transport.}
+  \includegraphics[width=0.88\columnwidth]{figures/waft_architecture.pdf}
+  % 中文翻译：WAFT 每条逻辑流的发送端架构。高亮模块基于本地发包与 ACK 的时间戳和字节计数每周期 $H$（默认 $H = \tau$）构成闭环，通过单一聚合窗口 $W$ 兑现权重 $w$，路径选择保持不变。
+  \caption{WAFT sender architecture per logical flow. Highlighted modules close a control loop every period $H$ (default $H = \tau$) from local send/ACK timestamps and byte counts to enforce weight $w$ via one aggregate window $W$, leaving path selection untouched.}
   \label{fig:waft-arch}
-  \vspace{-0.4em}
 \end{figure}
 
-% 中文翻译：WAFT 在发送端为每条逻辑流维护一个超额在途目标 $q_i$ 和一个聚合发送窗口 $W_i$，位于底层多路径传输协议之上（图 2）。底层传输层与网络继续负责数据包选路（如 ECMP、子流、flowlet 切换或逐包喷洒）以及确认（ACK）和丢包重传，WAFT 仅读取本地发包时间、确认字节数与 RTT 样本来控制整条逻辑流允许在途的数据量，从而使带宽分配与路径选择解耦。
-WAFT regulates each logical flow at the sender through one excess-inflight target $q_i$ and one aggregate congestion window $W_i$ above the underlying transport (Figure~\ref{fig:waft-arch}). Packet routing---whether static ECMP, subflows, flowlet switching, or packet spraying---along with ACKs and loss recovery remain entirely in the transport layer, while WAFT uses only local send timestamps, acknowledged byte counts, and RTT samples to gate flow admission.
+% 中文翻译：如图 \ref{fig:waft-arch} 所示，WAFT 在发送端以单一的每流聚合窗口控制环替代传统等权拥塞控制，将带宽分配与路径选择解耦。数据包选路与 ACK 处理全部保留在底层多路径传输层中；WAFT 仅读取本地发包与 ACK 的时间戳及字节计数来调控每条逻辑流的聚合窗口 $W$，无需交换机支持或拓扑信息。由于 WAFT 对每条流独立运行，本节以下均省略流下标 $i$。每控制周期 $H$（默认 $H = \tau$），两个轻量级每流模块构成闭环：积压观测器（§\ref{sec:observer}）以 $O(1)$ 状态与每事件 $O(1)$ 计算开销估计流的积压 $\widehat{Q}_k$，窗口控制器（§\ref{sec:window}）则将应用权重 $w$ 映射为目标积压 $q = a w$ 并结合基准 RTT 步调更新聚合窗口 $W$。
+As shown in Figure~\ref{fig:waft-arch}, WAFT replaces equal-share congestion control at the sender with a single per-flow aggregate window loop, decoupling bandwidth allocation from path selection. Packet routing and ACKs remain entirely in the underlying multipath transport; WAFT reads only local send and ACK timestamps and byte counts to regulate each logical flow's aggregate window $W$, without switch support or topology knowledge. Because WAFT runs independently per flow, we omit the flow subscript $i$ throughout this section. Every control period $H$ (default $H = \tau$), two lightweight per-flow modules close the loop: the \emph{Backlog Observer} (\S\ref{sec:observer}) estimates the flow's backlog $\widehat{Q}_k$ in $O(1)$ state and $O(1)$ work per event, and the \emph{Window Controller} (\S\ref{sec:window}) maps the application's weight $w$ to target backlog $q = a w$ and updates $W$ with baseRTT pacing.
 
-% 中文翻译：如图 2 所示，每条逻辑流由三个轻量模块闭环协同：
-% （1）观测器（§4.2）：根据收发事件每 $T_0/2$ 计算一次平均超额在途量 $\widehat{E}_i$，每流仅占 64 字节状态；
-% （2）控制器（§4.3）：每 $T_0/2$ 比较目标 $q_i$ 与实测 $\widehat{E}_i$，更新聚合窗口 $W_i$（及可选步调速率）以跟踪目标；
-% （3）分配器（§4.4）：在常规负载下由离线标定的单位预算给出名义目标 $q_i = a w_i$，并在持续过载推高平均 RTT 时按较慢周期自适应下调目标并压缩权重差距。
-Three per-flow modules close the control loop:
-\begin{itemize}
-  \item \textbf{Observer (\S\ref{sec:observer}):} measures period-average excess inflight $\widehat{E}_i$ every $T_0/2$ from send and ACK events using $64$~bytes of state and $O(1)$ work per event.
-  \item \textbf{Controller (\S\ref{sec:window}):} compares $\widehat{E}_i$ against $q_i$ every $T_0/2$ and updates the logical flow's window $W_i$ (with optional pacing) to track the target.
-  \item \textbf{Allocator (\S\ref{sec:allocator}):} sets the nominal target $q_i = a w_i$ from an offline delay budget under normal load, and adapts $q_i$ over slower RTT epochs during heavy overload to bound queueing delay and prevent low-weight starvation.
-\end{itemize}
-
-% 中文翻译：超额在途观测器
-\subsection{Excess-Inflight Observer}
+% 中文翻译：积压观测器
+\subsection{Backlog Observer}
 \label{sec:observer}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/observer_principle.pdf}
-  \vspace{-1.2em}
-  % 中文翻译：常数空间超额在途观测。(a) 无排队数据包在 $T_0$ 内收到确认，不会转为超龄字节；经历交换机排队的包在跨越 $T_0$ 龄期阈值后进入超龄状态，其超龄驻留时长恰好对应排队时延。(b) 取半 baseRTT 周期（$H = T_0/2$）时，更早发出的包已超龄，而周期 $k$ 内的未超龄字节按发送周期划分为互不重叠的三批（Cohort 1–3），可由 64 字节滚动标量直接重建。
-  \caption{Constant-space observation of excess inflight. \textbf{(a)} Unqueued packets receive ACKs within baseRTT ($T_0$), whereas queued packets cross age $T_0$ and remain over-aged for their queueing duration. \textbf{(b)} Over half-baseRTT periods ($H = T_0/2$), earlier sends are already over-aged while young bytes in period $k$ partition into three disjoint send cohorts tracked by $64$~B rolling counters.}
+  \includegraphics[width=0.98\columnwidth]{figures/observer_principle.pdf}
+  % 中文翻译：常数空间积压时间积分。(a) 无排队包在龄期 $\tau$ 获确认，排队包保持超龄达排队时长 $D_b$（橙色）；将超龄包条纵向叠加即得离散阶梯函数 $O(t)$，其在 $[t_k, t_{k+1})$ 上的周期均值 $\widehat{Q}_k = \frac{1}{\tau}\int_{t_k}^{t_{k+1}} O(t)\,dt$（深蓝横线）精确刻画分数 MTU 积压。(b) 取 $H = \tau$ 时，周期 $k$ 的未超龄字节分为两批互不相交的发送队列（$V_{k-1}, \tau B_k - V_k$），仅需 $O(1)$ 空间精确重建。
+  \caption{Constant-space backlog integration. \textbf{(a)}~Unqueued packets are acknowledged at age $\tau$, whereas queued packets remain over-aged for duration $D_b$ (amber); vertically summing over-aged bars yields the discrete staircase $O(t)$, whose period average $\widehat{Q}_k = \frac{1}{\tau}\int_{t_k}^{t_{k+1}} O(t)\,dt$ (navy bar) captures exact fractional-MTU backlog over $[t_k, t_{k+1})$. \textbf{(b)}~With $H = \tau$, young bytes during period $k$ partition into two disjoint send cohorts ($V_{k-1}$, $\tau B_k - V_k$), tracked exactly in $O(1)$ space.}
   \label{fig:observer-principle}
-  \vspace{-0.4em}
 \end{figure}
 
-% 中文翻译：记流 $i$ 截至时刻 $t$ 累计发出的载荷字节数为 $S_i(t)$、累计收到 ACK 确认的字节数为 $A_i(t)$（不含重传重复计数），总在途字节数为 $I_i(t) = S_i(t) - A_i(t)$。以 baseRTT $T_0$ 为分界，任一时刻的在途字节自然分成两类（图 3a）：发出尚不满 $T_0$ 的“未超龄字节”（young bytes），以及发出已满 $T_0$ 但尚未收到 ACK 的“超龄字节”（over-aged bytes）。由于不满 $T_0$ 的字节不可能收到 ACK，最近 $(t - T_0, t]$ 内发出的 $S_i(t) - S_i(t - T_0)$ 字节全部在途且均为未超龄字节；从总在途量中去掉这部分未超龄字节，就得到超龄在途量：
-Let $S_i(t)$ and $A_i(t)$ denote flow $i$'s cumulative sent and acknowledged payload bytes up to time $t$ (excluding retransmissions), so total inflight bytes are $I_i(t) = S_i(t) - A_i(t)$. Using baseRTT $T_0$ as an age threshold divides inflight data into two parts (Figure~\ref{fig:observer-principle}(a)): \emph{young bytes} sent less than $T_0$ ago, and \emph{over-aged bytes} sent at least $T_0$ ago that are still awaiting ACKs. Because no byte can be acknowledged within $T_0$, all $S_i(t) - S_i(t - T_0)$ bytes sent during $(t - T_0, t]$ are still inflight as young bytes; subtracting them from $I_i(t)$ gives the over-aged inflight volume:
+% 中文翻译：尽管 §\ref{sec:signal} 表明控制交换机积压 $Q$ 即可实现多路径加权分配，但发送端既无法直接读取交换机队列，也不能预先获知稳态速率 $r$ 以直接计算 $I - r\tau$。依托数据中心已知的基准往返时延 $\tau$，令 $S(t)$ 和 $A(t)$ 分别表示截至时刻 $t$ 累计发出的唯一载荷字节数和累计确认字节数，则总在途字节为 $I(t) = S(t) - A(t)$。如图 \ref{fig:observer-principle}(a) 所示，以龄期 $\tau$ 为阈值可将任一时刻的在途字节分为两类：最近 $\tau$ 内发出的未超龄字节（young bytes），以及发出已满 $\tau$ 仍等待确认的超龄在途字节（over-aged inflight bytes）。由于每个数据包 $b$（大小 $v_b$、发送时刻 $s_b$、确认时刻 $c_b$）均满足 $c_b - s_b \ge \tau$，近 $(t - \tau, t]$ 内发出的 $S(t) - S(t - \tau)$ 字节必然仍在途；将其从 $I(t)$ 中减去即得非负的超龄在途量：
+Although \S\ref{sec:signal} shows that controlling switch backlog $Q$ suffices for multipath weighted allocation, a sender cannot read switch queues or know its steady-state rate $r$ beforehand to compute $I - r\tau$. Building on the known datacenter baseRTT $\tau$, let $S(t)$ and $A(t)$ denote the flow's cumulative unique sent and acknowledged payload bytes up to time $t$, so total inflight volume is $I(t) = S(t) - A(t)$. As shown in Figure~\ref{fig:observer-principle}(a), thresholding inflight bytes by age $\tau$ splits them into \emph{young bytes} sent within the last $\tau$ and \emph{over-aged inflight bytes} still awaiting ACKs beyond $\tau$. Because every packet $b$ (size $v_b$, send time $s_b$, ACK time $c_b$) satisfies $c_b - s_b \ge \tau$, all $S(t) - S(t - \tau)$ bytes sent during $(t - \tau, t]$ remain inflight as young bytes; subtracting them from $I(t)$ yields the nonnegative over-aged inflight volume:
 \begin{equation}
-  O_i(t) = S_i(t - T_0) - A_i(t) \ge 0.
+  O(t) = S(t - \tau) - A(t) \ge 0
   \label{eq:design-overaged}
 \end{equation}
+% 中文翻译：无排队包在 $\tau$ 内即被确认，从不进入 $O(t)$；而排队时长为 $D$ 的包会在 $s_b + \tau$ 跨越龄期 $\tau$，并在收到 ACK 前持续留在 $O(t)$ 中恰达 $D$ 时长。因此，无论数据包是否乱序，仅凭本地收发记录，$O(t)$ 的长期时间均值在多路径路由下都严格等于该流的平均积压（$\overline{O} = r D = \overline{Q}$）。
+Unqueued packets are acknowledged within $\tau$ and never enter $O(t)$, whereas a packet queued for duration $D$ crosses age $\tau$ at $s_b + \tau$ and remains in $O(t)$ for exact duration $D$ until acknowledged. Its long-term time average therefore equals the flow's backlog across multipath routes regardless of packet reordering ($\overline{O} = r D = \overline{Q}$), using only local send and ACK records.
 
-% 中文翻译：由于发送端无法直接读取路径中交换机的队列长度，也无法预先知道稳态速率 $x_i$，WAFT 用超龄在途量 $O_i(t)$ 作为超额在途字节的端侧观测信号。无排队时数据包在 $T_0$ 内即可收到 ACK，不会产生超龄字节；一旦数据包在拥塞交换机处排队耗时 $D$，其往返时间变为 $T_0 + D$，从拥塞点继续在网内走满 $T_0$ 龄期后便转为超龄字节，并在收到 ACK 前持续保持超龄状态达 $D$ 时长。因此，$O_i(t)$ 在不超过 $T_0$ 的成龄延迟后直接反映沿途排过队的字节量，稳态下其时间均值跨单路径与多路径均严格等于超额在途量（$\overline{O}_i = x_i D_i = \overline{E}_i$，见附录 A.1），同时无需估计速率、无需交换机支持，且与乱序到达无关。
-Because a sender cannot read switch queues directly or know its equilibrium rate $x_i$ beforehand, WAFT uses $O_i(t)$ to observe excess inflight at the end host. Unqueued packets receive ACKs within $T_0$ and never become over-aged; packets that wait for time $D$ in switch queues take $T_0 + D$ to be acknowledged, so once they age up to $T_0$ (at most $T_0$ after entering a queue) they remain in $O_i(t)$ for duration $D$. As a result, $O_i(t)$ directly reflects bytes that experienced queueing, matches excess inflight in steady state across single-path and multipath routes ($\overline{O}_i = x_i D_i = \overline{E}_i$; Appendix~\ref{app:a-1}), and relies only on byte counters without rate estimation or switch support.
-
-% 中文翻译：若要在任意时刻直接计算 $S_i(t - T_0)$，发送端必须缓存过去整个 $T_0$ 内每个包的时间戳与大小，带来 $O(\mathrm{BDP})$ 的每流状态。但窗口控制器每周期才更新一次，只需要固定周期 $[t_k, t_{k+1})$ 上的均值 $\widehat{E}_{i,k} = \frac{1}{H}\int_{t_k}^{t_{k+1}} O_i(t)\,dt$。记周期内总在途字节的时间积分为 $J_k = \int_{t_k}^{t_{k+1}} I_i(t)\,dt$，未超龄字节的时间积分为 $Y_k$，则 $\widehat{E}_{i,k} = (J_k - Y_k)/H$。WAFT 取周期长度 $H = T_0/2$（$t_k = kH$），使 $T_0 = 2H$ 恰好跨越两个周期（图 3b），并在每周期内仅维护两个发送统计量（省略流下标 $i$）：本周期发送字节数 $B_k$ 与相对周期起点的时间矩 $V_k$：
-Evaluating $S_i(t - T_0)$ at arbitrary instants would require buffering per-packet timestamps and sizes across a full $T_0$ window ($O(\mathrm{BDP})$ state per flow). However, the controller updates once per period and needs only the period average $\widehat{E}_{i,k} = \frac{1}{H}\int_{t_k}^{t_{k+1}} O_i(t)\,dt = (J_k - Y_k)/H$, where $J_k = \int_{t_k}^{t_{k+1}} I_i(t)\,dt$ is the time integral of all inflight bytes and $Y_k$ is the time integral of young bytes during $[t_k, t_{k+1})$. Setting the period length to $H = T_0/2$ ($t_k = kH$) makes $T_0 = 2H$ span two periods (Figure~\ref{fig:observer-principle}(b)), allowing WAFT to reconstruct $Y_k$ from just two scalars per period (omitting flow index $i$): sent bytes $B_k$ and send-time moment $V_k$:
+% 中文翻译：常数空间精确周期积分。由于分包网络中的 $O(t)$ 是离散阶梯函数，WAFT 将控制与观测周期设为一个 baseRTT，即 $H = \tau$（$t_k = k\tau$），并直接计算每个周期的精确时间均值 $\widehat{Q}_k = \frac{1}{\tau}\int_{t_k}^{t_{k+1}} O(t)\,dt$，完整捕获周期内每个排队包的字节-时间面积 $v_b D_b$，提供分数 MTU 精度与相位无关的无偏反馈。直接计算 $\int_{t_k}^{t_{k+1}} O(t)\,dt$ 看似需要在整个周期内连续获知 $S(t - \tau)$，似乎必须按 $O(\mathrm{BDP})$ 空间缓存逐包时间戳历史。WAFT 将估计量分解为总在途积分 $J_k = \int_{t_k}^{t_{k+1}} I(t)\,dt$ 与未超龄字节积分 $Y_k = \int_{t_k}^{t_{k+1}} Y(t)\,dt$ 之差，即 $\widehat{Q}_k = (J_k - Y_k)/\tau$，从而彻底省去逐包历史。在 $H = \tau$ 下，记周期 $k$ 内发出的数据包集合为 $\mathcal{S}_k = \{b : s_b \in [t_k, t_{k+1})\}$，发送端每周期只需记录总发送字节数 $B_k$ 及其周期内时间矩 $V_k$：
+\paragraph{Exact constant-space period integration.}
+Because $O(t)$ is a discrete staircase on packetized traffic, WAFT sets the control and observation period to one baseRTT, $H = \tau$ ($t_k = k\tau$), and computes each period's exact time average $\widehat{Q}_k = \frac{1}{\tau}\int_{t_k}^{t_{k+1}} O(t)\,dt$, capturing every queued packet's byte-time area $v_b D_b$ with fractional-MTU precision and phase-invariant, unbiased feedback. Evaluating $\int_{t_k}^{t_{k+1}} O(t)\,dt$ directly appears to require knowing $S(t - \tau)$ at every instant in $[t_k, t_{k+1})$, seemingly demanding $O(\mathrm{BDP})$ per-packet timestamp history. WAFT avoids per-packet history by decomposing $\widehat{Q}_k = (J_k - Y_k)/\tau$, where $J_k = \int_{t_k}^{t_{k+1}} I(t)\,dt$ and $Y_k = \int_{t_k}^{t_{k+1}} Y(t)\,dt$ are the period time integrals of total inflight and young bytes, respectively. Letting $\mathcal{S}_k = \{b : s_b \in [t_k, t_{k+1})\}$ be the packets sent in period $k$, under $H = \tau$ the sender tracks only sent bytes $B_k$ and their intra-period time moment $V_k$:
 \begin{equation}
-  B_k = \sum_{s \in [t_k, t_{k+1})} b_s,
+  B_k = \sum_{b \in \mathcal{S}_k} v_b,
   \qquad
-  V_k = \sum_{s \in [t_k, t_{k+1})} b_s (s - t_k).
+  V_k = \sum_{b \in \mathcal{S}_k} v_b (s_b - t_k)
   \label{eq:design-12}
 \end{equation}
-% 中文翻译：每个包只在一个周期内发出（$t_{k-2}$ 之前发出的包在 $t_k$ 前已满 $T_0$），因此周期 $k$ 内的未超龄字节按发送周期分为三批互不重叠的包：（1）周期 $k-1$ 发出的包在整个周期 $k$ 内均为未超龄字节，贡献面积 $H B_{k-1}$；（2）周期 $k-2$ 在偏移 $\delta_s$ 处发出的包在周期 $k$ 的前 $\delta_s$ 时段内为未超龄字节，贡献 $\sum b_s \delta_s = V_{k-2}$；（3）周期 $k$ 在偏移 $\delta_s$ 处发出的包在剩余 $H - \delta_s$ 时段内为未超龄字节，贡献 $\sum b_s(H - \delta_s) = H B_k - V_k$。三批包虽然在时间上同时在途，但包集合彼此互斥，直接相加即得 $Y_k = V_{k-2} + H B_{k-1} + (H B_k - V_k)$，从而给出零近似误差的周期均值（证明见附录 C.1）：
-Because each packet is sent in only one period (packets sent before $t_{k-2}$ are already over-aged by $t_k$), young bytes during period $k$ partition into three disjoint send cohorts: packets sent in period $k - 1$ stay young throughout period $k$ and contribute $H B_{k-1}$; packets sent at offset $\delta_s$ in period $k - 2$ stay young for the first $\delta_s$ of period $k$ and contribute $\sum b_s \delta_s = V_{k-2}$; and packets sent at offset $\delta_s$ in period $k$ contribute $\sum b_s(H - \delta_s) = H B_k - V_k$. Summing the three disjoint cohorts gives $Y_k$ and the exact period average (proof in Appendix~\ref{app:c-1}):
+% 中文翻译：如图 \ref{fig:observer-principle}(b) 所示，由于每个数据包具有唯一的发送时刻 $s_b$，且 $t_{k-1}$ 之前发出的包到 $t_k$ 时已全部超龄，周期 $[t_k, t_{k+1})$ 内仍未超龄的数据包按其发送区间严格划分为两批互不相交的发送队列。具体地，周期 $[t_{k-1}, t_k)$ 内在偏移 $\delta_b = s_b - t_{k-1}$ 处发出的包，在周期 $k$ 的前 $\delta_b$ 内未超龄，贡献 $\sum v_b \delta_b = V_{k-1}$；周期 $[t_k, t_{k+1})$ 内在偏移 $\delta_b = s_b - t_k$ 处发出的包，在周期 $k$ 剩余的 $\tau - \delta_b$ 内未超龄，贡献 $\tau B_k - V_k$。将这两批队列求和即可恒等重建 $Y_k$：
+As Figure~\ref{fig:observer-principle}(b) illustrates, because each packet has a unique send timestamp $s_b$ and sends before $t_{k-1}$ are already over-aged by $t_k$, packets that contribute young bytes during $[t_k, t_{k+1})$ partition into two disjoint cohorts by their send interval. Packets sent in $[t_{k-1}, t_k)$ at offset $\delta_b = s_b - t_{k-1}$ stay young for the first $\delta_b$ of period $k$, contributing $\sum v_b \delta_b = V_{k-1}$; packets sent in $[t_k, t_{k+1})$ at offset $\delta_b = s_b - t_k$ stay young for the remaining $\tau - \delta_b$, contributing $\tau B_k - V_k$. Summing these two cohorts reconstructs $Y_k$ identically:
 \begin{equation}
-  \widehat{E}_{i,k} = \frac{J_k - \big[V_{k-2} + H B_{k-1} + (H B_k - V_k)\big]}{H}.
+  \widehat{Q}_k = \frac{J_k - \big[V_{k-1} + (\tau B_k - V_k)\big]}{\tau}
   \label{eq:design-14}
 \end{equation}
 
 \begin{table}[t]
-\caption{Observer updates at time $t$ after accumulating $J_k \gets J_k + I_i\cdot(t - t_{\mathrm{last}})$ and setting $t_{\mathrm{last}} \gets t$.}
+\caption{Observer updates at event timestamp $t$ (send, ACK, or tick) after accumulating $J_k \gets J_k + I\cdot(t - t_{\mathrm{last}})$ and setting $t_{\mathrm{last}} \gets t$.}
 \label{tab:observer-events}
 \small
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.28\columnwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Event & State update \\
 \midrule
-Send ($b$~bytes) &
-$I_i \gets I_i + b$;\quad $B_k \gets B_k + b$;\quad $V_k \gets V_k + b(t - t_k)$. \\
-ACK ($b$~bytes) &
-$I_i \gets I_i - b$. \\
+Send ($v_b$~bytes) &
+$I \gets I + v_b$;\quad $B_k \gets B_k + v_b$;\quad $V_k \gets V_k + v_b(t - t_k)$. \\
+ACK ($v_b$~bytes) &
+$I \gets I - v_b$. \\
 Tick $t_{k+1}$ &
-Compute $\widehat{E}_{i,k}$ (Eq.~\eqref{eq:design-14}), shift $(B, V)$ history by one slot, and reset $(J_{k+1}, B_{k+1}, V_{k+1}) \gets 0$. \\
+Compute $\widehat{Q}_k$ (Eq.~\eqref{eq:design-14}), shift $V_{k-1} \gets V_k$, and reset $(J_{k+1}, B_{k+1}, V_{k+1}) \gets 0$. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-% 中文翻译：由于 $I_i(t)$ 只在发包与收到 ACK 时变化，发送端在每次事件时先累加矩形面积 $I_i \cdot (t - t_{\mathrm{last}})$，再执行表 1 中的常数步更新。整个观测器每条流仅需维护 64 字节标量状态（6 个 64 位与 4 个 32 位字段），单次事件开销为 $O(1)$，与线速和路径数无关。
-Because $I_i(t)$ is constant between send and ACK events, the sender accumulates $J_k$ incrementally on each event before applying the constant-time update in Table~\ref{tab:observer-events}. In total, the observer stores six 64-bit and four 32-bit fields ($64$~bytes per flow) and performs $O(1)$ arithmetic per event regardless of line rate or path count.
+% 中文翻译：由于 $I(t)$ 在相邻发包与 ACK 事件间分段常数，发送端在每次发包与 ACK 到达时刻 $t$ 只需先累加矩形面积 $I \cdot (t - t_{\mathrm{last}})$，再执行表 \ref{tab:observer-events} 中的 $O(1)$ 更新。因此，整个观测器仅需 $O(1)$ 每流状态，与链路速率、BDP 及并行路径数无关。
+Because $I(t)$ is piecewise constant between send and ACK events, the sender uses each send and ACK timestamp $t$ to increment $J_k$ by $I \cdot (t - t_{\mathrm{last}})$ before executing the $O(1)$ updates in Table~\ref{tab:observer-events}. The entire observer therefore requires only $O(1)$ per-flow state, independent of line rate, BDP, or path count.
 
 % 中文翻译：窗口控制器
 \subsection{Window Controller}
 \label{sec:window}
 
-% 中文翻译：在每个 $T_0/2$ 周期结束时，窗口控制器调整聚合发送窗口 $W_i$，使实测超额在途量 $\widehat{E}_{i,k}$ 跟踪目标 $q_i$。在稳态下（$\overline{I}_i = x_i T_0 + q_i$），单一窗口 $W_i$ 同时容纳无拥塞管道数据 $x_i T_0$ 与超额目标 $q_i$。相比直接设置开环发送速率，窗口控制具备天然的 ACK 自时钟特性，并在突发拥塞时限制最大在途字节；同时，WAFT 可选配速率为 $\min(W_i / T_0, C_{\mathrm{NIC}})$ 的发包步调（pacing），将数据包均匀分散在 $T_0$ 内发出，减少同步微突发（§3.2）。
-Every $T_0/2$, the controller adjusts the flow's aggregate window $W_i$ to drive $\widehat{E}_{i,k}$ toward the target $q_i$. At steady state ($\overline{I}_i = x_i T_0 + q_i$), $W_i$ covers both the uncongested pipe $x_i T_0$ and the excess target $q_i$. Controlling a window rather than an open-loop rate preserves ACK self-clocking and bounds inflight bytes during sudden congestion; WAFT can also pace admitted packets at $\min(W_i / T_0, C_{\mathrm{NIC}})$ to smooth micro-bursts across multipath routes (\S\ref{sec:multipath}).
+% 中文翻译：窗口控制器将每条流支持运行时更新的权重 $w > 0$ 映射为目标积压 $q = a w$（式 \eqref{eq:signal-budget}），并每控制周期 $H$（默认 $H = \tau$）调节单一聚合窗口 $W$ 使 $\widehat{Q}_k$ 跟踪 $q$。WAFT 将聚合窗口 $W$ 与最高达线速的 $W / \tau$ 基准 RTT 步调（baseRTT pacing）相结合：由于 $W/\tau$ 高于稳态吞吐 $W/(\tau + D)$，窗口仍主导带宽分配，而步调可平滑微突发并防止并行路径间出现队列相位锁死。遵循数据中心传输惯例，新流以线速及一个 BDP 的初始窗口启动直至收到首个 ACK；每当 $W < I$ 时暂停发送新包，直至 ACK 排空多余在途字节。
+The window controller maps each flow's runtime-updatable weight $w > 0$ to its target backlog $q = a w$ (Eq.~\eqref{eq:signal-budget}) and updates one aggregate window $W$ every control period $H$ (default $H = \tau$) so that $\widehat{Q}_k$ tracks $q$. WAFT pairs $W$ with baseRTT pacing at $W / \tau$ up to line rate: because $W / \tau$ exceeds steady throughput $W / (\tau + D)$, the window still governs bandwidth allocation while pacing smooths micro-bursts and prevents queue-phase locking across parallel paths. Following datacenter transport practice~\cite{hpcc,swift}, new flows start at line rate with an initial window of one BDP until their first ACK arrives, and pause new sends whenever $W < I$ until ACKs drain surplus inflight bytes.
 
-% 中文翻译：为防止突发拥塞导致 $\widehat{E}_{i,k} \gg q_i$ 时负向误差过大而使窗口骤降归零，控制器用 $\max(q_i, \widehat{E}_{i,k})$ 对偏差做对称归一化，并执行有界乘性更新：
-If error were normalized by $q_i$ alone, sudden congestion spikes with $\widehat{E}_{i,k} \gg q_i$ could cause large negative steps that collapse the window. WAFT instead normalizes by $\max(q_i, \widehat{E}_{i,k})$ and applies a bounded multiplicative update:
-\begin{align}
-  e_{i,k} &= \frac{q_i - \widehat{E}_{i,k}}{\max(q_i, \widehat{E}_{i,k})},
-  \label{eq:design-18} \\
-  W_{i,k+1} &= \operatorname{clip}_{[L,\, 2W_{i,k}]} \!\big(W_{i,k}[1 + g e_{i,k}]\big),
+% 中文翻译：围绕积压误差 $q - \widehat{Q}_k$ 设计窗口更新规则，面临流间份额调节与总队列控制之间的尺度失配。在管道容量为 $\mathrm{BDP} = C\tau$、总目标积压为 $q_\Sigma = \sum_j q_j$ 的饱和瓶颈上，由式 \eqref{eq:signal-2} 与式 \eqref{eq:signal-5} 可知，每条流平衡态下的窗口与积压满足 $W / Q = 1 + \mathrm{BDP}/q_\Sigma$。简单线性更新 $W_{k+1} = W_k + g(q - \widehat{Q}_k)$ 契合总队列响应——因为在满载链路上，总窗口的变化一比一直接进入共享队列（$\Delta W_\Sigma = \Delta Q_\Sigma$）——但在 $W \gg q$ 时按积压尺度伸缩整条管道窗口收敛过慢，且在突发尖峰 $\widehat{Q}_k \gg q$ 下易过度缩窗。相反，纯乘性更新 $W_{k+1} = W_k + g\frac{W_k}{\max(q, \widehat{Q}_k)}(q - \widehat{Q}_k)$ 通过乘以 $W/q = 1 + \mathrm{BDP}/q_\Sigma$ 加速了流间份额收敛（并将突发跌幅封顶于 $-g W_k$），却也将总队列调节同步放大了相同倍数，在低并发或大 BDP（$q_\Sigma \ll \mathrm{BDP}$）下过冲共享队列并诱发振荡。
+Designing the window update around the backlog error $q - \widehat{Q}_k$ faces a scale mismatch between inter-flow share convergence and total-queue stability. In equilibrium on a saturated bottleneck with pipe volume $\mathrm{BDP} = C\tau$ and total backlog target $q_\Sigma = \sum_j q_j$, each flow's window scales with its backlog by $W / Q = 1 + \mathrm{BDP}/q_\Sigma$ (Eqs.~\eqref{eq:signal-2} and~\eqref{eq:signal-5}). A plain linear update, $W_{k+1} = W_k + g(q - \widehat{Q}_k)$, matches total-queue dynamics---since on a full link, aggregate window changes enter the shared queue one-for-one ($\Delta W_\Sigma = \Delta Q_\Sigma$)---but resizes each flow's pipe window too slowly when $W \gg q$ and can overreact to transient spikes ($\widehat{Q}_k \gg q$). Conversely, a pure multiplicative update, $W_{k+1} = W_k + g\frac{W_k}{\max(q, \widehat{Q}_k)}(q - \widehat{Q}_k)$, scales by $W/q = 1 + \mathrm{BDP}/q_\Sigma$ to accelerate share convergence (and cap spike cuts at $-g W_k$), but amplifies total-queue adjustments by the same factor, overshooting the shared queue into oscillation whenever $q_\Sigma \ll \mathrm{BDP}$.
+
+% 中文翻译：为化解这一尺度失配，WAFT 采用有界增益窗口更新，将误差放大倍数封顶于 $\kappa$，并将窗口限制在 $[W_{\min}, \mathrm{BDP} + q]$ 区间内（默认 $g = 0.25$、$\kappa = 2$、$W_{\min} = 1\,\mathrm{MTU} = 1000$~字节）：
+WAFT resolves this mismatch with a bounded-gain update that caps the error multiplier at $\kappa$ and clips the window to $[W_{\min}, \mathrm{BDP} + q]$ (defaults $g = 0.25$, $\kappa = 2$, $W_{\min} = 1\,\mathrm{MTU} = 1000$~bytes):
+\begin{equation}
+  W_{k+1} = \operatorname{clip}_{[W_{\min},\; \mathrm{BDP} + q]}\!\Big(W_k + \alpha_k(q - \widehat{Q}_k)\Big)
   \label{eq:design-19}
-\end{align}
-% 中文翻译：默认增益取 $g = 0.25$，最小窗口取 $L = 1000$ 字节。由于 $e_{i,k} \in [-1, 1]$，每步更新将窗口平滑限制在 $[1 - g, 1 + g] = [0.75, 1.25]$ 倍之间，在 $\widehat{E}_i = q_i$ 处达到唯一平衡点。流体稳定性分析（附录 C.2）表明，在管道容量 $B = C T_0$、总超额目标 $Q = \sum_i q_i$ 的共享瓶颈上，流间相对份额以特征值 $\lambda_{\mathrm{share}} = 1 - g$ 收敛，总窗口以 $\lambda_{\mathrm{aggregate}} = 1 - g(B + Q)/Q$ 收敛，局部渐近稳定条件为 $0 < g < 2Q/(B + Q)$；在典型工作点 $Q = B$ 下，$g = 0.25$ 给出平缓无振荡的单调收敛。新流以线速启动，收到首个 ACK 后进入周期控制；当窗口下调至低于当前在途量时，发送端暂停发新包直至 ACK 自然排空多余在途数据。
-with default gain $g = 0.25$ and minimum window $L = 1000$~bytes. Because $e_{i,k} \in [-1, 1]$, each unconstrained step scales $W_i$ within $[0.75, 1.25]$ and settles at $\widehat{E}_i = q_i$. A fluid linearization on a shared link with pipe BDP $B = C T_0$ and total target $Q = \sum_i q_i$ (Appendix~\ref{app:c-2}) shows that relative shares contract at rate $\lambda_{\mathrm{share}} = 1 - g$ while total window perturbations evolve with $\lambda_{\mathrm{aggregate}} = 1 - g(B + Q)/Q$, ensuring local stability whenever
-\begin{equation}
-  0 < g < \frac{2Q}{B + Q}.
-  \label{eq:design-22}
 \end{equation}
-At $Q = B$, $g = 0.25$ yields smooth, non-oscillatory convergence ($\lambda_{\mathrm{share}} = 0.75$, $\lambda_{\mathrm{aggregate}} = 0.5$). Flows start at line rate until their first ACK arrives, and simply pause new sends whenever $W_i < I_i$ until ACKs drain inflight bytes.
+% 中文翻译：其中 $\alpha_k = g \min\!\big(\kappa,\, W_k/\max(q, \widehat{Q}_k)\big)$。由于满线速下平衡窗口 $W = r\tau + q$ 不会超过 $\mathrm{BDP} + q$，上界可在无拥塞（$\widehat{Q}_k = 0$）时限制窗口膨胀且不约束拥塞流。将倍率封顶于 $\kappa = 2$ 可自动兼顾两种工况：在常规或重载竞争区（$q_\Sigma \ge \mathrm{BDP}$，$W/q \le 2$），封顶未触发，WAFT 完整保留乘性份额收敛；在轻载或高 BDP 区（$q_\Sigma < \mathrm{BDP}$），封顶将总队列增益限制在 $g\kappa = 0.50 < 1$，确保无振荡单调收缩，同时突发尖峰（$\widehat{Q}_k > W_k/\kappa$）的单步降幅仍封顶于 $-g W_k$。命题 \ref{prop:window-stability} 严格刻画了上述模式解耦与工况无关稳定性，其证明与离散分析见附录 \ref{app:c}。
+where $\alpha_k = g \min\!\big(\kappa,\, W_k/\max(q, \widehat{Q}_k)\big)$. Because a flow's equilibrium window $W = r\tau + q$ never exceeds $\mathrm{BDP} + q$ at line rate, the upper clip bounds uncongested flows ($\widehat{Q}_k = 0$) without constraining congested ones. Capping the multiplier at $\kappa = 2$ handles both regimes automatically: under normal or heavy contention ($q_\Sigma \ge \mathrm{BDP}$, so $W/q \le 2$), the cap is inactive and WAFT retains full multiplicative share convergence; under light contention or high BDP ($q_\Sigma < \mathrm{BDP}$), the cap holds aggregate queue gain at $g\kappa = 0.50 < 1$ for monotonic, non-oscillatory contraction, while congestion spikes ($\widehat{Q}_k > W_k/\kappa$) remain capped at $-g W_k$. Proposition~\ref{prop:window-stability} formalizes this mode decoupling and regime-independent stability, whose proof and discrete-delay analysis appear in Appendix~\ref{app:c}.
 
-% 中文翻译：目标分配器：参数标定与过载保护
-\subsection{Target Allocator}
-\label{sec:allocator}
-\label{sec:protection}
-\label{sec:budget}
+\begin{proposition}[Regime-Independent Local Stability]
+\label{prop:window-stability}
+On a shared bottleneck ($\mathrm{BDP} = C\tau$, $q_\Sigma > 0$), the linearized quasi-static dynamics of Eq.~\eqref{eq:design-19} decouple into share and aggregate modes with eigenvalues $\lambda_{\mathrm{share}} = 1 - g\min\!\big(1,\, \kappa q_\Sigma / (\mathrm{BDP} + q_\Sigma)\big)$ and $\lambda_{\mathrm{aggregate}} = 1 - g\min\!\big(\kappa,\, (\mathrm{BDP} + q_\Sigma)/q_\Sigma\big)$. Equilibrium is locally asymptotically stable for all $\mathrm{BDP}, q_\Sigma > 0$ iff $0 < g\kappa < 2$, and contracts monotonically without oscillation whenever $0 < g\kappa \le 1$.
+\end{proposition}
 
-% 中文翻译：目标分配器负责根据应用权重 $w_i$ 设定超额在途目标 $q_i$，包含部署时的基础参数确定与运行时的过载自适应两部分。在常规负载下，分配器直接采用名义目标 $q_i = a w_i$。参数 $a$ 在部署时按期望的常规平均排队时延 $D_{\mathrm{ref}}$（例如取 $D_{\mathrm{ref}} = T_0$）、计划并发总权重 $\Omega_{\mathrm{plan}}$ 与瓶颈容量 $C$ 离线设定：
-The allocator maps each flow's weight $w_i$ to its active target $q_i$, combining offline parameter selection with runtime overload adaptation. Under normal load, the allocator uses the nominal target $q_i = a w_i$, where the constant $a$ is chosen offline from a desired normal queueing delay $D_{\mathrm{ref}}$ (e.g., $D_{\mathrm{ref}} = T_0$), expected concurrent weight sum $\Omega_{\mathrm{plan}}$, and bottleneck capacity $C$:
-\begin{equation}
-  a = \frac{C D_{\mathrm{ref}}}{\Omega_{\mathrm{plan}}}.
-  \label{eq:design-24}
-\end{equation}
-% 中文翻译：如附录 C.3 所示，$a$ 在很宽的区间内均能正常工作。同时，操作员配置两个平均 RTT 阈值 $T_0 + D_{\mathrm{ref}} < \beta < \gamma$：$\beta$ 在常规工作点上方留出吸收短时突发的裕量，$\gamma$ 则给定持续重度过载下的平均 RTT 上界。
-As analyzed in Appendix~\ref{app:c-3}, WAFT tolerates a wide operating range around Eq.~\eqref{eq:design-24}. Two mean-RTT thresholds $T_0 + D_{\mathrm{ref}} < \beta < \gamma$ define the protection envelope: $\beta$ leaves headroom above planned load before protection engages, and $\gamma$ bounds mean RTT under heavy overload.
+% 中文翻译：设计讨论
+\subsection{Discussion}
+\label{sec:discussion}
+\label{sec:discussion-overload}
 
-% 中文翻译：尽管名义目标 $q_i = a w_i$ 在常规负载波动下表现良好，但式 (4) 也揭示了其在极端扇入突发（incast）或持续重度过载（$\sum_j w_j \gg \Omega_{\mathrm{plan}}$）下的运行边界：若始终固守固定的 $q_i = a w_i$，稳态排队时延 $D = a \sum_j w_j / C$ 会随活跃总权重线性升高，并在权重跨度悬殊时将低权重短流挤压到极微小份额。为此，分配器以 $\tau_{i,k} = 2\max(\overline{R}_{i,k-1}, T_0)$ 为慢周期统计字节加权平均 RTT $\overline{R}_i$，并维护一个缩放因子 $s_i \in (0, 1]$（初值为 $1$，记配置最小权重为 $w_{\min}$）：
-While $q_i = a w_i$ works well across normal load variations, Eq.~\eqref{eq:signal-5} highlights an operating boundary during large incasts or sustained overload well beyond $\Omega_{\mathrm{plan}}$: holding $q_i = a w_i$ fixed causes standing queueing delay $D = a \sum_j w_j / C$ to grow linearly with active weight sum while squeezing low-weight short flows under wide weight disparities. To bound overload queueing gracefully, over slower epochs of length $\tau_{i,k} = 2\max(\overline{R}_{i,k-1}, T_0)$ the allocator measures byte-weighted mean RTT $\overline{R}_i$ and adjusts a scale $s_i \in (0, 1]$ (initialized to $1$, with minimum configured weight $w_{\min}$):
-\begin{equation}
-  q_i(s_i) = a w_{\min} s_i \left(\frac{w_i}{w_{\min}}\right)^{s_i}.
-  \label{eq:design-31}
-\end{equation}
-% 中文翻译：$s_i = 1$ 时即恢复名义目标 $a w_i$；当 $s_i$ 向 $0$ 减小时，所有流的绝对排队目标同步下降，且竞争流的稳态带宽比平滑压缩为 $(w_i / w_j)^s \to 1:1$，避免低权重流饥饿。每个慢周期结束时，发送端按实测平均 RTT 更新 $s_i$：
-At $s_i = 1$, $q_i(1) = a w_i$; reducing $s_i$ toward $0$ lowers every flow's queue target while compressing bandwidth ratios to $(w_i / w_j)^s \to 1:1$ so low-weight flows drain promptly. At the end of each epoch, the allocator updates $s_i$ via
-\begin{equation}
-  \begin{aligned}
-    \widetilde{s}_i &= \min\!\left(1,\, \frac{s_i(\gamma - T_0)}{\max(0, \overline{R}_i - T_0) + (\gamma - \beta)s_i}\right), \\
-    s_i^{\mathrm{new}} &= s_i^{\,1 - \eta} \widetilde{s}_i^{\,\eta},
-  \end{aligned}
-  \label{eq:design-37}
-\end{equation}
-% 中文翻译：其中 $\eta$ 控制平滑步长。只要 $\overline{R}_i$ 高于边界 $\gamma - (\gamma - \beta)s_i$，$s_i$ 便单调下调；拥塞消退（$\overline{R}_i \le \beta$）后则平滑恢复至 $1$。共享同一瓶颈的发送端观测到相同的平均 RTT，无需流间通信即可自动收敛到同一尺度 $s^\star$，使稳态平均 RTT 严格保持在 $\gamma$ 以下（唯一性与稳定性证明见附录 D）。
-where $\eta$ controls adjustment speed. Whenever $\overline{R}_i > \gamma - (\gamma - \beta)s_i$, $s_i$ steps down; once congestion clears ($\overline{R}_i \le \beta$), $s_i$ recovers smoothly to $1$. Contenders sharing a bottleneck observe the same mean RTT and converge without coordination to a common scale $s^\star$ that keeps equilibrium RTT strictly below $\gamma$ (proofs in Appendix~\ref{app:d}).
+% 中文翻译：单位预算 $a$ 与队列控制。在稳态带宽比（式 \eqref{eq:signal-5}）中，$a$ 精确消去，仅决定常态队列规模（$d = a \sum_j w_j / C$）。因此，$a$ 的选取本质上是将队列维持在合理区间：既要足够大以维持一定队列、避免整包量化与份额收敛过慢，又要避免常规负载下排队时延过高。若遇大规模扇入等极端并发突增导致队列随 $\sum_j w_j$ 线性膨胀，WAFT 可通过附录 \ref{app:d} 详述的独立可选外层环路在持续 RTT 超限时按比例下调 $a \mapsto s a$（$s \in (0, 1]$）：在共享瓶颈上，各流收敛至同一 $s$ 从而在压低队列的同时保持精确权重比；在多瓶颈极端过载下，我们接受由此带来的轻微偏差，以维持核心协议的路径无关性与每流 $O(1)$ 状态。
+\paragraph{Unit budget $a$ and queue control.}
+In steady-state rate ratios (Eq.~\eqref{eq:signal-5}), $a$ cancels out and sets only the standing queue scale ($d = a \sum_j w_j / C$). Choosing $a$ is therefore about keeping queues in a healthy operating band: large enough to sustain a non-trivial queue and avoid packetization noise or slow share convergence, yet small enough to keep normal-load queueing delay low. When extreme concurrency surges (such as heavy fan-in) would inflate queues linearly with $\sum_j w_j$, an optional outer loop outside the core controller, detailed in Appendix~\ref{app:d}, scales $a$ downward ($a \mapsto s a$, $s \in (0, 1]$) whenever sustained RTT exceeds a threshold: on a shared bottleneck, all flows converge to the same $s$ and preserve weighted shares at lower delay, whereas under extreme multi-bottleneck overload we accept minor bias to keep WAFT path-oblivious with $O(1)$ per-flow state.
+
+% 中文翻译：配置流权重。由于 WAFT 强制的是流间相对速率比而非绝对速率，配置权重无需获知链路容量，只需反映竞争流间的期望份额。在多租户集群中，一种自然的做法是由数据中心为每个应用或租户分配一份固定的总权重预算，再由应用或租户在自身预算内自主决定如何在各条流之间分配与动态调整权重——既约束了全网常态队列规模，又把内部调度自由完全交给应用。在各自预算内，具有固定优先级关系的业务可采用温和的静态比例，在不饿死后台流量的前提下优先保障关键路径或前台流量；而共流与截止期敏感任务则可依据本地剩余字节或截止期松弛度等进度信息实时重分配权重。
+\paragraph{Configuring flow weights.}
+Because WAFT enforces relative rate ratios rather than absolute rates, setting weights requires no link-capacity knowledge---weights only need to encode desired shares among competing flows. In a multi-tenant cluster, a natural model is for the datacenter to grant each application or tenant a fixed aggregate weight budget and let it partition and reallocate that budget freely across its own flows, bounding the fabric's standing queue while giving applications full scheduling flexibility. Within that budget, workloads with fixed priorities can use modest static ratios to favor critical-path or foreground traffic without starving background transfers, whereas coflows and deadline-driven workloads can reallocate weights online from local progress such as residual bytes or deadline slack.
+
+% 中文翻译：调整控制周期 $H$。默认取 $H = \tau$ 是一个简洁的折中：响应处于单 baseRTT 尺度，观测器只需保留上一周期的一槽历史（$V_{k-1}$），且反馈仅滞后单个周期。若需更快的亚 RTT 响应，可将周期缩短为整数等分 $H = \tau / m$（$m \in \mathbb{Z}^+$），但须同步修改观测器与增益：未超龄字节会分为 $m + 1$ 批队列（需额外维护 $m - 1$ 槽历史），同时由于一个 RTT 跨越 $m$ 个控制周期、反馈滞后增至约 $m$ 步，需相应调小增益以避免振荡。
+\paragraph{Adjusting the control period $H$.}
+Setting $H = \tau$ by default is a clean compromise: reaction stays on the single-baseRTT timescale, the observer keeps only one prior history slot ($V_{k-1}$), and feedback lags by a single period. Deployments seeking faster sub-RTT reaction can shorten the period to any integer divisor $H = \tau / m$ ($m \in \mathbb{Z}^+$), but must update the observer and gain together: young bytes then partition into $m + 1$ cohorts (adding $m - 1$ history slots), and because one RTT spans $m$ periods, feedback lag grows to roughly $m$ steps and requires lowering the controller gain to avoid oscillation.
+
+% Placed at end of §4.4 (p. 7) so this double-column float lands cleanly at top of p. 8 alongside §5.2.
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/eval_testbed.pdf}
+  % 中文翻译：$100$~Gbps 网卡（DPDK）与四条 $10$~Gbps 交换机硬件 FIFO 路径（关闭源端 DRR）上对积压分配原理的实机验证：(a) 逐流本地积压 $Q(t)$ 跟踪目标 $q_i$（淡线为 $10$~ms 瞬时观测，实线为 $100$~ms 分段均值；$t = 2$~s 时 Flow~0 保持 $q_0$ 不变而仅 Flow~1 将 $q_1$ 增至 $3\times$）；(b) $10$~ms 实收吞吐随积压目标自动按权切换（$99.0\%$ 利用率、$3.1\%$ 误差、零重传）；(c) $1{:}3 \to 3{:}1$ 反转的 $100~\mu\text{s}$ 放大视图（$0.2$~ms 收敛）。
+  \caption{Hardware validation of backlog-driven allocation on $100$~Gbps ConnectX-7 NICs (DPDK) over four $10$~Gbps hardware FIFO switch paths (zero host-NIC DRR): \textbf{(a)}~per-flow local backlog $Q(t)$ vs.\ target $q_i$ (faint: $10$~ms snapshots; solid: $100$~ms mean; at $2$~s Flow~0 keeps $q_0$ fixed while Flow~1 triples $q_1$); \textbf{(b)}~$10$~ms receive throughput across $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ ($99.0\%$ utilization, $3.1\%$ error, zero retransmissions); \textbf{(c)}~$100~\mu\text{s}$ zoom of the $1{:}3 \to 3{:}1$ reversal settling in $0.2$~ms.}
+  \label{fig:eval-testbed}
+\end{figure*}
+
+% 中文翻译：部署形态与优先级队列共存。由于 WAFT 每流仅需 $O(1)$ 状态与 $O(1)$ 算术且不改动报文首部，既便于集成到内核与用户态协议栈，也易于卸载至 SmartNIC 或 DPU。此外，WAFT 的积压关系在共享同一 FIFO 业务类的流集合内独立成立，可与现代交换机的多硬件优先级队列粗粒度隔离自然共存，在每个业务类内部提供连续加权共享。
+\paragraph{Deployment and coexistence with priority queues.}
+Because WAFT needs only $O(1)$ per-flow state and $O(1)$ arithmetic without modifying packet headers, it integrates readily into kernel or user-space transports as well as SmartNIC and DPU datapaths. Moreover, because WAFT's backlog relation holds independently among all flows sharing the same FIFO traffic class, it coexists naturally with multi-queue switch priority isolation, providing continuous weighted sharing within each class.

@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "id": "waft-ch2-granularities",
+    "title": "Spectrum of Datacenter Multipath Transports and Per-Path State",
+    "system": {
+      "name": "WAFT",
+      "one_liner": "Multipath transport granularities in modern datacenters"
+    },
+    "kind": "mechanism",
+    "figure_kind": "comparison",
+    "venue_style": "usenix",
+    "column": "double",
+    "width_pt": 504,
+    "max_height_pt": 160,
+    "template": "mechanism",
+    "direction": "left-right",
+    "panels": 4,
+    "palette": "blue-outline",
+    "font": "helvetica",
+    "step_markers": "none",
+    "language": "en",
+    "version": 1,
+    "mechanism": {
+      "group": "comparison",
+      "groups": [],
+      "worked_example": false,
+      "base": "topology",
+      "arrangement": "panels-row",
+      "frame_template": "identical",
+      "delta_marking": "colour",
+      "zoom_callout": false,
+      "notes": "Four aligned 3-path panels contrasting ECMP, Persistent Subflows (with cwnd_p state), Flowlet/Entropy, and Per-Packet Spraying."
+    },
+    "caption_draft": "Datacenter multipath transports spread a logical flow's packets across parallel paths at progressively finer granularities; only persistent subflows keep per-path state."
+  },
+  "panels": [
+    {"id": "p-ecmp", "label": "(a) ECMP", "axis": "alternatives", "order": 0, "differs": "All packets pinned to Path 1; Paths 2-3 unused."},
+    {"id": "p-subflow", "label": "(b) Persistent Subflows", "axis": "alternatives", "order": 1, "template_of": "p-ecmp", "differs": "Each path carries a dedicated subflow with per-path cwnd state."},
+    {"id": "p-flowlet", "label": "(c) Flowlet / Entropy", "axis": "alternatives", "order": 2, "template_of": "p-ecmp", "differs": "Bursts migrate across paths without per-path state."},
+    {"id": "p-spray", "label": "(d) Packet Spraying", "axis": "alternatives", "order": 3, "template_of": "p-ecmp", "differs": "Consecutive packets spray across all paths without per-path state."}
+  ],
+  "nodes": [
+    {"id": "tx", "label": "Sender", "kind": "actor", "role": "existing", "order": 0},
+    {"id": "rx", "label": "Receiver", "kind": "actor", "role": "existing", "order": 1},
+    {"id": "state1", "label": "cwnd1", "kind": "store", "role": "novel", "panel": "p-subflow", "order": 2},
+    {"id": "state2", "label": "cwnd2", "kind": "store", "role": "novel", "panel": "p-subflow", "order": 3},
+    {"id": "state3", "label": "cwnd3", "kind": "store", "role": "novel", "panel": "p-subflow", "order": 4}
+  ],
+  "edges": [
+    {"id": "e-p1", "from": "tx", "to": "rx", "kind": "data"},
+    {"id": "e-p2", "from": "tx", "to": "rx", "kind": "data"},
+    {"id": "e-p3", "from": "tx", "to": "rx", "kind": "data"}
+  ],
+  "deltas": [
+    {"id": "d-subflow-state", "panel": "p-subflow", "target": "state1", "change": "added", "marking": "colour"}
+  ],
+  "legend": {
+    "mode": "explicit",
+    "placement": "inside",
+    "items": [
+      {"id": "leg-pkt", "label": "Packets of one logical flow (1-6)"},
+      {"id": "leg-state", "label": "Per-path state (cwnd)"},
+      {"id": "leg-idle", "label": "Unused path"}
+    ]
+  }
+}
