@@ -14,13 +14,33 @@
 \end{figure}
 
 % 中文翻译：在不依赖交换机支持或全局协调的前提下，发送端在运行时难以获知远端瓶颈容量、活跃竞争者或动态路径分流比例，因而很难直接计算发送速率。如图 \ref{fig:signal-principle} 所示，WAFT 并不直接求解显式速率，而是通过控制每条流的积压（backlog，$Q_i$，即该流在交换机队列中排队驻留的字节数）来实现带宽分配。本节在连续流体模型下阐述该原理，从单一共享瓶颈（§\ref{sec:single}）出发，逐步推广至多瓶颈网络公平性（§\ref{sec:multi-bottleneck}）与多路径分配（§\ref{sec:multipath}）；离散包模型与定理的完整证明见附录 \ref{app:a}--\ref{app:b}，发送端的估计与控制实现见 §\ref{sec:design}。
-Without switch support or global coordination, a sender does not know remote bottleneck capacities, active competitors, or shifting path splits at runtime, making direct rate computation difficult. Rather than solving for explicit rates, WAFT allocates bandwidth by regulating each flow's \emph{backlog} $Q_i$, the bytes it holds queued in switches, as illustrated in Figure~\ref{fig:signal-principle}. We develop this principle under a continuous fluid model, starting from a single shared bottleneck (\S\ref{sec:single}), scaling to multi-bottleneck networks (\S\ref{sec:multi-bottleneck}), and extending to multipath allocation (\S\ref{sec:multipath}); formal discrete-packet proofs appear in Appendices~\ref{app:a}--\ref{app:b}, and sender-side estimation and control follow in \S\ref{sec:design}.
+Without switch support or global coordination, a sender does not know remote bottleneck capacities, active competitors, or shifting path splits at runtime, making direct rate computation difficult. 
+\notey{this sentence should appear in sec 2.}
+Rather than solving for explicit rates, WAFT allocates bandwidth by regulating each flow's \emph{backlog} $Q_i$, the bytes it holds queued in switches, as illustrated in Figure~\ref{fig:signal-principle}. 
+\notey{a high-level principle should be presented first.}
+We develop this principle under a continuous fluid model, starting from a single shared bottleneck (\S\ref{sec:single}), scaling to multi-bottleneck networks (\S\ref{sec:multi-bottleneck}), and extending to multipath allocation (\S\ref{sec:multipath}); formal discrete-packet proofs appear in Appendices~\ref{app:a}--\ref{app:b}, and sender-side estimation and control follow in \S\ref{sec:design}.
+\notey{refs to Appendices and \S4 may be not necessary here.}
+
+\notey{Consider this arrangement:
+1. WAFT's design principle origins from a observation/insight: `xxx' (\S3.1); 2. Based on this, WAFT conducts bw allocation through `xxx' (\S3.2); 3. It's noteworthy that WAFT is not limited to single bottleneck or single path, xxx (\S3.3);}
+
+\notey{Btw, I don't think we must list all subsections here. Just place an opening part (for \S3.1) here may be sufficient. transitional sentences can be placed at starting/ending of each subsection, explicitly/implicitly.}
+
+\notey{BBtw, consider swapping 2 and 3? first complete the understanding, then lead to WAFT's design principle, after that transit to basic idea and design.}
 
 % 中文翻译：共享瓶颈上的积压控制原理
 \subsection{Backlog Control on a Shared Bottleneck}
 \label{sec:single}
 \label{sec:residence}
 \label{sec:shares}
+
+\notey{Explicitly present modeling first, after that, it's convenient present an intuitive key point (bw proportional to backlog), after that, we can talk about backlog control.}
+
+\notey{Read a subsection in one go is hard, try to add some decorative guiding/conclusive sentences, as some `milestone's of the story line. may be textit, textbf, subsubsection, etc. But be natural, and not too much. For example, after each block of theoretical analysis.}
+
+\notey{can we separate understanding, insight, and design principle? Now they are interweaved}
+
+\notey{could be more compact.}
 
 % 中文翻译：先考虑两条持续流共享一条容量为 $C$ 的瓶颈链路、其 FIFO 出口队列以及相同的往返时延 $T(t)$。若流 $i$ 的瞬时发送速率为 $r_i(t)$，则其在 $t$ 时刻的总在途字节为过去一个往返时延内的发送积分 $I_i(t) = \int_{t - T(t)}^{t} r_i(u)\,du$。在稳态下（速率 $r_i$ 与共享往返时延 $T$ 恒定），该积分退化为 $I_i = r_i T$；由于两条流共享相同的 $T$，其稳态在途字节数直接与发送速率成正比（$r_1 / r_2 = I_1 / I_2$）。这一比例关系引出了一种直观的端侧做法：每个发送端将自身总在途字节 $I_i$ 调控至选定目标，低于目标时扩窗，高于目标时缩窗。若流 1 调高其目标，它会向饱和链路注入额外字节，使瓶颈队列增长并拉长共享往返时延 $T(t)$；变长的 $T(t)$ 将流 2 的在途字节 $I_2(t) = \int_{t - T(t)}^{t} r_2(u)\,du$ 推高至自身目标之上，迫使流 2 缩窗退让，直至两条流收敛至新稳态并满足 $r_1 / r_2 = I_1 / I_2$。
 Consider two persistent flows sharing a bottleneck link of capacity $C$, its FIFO egress queue, and the same round-trip time $T(t)$. If flow $i$ transmits at instantaneous rate $r_i(t)$, its total inflight bytes at time $t$ equal the integral over the past round-trip time, $I_i(t) = \int_{t - T(t)}^{t} r_i(u)\,du$. In steady state (constant rate $r_i$ and shared round-trip time $T$), this reduces to $I_i = r_i T$; because both flows share the same $T$, their steady-state inflight volumes are directly proportional to their sending rates ($r_1 / r_2 = I_1 / I_2$). This proportionality suggests a simple endpoint approach: each sender regulates its total inflight volume $I_i$ toward a chosen target, expanding its window when below target and shrinking when above. If Flow~1 raises its target, it injects extra bytes into the saturated link, growing the bottleneck queue and increasing the shared round-trip time $T(t)$; the longer $T(t)$ pushes Flow~2's inflight bytes $I_2(t) = \int_{t - T(t)}^{t} r_2(u)\,du$ above its own target, causing Flow~2 to back off until both flows settle into a new steady state at their targets with $r_1 / r_2 = I_1 / I_2$.
