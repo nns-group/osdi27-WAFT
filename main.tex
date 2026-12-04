@@ -32,6 +32,11 @@
 \AtBeginDocument{\raggedend}
 \frenchspacing
 
+% Tighten \paragraph top skip to match OSDI'26 median (~5pt) instead of article.cls default (3.25ex plus 1ex).
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{1.2ex \@plus 0.3ex \@minus 0.1ex}{-1em}{\normalfont\normalsize\bfseries}}
+\makeatother
+
 \theoremstyle{definition}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}

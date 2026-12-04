@@ -1,0 +1,80 @@
+\documentclass[border=1.5pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{hashBlue}{HTML}{2B6CB0}
+\definecolor{swBg}{HTML}{F7F9FB}
+\definecolor{swEdge}{HTML}{334155}
+\definecolor{ink}{HTML}{1E293B}
+\definecolor{muted}{HTML}{475569}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1pt, y=-1pt,
+  >=Stealth,
+  font=\fontsize{6.0}{6.8}\selectfont
+]
+
+% ====================================================================
+% Ultra-compact Poseidon Fig. 11(b)-style single-switch loopback diagram
+% Total size: ~204 x 66 pt
+% Ports along bottom: P1..P4 at x = 36, 84, 132, 180 (pitch=48pt, w=28pt)
+% Top ports: In at x = 36, Out at x = 180
+% ====================================================================
+
+% Minimal 100G ingress/egress port stubs (no host boxes)
+\draw[hashBlue, line width=0.72pt, -{Stealth[length=2.8pt, width=2.2pt]}]
+  (36, 1.5) -- (36, 11.0);
+\node[anchor=west, text=ink, font=\fontsize{5.6}{6.4}\selectfont\bfseries] at (39.5, 5.8) {100G};
+
+\draw[swEdge, line width=0.72pt, -{Stealth[length=2.8pt, width=2.2pt]}]
+  (180, 11.0) -- (180, 1.5);
+\node[anchor=east, text=ink, font=\fontsize{5.6}{6.4}\selectfont\bfseries] at (176.5, 5.8) {100G};
+
+% Switch chassis (x: 10..206, y: 11..51)
+\draw[draw=swEdge, fill=swBg, line width=0.68pt, rounded corners=2pt]
+  (10, 11) rectangle (206, 51);
+\node[anchor=north, text=ink, font=\fontsize{6.2}{7.0}\selectfont\bfseries]
+  at (108, 13.5) {Intel Tofino Switch};
+
+% Top In / Out port boxes flush with top edge
+\draw[draw=swEdge, fill=white, line width=0.55pt, rounded corners=1pt]
+  (23, 11) rectangle (49, 20.5);
+\node[text=ink, font=\fontsize{5.9}{6.5}\selectfont\bfseries] at (36, 15.75) {In};
+
+\draw[draw=swEdge, fill=white, line width=0.55pt, rounded corners=1pt]
+  (167, 11) rectangle (193, 20.5);
+\node[text=ink, font=\fontsize{5.9}{6.5}\selectfont\bfseries] at (180, 15.75) {Out};
+
+% Internal forwarding arrows (Poseidon Fig. 11(b) style: dashed ingress hash, solid egress)
+\foreach \cx in {36, 84, 132, 180} {
+  \draw[hashBlue, densely dashed, line width=0.62pt, -{Stealth[length=2.7pt, width=2.0pt]}]
+    (36, 20.5) -- (\cx - 5.5, 41.5);
+}
+\node[text=hashBlue, font=\fontsize{5.4}{6.0}\selectfont\bfseries, fill=swBg, inner sep=1pt]
+  at (61, 25.8) {UDP hash};
+
+\foreach \cx in {36, 84, 132, 180} {
+  \draw[swEdge, line width=0.62pt, -{Stealth[length=2.7pt, width=2.0pt]}]
+    (\cx + 5.5, 41.5) -- (180, 20.5);
+}
+
+% Bottom 4 loopback port boxes flush with bottom edge + MAC loopback U-turns
+\foreach \cx/\lbl in {36/{P1}, 84/{P2}, 132/{P3}, 180/{P4}} {
+  \draw[draw=swEdge, fill=white, line width=0.55pt, rounded corners=1pt]
+    (\cx - 14, 41.5) rectangle (\cx + 14, 51.0);
+  \node[text=ink, font=\fontsize{5.9}{6.5}\selectfont\bfseries] at (\cx, 46.25) {\lbl};
+  % Compact MAC-near loopback U-turn below port
+  \draw[swEdge, line width=0.68pt, rounded corners=2.4pt, -{Stealth[length=2.7pt, width=2.0pt]}]
+    (\cx - 5.5, 51.0) -- (\cx - 5.5, 58.5) -- (\cx + 5.5, 58.5) -- (\cx + 5.5, 51.2);
+  \node[text=muted, font=\fontsize{5.4}{6.0}\selectfont] at (\cx, 63.8) {10G};
+}
+
+\node[anchor=east, text=muted, font=\fontsize{5.4}{6.0}\selectfont\bfseries] at (22, 63.8) {BW:};
+
+\end{tikzpicture}
+\end{document}
