@@ -21,9 +21,9 @@ Rather than computing explicit sending rates, WAFT allocates bandwidth by regula
 \label{sec:single}
 \label{sec:residence}
 
-% 中文翻译：流体模型。考虑若干持续流共享一条容量为 $C$ 的饱和瓶颈链路及其总占用为 $Q$ 的 FIFO 出口队列。在稳态下，流 $i$ 以恒定速率 $r_i$ 发送，其往返时延分解为无拥塞基准往返时延 $\tau_i$ 与瓶颈共享排队时延 $d = Q/C$ 之和，即 $T_i = \tau_i + d$。由利特尔法则，流 $i$ 的总在途字节数为 $I_i = r_i T_i = r_i(\tau_i + d)$，可分解为无拥塞管道字节 $r_i \tau_i$ 与在瓶颈处排队的积压 $Q_i$ 两部分：
+% 中文翻译：流体模型。考虑若干持续流共享一条容量为 $C$ 的饱和瓶颈链路及其总占用为 $Q$ 的 FIFO 出口队列。在稳态下，流 $i$ 以恒定速率 $r_i$ 发送，其往返时延分解为无拥塞基准往返时延 $\tau_i$ 与瓶颈共享排队时延 $d = Q/C$ 之和，即 $T_i = \tau_i + d$。此时，流 $i$ 的总在途字节数为 $I_i = r_i T_i = r_i(\tau_i + d)$，可分解为无拥塞管道字节 $r_i \tau_i$ 与在瓶颈处排队的积压 $Q_i$ 两部分：
 \paragraph{Fluid model.}
-Consider persistent flows sharing a saturated bottleneck link of capacity $C$ and its FIFO egress queue of total occupancy $Q$. In steady state, flow $i$ transmits at constant rate $r_i$ and experiences round-trip time $T_i = \tau_i + d$, where $\tau_i$ is its uncongested baseRTT and $d = Q/C$ is the shared queueing delay at the bottleneck. By Little's law, flow $i$'s total inflight volume is $I_i = r_i T_i = r_i(\tau_i + d)$, which splits into uncongested pipe bytes $r_i \tau_i$ and queued backlog $Q_i$ at the bottleneck:
+Consider persistent flows sharing a saturated bottleneck link of capacity $C$ and its FIFO egress queue of total occupancy $Q$. In steady state, flow $i$ transmits at constant rate $r_i$ and experiences round-trip time $T_i = \tau_i + d$, where $\tau_i$ is its uncongested baseRTT and $d = Q/C$ is the shared queueing delay at the bottleneck. Flow $i$'s total inflight volume is $I_i = r_i T_i = r_i(\tau_i + d)$, which splits into uncongested pipe bytes $r_i \tau_i$ and queued backlog $Q_i$ at the bottleneck:
 \begin{equation}
   I_i = r_i \tau_i + Q_i,
   \qquad
