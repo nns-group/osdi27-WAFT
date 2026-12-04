@@ -37,7 +37,7 @@
 ]
 
 % Shared bottom baseline for subfigure labels
-\def\ySubCap{-0.30}
+\def\ySubCap{-0.52}
 
 % ====================================================================
 % PANEL (a): Workload DAG (x: 0.00 .. 2.86 cm)
@@ -159,8 +159,14 @@
       {\textbf{12.6\,ms}\\{\fontsize{6.5}{7.2}\selectfont$C$ hidden}};
   \end{scope}
 
-  % Shared time-axis indicator
-  \node[anchor=east, text=muted, font=\fontsize{6.5}{7.1}\selectfont] at (5.30, -0.04) {Time $t \rightarrow$};
+  % Standard calibrated bottom time axis (exact 0.198 cm/ms scale aligned with bars)
+  \draw[ink!80, line width=0.55pt, -{Stealth[length=3.0pt, width=2.2pt]}] (0.48, 0.03) -- (3.96, 0.03);
+  \foreach \t in {0, 5, 10, 15} {
+    \pgfmathsetmacro{\tx}{0.48 + \t * 0.198}
+    \draw[ink!80, line width=0.50pt] (\tx, 0.03) -- (\tx, -0.04);
+    \node[anchor=north, text=ink, font=\fontsize{6.2}{6.6}\selectfont, inner sep=1pt] at (\tx, -0.06) {\t};
+  }
+  \node[anchor=west, text=ink, font=\fontsize{6.5}{7.0}\selectfont, inner sep=1pt] at (4.04, 0.02) {Time (ms)};
 
   % Bottom subfigure label
   \node[font=\fontsize{7.8}{8.6}\selectfont, text=ink] at (2.66, \ySubCap) {\textbf{(b) Execution Timelines}};

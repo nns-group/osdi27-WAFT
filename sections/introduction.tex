@@ -5,17 +5,14 @@
 \section{Introduction}
 \label{sec:introduction}
 
-% 中文翻译：在面向分布式机器学习、数据分析与多租户云服务的现代数据中心工作负载中，并发流对应用进度的贡献往往并不相同。阻塞式张量或 KV 缓存传输会令依赖它的计算停顿，拖尾的 shuffle 会推迟下一个查询阶段，共置租户也运行在各自的服务等级目标（SLO）之下。例如在图 \ref{fig:intro-motivation} 中，三条 $100$~MB 流在 $100$~Gbps 网卡上共享 $200$~Gbps 多路径网络，其中流 $A$ 完成后解锁耗时 $4.2$~ms 的计算任务 $C$。然而，数据中心传输协议通常仍默认采用等权拥塞控制，均匀切分竞争带宽（每条流 $67$~Gbps），将 $C$ 完整暴露在尾部（作业完成时间 $16.7$~ms）。相反，赋予流 $A$ 更高权重可令其以满 $100$~Gbps 网卡线速尽快完成并提前启动 $C$，同时 $B_1$ 和 $B_2$ 回收释放带宽，将 $C$ 彻底隐藏并将作业完成时间缩短 $25\%$ 至 $12.6$~ms。支持这种工作保持的流级带宽分配，能够在不向应用暴露底层路由与传输细节的前提下直接加速分布式执行并保障 SLO。
-Modern datacenter workloads for distributed machine learning, data analytics, and multi-tenant cloud services routinely mix concurrent flows that contribute unequally to application progress~\cite{bytescheduler,varys,seawall}. A blocking tensor or KV-cache transfer stalls dependent computation, a straggling shuffle delays the next query stage, and co-located tenants operate under distinct service-level objectives (SLOs). 
-For example, in Figure~\ref{fig:intro-motivation}, three $100$~MB \textcolor{red}{flows on $100$~Gbps NICs} share a $200$~Gbps multipath fabric, where \textcolor{red}{flow} $A$ \textcolor{red}{unlocks} a $4.2$~ms computation $C$. \textcolor{red}{Yet} datacenter transports still \textcolor{red}{default to} equal-share congestion control~\cite{dctcp,hpcc,swift}, dividing contended bandwidth evenly ($67$~Gbps per flow) \textcolor{red}{and} exposing $C$ at the tail ($16.7$~ms job completion time). 
-\notey{marked some unnatural expressions and weird conjunctions.}
-Assigning $A$ a higher weight instead lets it finish at full $100$~Gbps NIC rate to launch $C$ early while $B_1$ and $B_2$ reclaim the freed bandwidth, hiding $C$ completely and cutting job completion time by $25\%$ to $12.6$~ms. Supporting such work-conserving, flow-level allocation directly accelerates distributed execution and better satisfies SLOs without exposing underlying routing or transport details to applications.
+% 中文翻译：在面向分布式机器学习、数据分析与多租户云服务的现代数据中心工作负载中，并发流对应用进度的贡献往往并不相同。阻塞式张量或 KV 缓存传输会令依赖它的计算停顿，拖尾的 shuffle 会推迟下一个查询阶段，共置租户也运行在各自的服务等级目标（SLO）之下。例如在图 \ref{fig:intro-motivation} 中，三条线速为 $100$~Gbps 的 $100$~MB 流共享 $200$~Gbps 多路径网络，其中耗时 $4.2$~ms 的计算任务 $C$ 必须在流 $A$ 完成后才能开始。当今的数据中心传输协议通常使用等权拥塞控制，均匀切分竞争带宽（每条流 $67$~Gbps）；因此 $C$ 暴露在尾部，将作业完成时间拉长至 $16.7$~ms。相反，赋予 $A$ 更高权重可令其以满 $100$~Gbps 网卡线速尽快完成并提前启动 $C$，同时 $B_1$ 和 $B_2$ 回收释放带宽，将 $C$ 彻底隐藏并将作业完成时间缩短 $25\%$ 至 $12.6$~ms。支持这种工作保持的流级带宽分配，能够在不向应用暴露底层路由与传输细节的前提下直接加速分布式执行并保障 SLO。
+Modern datacenter workloads for distributed machine learning, data analytics, and multi-tenant cloud services routinely mix concurrent flows that contribute unequally to application progress~\cite{bytescheduler,varys,seawall}. A blocking tensor or KV-cache transfer stalls dependent computation, a straggling shuffle delays the next query stage, and co-located tenants operate under distinct service-level objectives (SLOs). For example, in Figure~\ref{fig:intro-motivation}, three $100$~MB flows, each with a $100$~Gbps line rate, share a $200$~Gbps multipath fabric, where a $4.2$~ms computation $C$ can start only after $A$ finishes. Today's datacenter transports typically use equal-share congestion control~\cite{dctcp,hpcc,swift}, dividing the contended bandwidth evenly ($67$~Gbps per flow); as a result, $C$ is exposed at the tail, extending job completion time to $16.7$~ms. Assigning $A$ a higher weight instead lets it finish at the full $100$~Gbps NIC rate to start $C$ early while $B_1$ and $B_2$ reclaim the freed bandwidth, hiding $C$ completely and cutting job completion time by $25\%$ to $12.6$~ms. Supporting such work-conserving, flow-level allocation can accelerate distributed execution and better satisfy SLOs without exposing underlying routing or transport details to applications.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/intro_motivation.pdf}
-  % 中文翻译：流级加权分配可显著加速应用执行。(a) 三条 $100$~MB 流（$A, B_1, B_2$）在 $100$~Gbps 网卡上共享 $200$~Gbps 现代多路径网络，其中流 $A$ 解锁耗时 $4.2$~ms 的计算 $C$。(b) ns-3 执行时间线（§\ref{sec:eval-apps-scenarios}）：等权共享将 $C$ 暴露在尾部（$16.7$~ms），而 WAFT 优先完成 $A$ 并将 $C$ 彻底隐藏（$12.6$~ms，$-25\%$）。
-  \caption{Flow-level weighted allocation accelerates application execution. \textbf{(a)}~Three $100$~MB flows ($A, B_1, B_2$) on $100$~Gbps NICs share a $200$~Gbps modern multipath fabric, where $A$ unlocks a $4.2$~ms task $C$. \textbf{(b)}~ns-3 timelines (\S\ref{sec:eval-apps-scenarios}): equal sharing exposes $C$ at the tail ($16.7$~ms), whereas WAFT prioritizes $A$ and hides $C$ completely ($12.6$~ms, $-25\%$).\notey{consider this caption: The workload DAG of an example task (a), and the benifit of weighted allocation (b).}}
+  % 中文翻译：示例任务的工作负载 DAG (a)，以及加权带宽分配的收益 (b)。
+  \caption{The workload DAG of an example task \textbf{(a)}, and the benefit of weighted allocation \textbf{(b)}.}
   \label{fig:intro-motivation}
 \end{figure}
 
@@ -25,79 +22,71 @@ Assigning $A$ a higher weight instead lets it finish at full $100$~Gbps NIC rate
 \caption{Comparison of datacenter bandwidth allocation approaches against the three challenges in \S\ref{sec:background-challenges} (\cmark: supported; \pmark: partial or conditional; \xmark: unsupported).}
 \label{tab:comparison}
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xllll@{}}
 \toprule
-& \multicolumn{2}{c}{\textbf{C1: Commodity HW \& Scale}}
-& \textbf{C2: Fine-Grained Multipath}
-& \textbf{C3: High-Speed Dynamics} \\
+& \multicolumn{2}{c}{\textbf{C1: HW \& Scale}}
+& \textbf{C2: Multipath}
+& \textbf{C3: Dynamics} \\
 \cmidrule(lr){2-3} \cmidrule(lr){4-4} \cmidrule(lr){5-5}
 \textbf{Approach (Representative Work)} &
-\textbf{No Custom Switch / INT} &
+\textbf{No Switch Changes} &
 \textbf{Continuous \& Scalable} &
 \textbf{Aggregate Shares} &
 \textbf{Sub-ms \& Stable} \\
 \midrule
 Commodity QoS (8Q DWRR~\cite{drr,sonic-qos}) &
 \cmark\ Commodity ASIC &
-\xmark\ $\le 8$ queues (aliasing) &
-\xmark\ Per-port double-count &
-\pmark\ Line rate; slow reconfig \\
-\addlinespace[2.5pt]
-Programmable / Switch-Assisted (Gearbox, AIFO, NUMFabric~\cite{gearbox,aifo,numfabric}) &
+\xmark\ $\le 8$ queues &
+\xmark\ Per-port local &
+\pmark\ Slow reconfig \\
+Programmable Switch (PIFO, Gearbox, AIFO~\cite{pifo,gearbox,aifo}) &
 \xmark\ Custom P4/ASIC &
 \pmark\ HW state / approx. &
-\xmark\ Per-port local view &
-\pmark\ Line rate / price lag \\
-\addlinespace[2.5pt]
+\xmark\ Per-port local &
+\cmark\ Line rate \\
 Centralized Allocators (Fastpass, Flowtune~\cite{fastpass,flowtune}) &
 \cmark\ Host pacing &
-\xmark\ Central solver cost &
-\pmark\ Hard under packet spray &
-\xmark\ Control-plane latency \\
-\addlinespace[2.5pt]
-Switch-Aided End-Host (S\"oze, Zephyr~\cite{soze,zephyr}) &
-\xmark\ Switch INT / hints &
-\cmark\ Continuous, $O(1)$ host &
-\xmark\ Cross-path signal skew &
-\pmark\ Queue lag / high fan-in \\
-\addlinespace[2.5pt]
-Pure End-Host CC (Seawall, WVCC~\cite{seawall,wvcc}) &
+\pmark\ Solver scaling &
+\pmark\ Hard under spray &
+\xmark\ Control lag \\
+Switch-Assisted Host (NUMFabric, S\"oze, Zephyr~\cite{numfabric,soze,zephyr}) &
+\xmark\ Switch INT / prices &
+\cmark\ Continuous, $O(1)$ &
+\xmark\ Skew / route-tied &
+\pmark\ Price / queue lag \\
+Pure End-Host CC (Seawall, MulTCP~\cite{seawall,multcp}) &
 \cmark\ Unmodified FIFO &
-\cmark\ Continuous weights &
-\xmark\ Single-path / $O(n)$ state &
-\xmark\ Jitter or slow updates \\
+\cmark\ Continuous &
+\xmark\ Single-path signals &
+\xmark\ Slow or jittery \\
 \midrule
-\textbf{WAFT (This Paper)} &
+\textbf{WAFT} &
 \cmark\ \textbf{Unmodified FIFO} &
-\cmark\ \textbf{Continuous, $O(1)$ state} &
-\cmark\ \textbf{Split-oblivious shares} &
-\cmark\ \textbf{Bounded-gain, sub-ms} \\
+\cmark\ \textbf{Continuous, $O(1)$} &
+\cmark\ \textbf{Path-agnostic} &
+\cmark\ \textbf{Sub-ms \& stable} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-% 中文翻译：现有研究主要通过网内调度器、集中式分配器或分布式端侧方案来分配带宽，但三者在现代高速多路径数据中心中各有短板。网内方案同时受限于硬件与多路径：商用交换机每端口仅提供 8 个队列且缺乏每流 WFQ，定制交换机流水线或遥测阻碍存量网络部署，且单端口调度只能在本地链路按权调度，无法在 flowlet 切换与逐包喷洒等细粒度多路径下协调流的聚合份额。集中式分配器避开了交换机改造，但全局求解在大规模集群下难以扩展，在数百 Gbps 链路上也跟不上亚毫秒级流更替与动态分流变化。现有端侧方案仍围绕单路径拥塞信号设计；在缺乏持久逐路径子流的多路径传输中，并行路径间的瞬时队列波动与持续的分流重平衡会扭曲其预设的拥塞信号。在快速流更替与动态并发下，这些端侧控制器同样难以在亚毫秒级收敛与速率振荡、队列膨胀之间取得平衡。
-Prior work allocates bandwidth via in-network schedulers, centralized allocators, or decentralized end-host schemes, yet each falls short in modern high-speed, multipath datacenters. In-network approaches~\cite{pifo,gearbox,numfabric} face hardware and multipath limits: commodity switches offer only 8 queues per port without per-flow WFQ~\cite{pias,sonic-qos}, custom switch pipelines or telemetry hinder brownfield deployment, and per-port scheduling enforces weights only locally rather than coordinating aggregate shares under fine-grained multipath (flowlet switching and packet spraying~\cite{plb,reps,srd}). Centralized allocators~\cite{fastpass,flowtune} avoid switch changes, but global solving scales poorly to large clusters and lags behind sub-millisecond churn and dynamic splits on hundreds-of-Gbps links. Existing end-host schemes~\cite{seawall,wvcc,soze,zephyr} are still built around single-path congestion signals; under multipath transport without persistent per-path subflows, transient queue variance across parallel paths and continual split rebalancing distort those assumed signals. Under rapid churn and shifting concurrency, these end-host controllers also struggle to balance sub-millisecond convergence against rate oscillation and queue inflation~\cite{hpcc,swift}.
+% 中文翻译：现有研究主要通过网内调度器、集中式分配器或分布式端侧方案来分配带宽，但三者在现代高速多路径数据中心中各有短板。网内方案同时受限于硬件与多路径：商用交换机每端口仅提供 8 个队列且缺乏每流加权公平队列（WFQ），需要改动交换机的设计难以在现有数据中心部署，且单端口调度只能在本地链路按权调度，无法在 flowlet 切换与逐包喷洒等细粒度多路径下协调流的聚合份额。集中式分配器避开了交换机改造，但全局求解在大规模集群下难以扩展，在数百 Gbps 链路上也跟不上亚毫秒级流更替与动态分流变化。现有端侧方案仍围绕单路径拥塞信号设计；在缺乏持久逐路径子流的多路径传输中，并行路径间的瞬时队列波动与持续的分流重平衡会扭曲其预设的拥塞信号。在快速流更替与动态并发下，这些端侧控制器同样难以在亚毫秒级收敛与速率振荡、队列膨胀之间取得平衡。
+Prior work allocates bandwidth via in-network schedulers, centralized allocators, or decentralized end-host schemes, yet each falls short in modern high-speed, multipath datacenters. In-network approaches~\cite{pifo,gearbox,numfabric} face hardware and multipath limits: commodity switches offer only 8 queues per port without per-flow weighted fair queueing (WFQ)~\cite{pias,sonic-qos}, designs requiring switch modifications are hard to deploy in existing datacenters, and per-port scheduling enforces weights only locally rather than coordinating aggregate shares under fine-grained multipath (flowlet switching and packet spraying~\cite{plb,reps,srd}). Centralized allocators~\cite{fastpass,flowtune} avoid switch changes, but global solving scales poorly to large clusters and lags behind sub-millisecond churn and dynamic splits on hundreds-of-Gbps links. Existing end-host schemes~\cite{seawall,wvcc,soze,zephyr} are still built around single-path congestion signals; under multipath transport without persistent per-path subflows, transient queue variance across parallel paths and continual split rebalancing distort those assumed signals. Under rapid churn and shifting concurrency, these end-host controllers also struggle to balance sub-millisecond convergence against rate oscillation and queue inflation~\cite{hpcc,swift}.
 
-\notey{full name of WFQ.}
+% 中文翻译：本文提出 WAFT，一种完全分布式、源端驱动的流级工作保持带宽分配系统。WAFT 基于一个简洁的洞察：在拥塞的共享 FIFO 队列中，一条流在队列中占据的字节比例（即其积压 backlog）直接决定了它分得的链路带宽比例。在多条路径上，一条流的排队字节跨路径自然相加，因此控制其总积压即可协调聚合带宽，无论数据包如何分散，即便各路径上的竞争程度不断变化亦然。WAFT 据此按权重为每条流设定积压目标，使每个发送端能够在本地调节自身份额，无需获知远端瓶颈容量、竞争流权重或逐路径分流比例。
+We present WAFT, a fully distributed and source-driven system for work-conserving, flow-level bandwidth allocation. WAFT builds on a simple insight: at a congested FIFO queue, a flow's share of queued bytes (its \emph{backlog}) directly determines its share of link bandwidth. Across multiple paths, a flow's queued bytes sum naturally across routes, so controlling its total backlog coordinates aggregate bandwidth regardless of how packets are spread, even as contention varies across paths. WAFT therefore sets each flow's target backlog proportional to its weight, enabling each sender to regulate its share locally without knowing remote bottleneck capacities, competing flows' weights, or per-path split ratios.
 
-\notey{check terms: `fabric-wide custom switch pipelines', `brownfield deployment'.}
-
-% 中文翻译：本文提出 WAFT，一种完全分布式、源端驱动的流级工作保持带宽分配系统。应用只需为每条流指定相对权重，WAFT 便按比例划分竞争容量，无需交换机支持、集中式协调或逐路径状态。WAFT 基于一个简洁的洞察：在拥塞的共享 FIFO 队列中，一条流在队列中占据的字节比例（即其积压 backlog）直接决定了它分得的链路带宽比例。在多条路径上，一条流的排队字节跨路径自然相加，因此控制其总积压即可协调聚合带宽，无论数据包如何分散，即便各路径上的竞争程度不断变化亦然。WAFT 据此按权重为每条流设定积压目标，使每个发送端能够在本地调节自身份额，无需获知远端瓶颈容量、竞争流权重或逐路径分流比例。
-We present WAFT, a fully distributed and source-driven system for work-conserving, flow-level bandwidth allocation. Applications assign each flow a relative weight, and WAFT divides contended capacity proportionally without switch support, centralized coordination, or per-path state.\notey{consider moving this sentence after introducing all your designs (right before contributions)?} WAFT builds on a simple insight: at a congested FIFO queue, a flow's share of queued bytes (its \emph{backlog}) directly determines its share of link bandwidth. Across multiple paths, a flow's queued bytes sum naturally across routes, so controlling its total backlog coordinates aggregate bandwidth regardless of how packets are spread, even as contention varies across paths. WAFT therefore sets each flow's target backlog proportional to its weight, enabling each sender to regulate its share locally without knowing remote bottleneck capacities, competing flows' weights, or per-path split ratios.
-
-% 中文翻译：由于发送端无法直接读取网络队列，WAFT 利用已知的数据中心 baseRTT，借助常数空间的精确时间积分观测器，从超龄在途字节（超过 baseRTT 仍未确认的字节）估计每条流的积压。WAFT 通过有界增益控制器调控单一聚合窗口来跟踪该目标，将流间份额收敛与总队列稳定性解耦，在各类工况下均能实现快速且无振荡的收敛。由于底层选路与负载均衡保持不变，WAFT 以每流 $O(1)$ 状态直接运行在未修改的单路径与多路径传输协议之上。
-Because senders cannot read network queues directly, WAFT uses the known \textcolor{red}{datacenter baseRTT}~\cite{hpcc,swift} to estimate each flow's backlog from its \emph{over-aged inflight} bytes (bytes unacknowledged beyond baseRTT) via an exact, constant-space time-integration observer. WAFT tracks this target by regulating a single aggregate window with a bounded-gain controller that decouples inter-flow share convergence from total-queue stability, achieving fast, non-oscillatory settling across operating regimes. Because routing and load balancing remain untouched, WAFT runs directly over unmodified single- and multipath transports with $O(1)$ per-flow state.
+% 中文翻译：由于发送端无法直接读取网络队列，WAFT 利用每条流已知的基础往返时延（baseRTT），借助常数空间的精确时间积分观测器，从超龄在途字节（超过 baseRTT 仍未确认的字节）估计其积压。WAFT 通过有界增益控制器调控单一聚合窗口来跟踪该目标，将流间份额收敛与总队列稳定性解耦，在各类工况下均能实现快速且无振荡的收敛。由于底层路由与负载均衡保持不变，应用只需为每条流指定相对权重，WAFT 即可在未修改的单路径与多路径传输协议上以每流 $O(1)$ 状态落实按比例分配，无需交换机支持、集中式协调或逐路径跟踪。
+Because senders cannot read network queues directly, WAFT uses each flow's known base round-trip time (baseRTT)~\cite{hpcc,swift} to estimate its backlog from its \emph{over-aged inflight} bytes (bytes unacknowledged beyond baseRTT) via an exact, constant-space time-integration observer. WAFT tracks this target by regulating a single aggregate window with a bounded-gain controller that decouples inter-flow share convergence from total-queue stability, achieving fast, non-oscillatory settling across operating regimes. Because routing and load balancing remain untouched, applications simply assign each flow a relative weight, and WAFT enforces proportional shares over unmodified single- and multipath transports with $O(1)$ per-flow state, requiring no switch support, centralized coordination, or per-path tracking.
 
 % 中文翻译：本文的主要贡献如下：
 This paper makes the following contributions:
 \begin{itemize}
-  % 中文翻译：识别出流的网内积压可作为零交换机依赖、路径无关的流级带宽分配控制目标，并阐明按权重设定的积压目标如何在多瓶颈与多路径网络中转化为加权比例公平份额。
-  \item Identifying a flow's in-network backlog as a \textcolor{red}{switch-free, path-oblivious control target}, and showing how weight-proportional backlog targets yield weighted proportional-fair shares across multi-bottleneck and multipath networks. \notey{switch-independent, path-irrelevant control object?}
-  % 中文翻译：设计源端驱动系统 WAFT，将常数空间的精确连续时间积压观测器与有界增益聚合窗口控制器相结合，在无需交换机改造、遥测或流间协调的前提下实现快速稳定收敛。
-  \item Developing WAFT, a source-driven design combining an exact \textcolor{red}{$O(1)$-state continuous-time} backlog observer with a \textcolor{red}{bounded-gain aggregate} window controller for fast, stable convergence without switch modifications, telemetry, or cross-flow coordination.\notey{some terms are hard to understand.}
-  % 中文翻译：在 ns-3 仿真与 DPDK 原型中实现并评估 WAFT，验证了跨规模与多类负载均衡器的高精度、亚毫秒级加权分配，以及显著的应用加速，包括前缀 KV 推理平均 TTFT 降低 76.7%、FSDP 训练暴露通信缩短 22.3%。
-  \item Implementing and evaluating WAFT in ns-3 simulations and a DPDK prototype\notey{reorder: DPDK and ns-3?}, demonstrating accurate, sub-millisecond allocation across cluster scales and load balancers, along with substantial application speedups including $76.7\%$ lower mean TTFT in prefix-KV serving and $22.3\%$ less exposed communication in FSDP training.
+  % 中文翻译：识别出流的网内积压可作为不依赖交换机、与路径无关的控制信号，并阐明按权重设定的积压目标如何在多瓶颈与多路径网络中转化为加权比例公平份额。
+  \item Identifying a flow's in-network backlog as a switch-independent, path-agnostic control signal, and showing how weight-proportional backlog targets yield weighted proportional-fair shares across multi-bottleneck and multipath networks.
+  % 中文翻译：设计源端驱动系统 WAFT，将轻量且精确的积压观测器与限制单步更新幅度的聚合窗口控制器相结合，在无需交换机改造、遥测或流间协调的前提下实现快速稳定收敛。
+  \item Developing WAFT, a source-driven design combining a lightweight and accurate backlog observer with an aggregate window controller that caps each update for fast, stable convergence without switch modifications, telemetry, or cross-flow coordination.
+  % 中文翻译：在 $100$~Gbps DPDK 原型与 ns-3 仿真中实现并评估 WAFT，验证了跨规模与多类负载均衡器的高精度、亚毫秒级加权分配，以及显著的应用加速，包括前缀 KV 推理平均 TTFT 降低 76.7%、FSDP 训练暴露通信缩短 22.3%。
+  \item Implementing and evaluating WAFT in a $100$~Gbps DPDK prototype and ns-3 simulations, demonstrating accurate, sub-millisecond allocation across cluster scales and load balancers, along with substantial application speedups including $76.7\%$ lower mean TTFT in prefix-KV serving and $22.3\%$ less exposed communication in FSDP training.
 \end{itemize}

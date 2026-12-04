@@ -5,8 +5,8 @@
 \section{Evaluation}
 \label{sec:eval}
 
-% 中文翻译：我们通过 ns-3 包级仿真与 $100$~Gbps DPDK 原型对 WAFT 进行系统评估，围绕四个问题展开：(1) 积压控制能否在物理硬件路径、多类多路径负载均衡器与重叠拓扑上精确落实连续、大跨度权重（§\ref{sec:eval-multipath}）？(2) 在线调权与集群规模并发下 WAFT 的收敛速度如何（§\ref{sec:eval-dynamics}）？(3) WAFT 能否保持与专用拥塞控制相当的基础性能（§\ref{sec:eval-transport}）？(4) WAFT 如何为分布式应用带来收益（§\ref{sec:eval-apps}）？
-We evaluate WAFT using ns-3 packet-level simulations and a $100$~Gbps DPDK prototype. Our evaluation answers four questions: (1)~Does backlog control accurately enforce continuous, wide-span weights across hardware paths, multipath load balancers, and overlapping topologies (\S\ref{sec:eval-multipath})? (2)~How fast does WAFT converge under online reweighting and cluster-scale concurrency (\S\ref{sec:eval-dynamics})? (3)~Does WAFT match dedicated datacenter congestion control on baseline performance (\S\ref{sec:eval-transport})? (4)~How does WAFT benefit distributed applications (\S\ref{sec:eval-apps})?
+% 中文翻译：我们通过 $100$~Gbps DPDK 原型与 ns-3 包级仿真对 WAFT 进行系统评估，围绕四个问题展开：(1) 积压控制能否在物理硬件路径、多类多路径负载均衡器与重叠拓扑上精确落实连续、大跨度权重（§\ref{sec:eval-multipath}）？(2) 在线调权与集群规模并发下 WAFT 的收敛速度如何（§\ref{sec:eval-dynamics}）？(3) WAFT 能否保持与专用拥塞控制相当的基础性能（§\ref{sec:eval-transport}）？(4) WAFT 如何为分布式应用带来收益（§\ref{sec:eval-apps}）？
+We evaluate WAFT using a $100$~Gbps DPDK prototype and ns-3 packet-level simulations. Our evaluation answers four questions: (1)~Does backlog control accurately enforce continuous, wide-span weights across hardware paths, multipath load balancers, and overlapping topologies (\S\ref{sec:eval-multipath})? (2)~How fast does WAFT converge under online reweighting and cluster-scale concurrency (\S\ref{sec:eval-dynamics})? (3)~Does WAFT match dedicated datacenter congestion control on baseline performance (\S\ref{sec:eval-transport})? (4)~How does WAFT benefit distributed applications (\S\ref{sec:eval-apps})?
 
 % =========================================================================
 % 5.1 Implementation and Experimental Setup
@@ -16,9 +16,9 @@ We evaluate WAFT using ns-3 packet-level simulations and a $100$~Gbps DPDK proto
 \label{sec:eval-setup}
 \label{sec:impl}
 
-% 中文翻译：系统实现。我们在 ns-3 与用户态 DPDK 原型中将 WAFT 实现为位于多路径传输协议之上的发送端速率控制模块。DPDK 原型基于 DPDK~22.11 运行于 $100$~Gbps 网卡，直接在主机 CPU 上以软件方式执行；为构造多条竞争流，发送端实例化多条独立逻辑 UDP 流，每条流各自运行数据包步调发送、SACK 丢包恢复、多路径熵值选择、WAFT 的 $O(1)$ 积压观测器（表 \ref{tab:observer-events}）与有界增益窗口控制器。两套实现均只维护每流 $O(1)$ 状态。
+% 中文翻译：系统实现。我们在用户态 DPDK 原型与 ns-3 中将 WAFT 实现为位于多路径传输协议之上的发送端速率控制模块。DPDK 原型基于 DPDK~22.11 运行于 $100$~Gbps 网卡，直接在主机 CPU 上以软件方式执行；为构造多条竞争流，发送端实例化多条独立逻辑 UDP 流，每条流各自运行数据包步调发送、SACK 丢包恢复、多路径熵值选择、WAFT 的 $O(1)$ 积压观测器（表 \ref{tab:observer-events}）与有界增益窗口控制器。两套实现均只维护每流 $O(1)$ 状态。
 \paragraph{Implementation.}
-We implement WAFT as a sender-side rate-control module above a multipath transport in both ns-3 and a user-space DPDK prototype. Built on DPDK~22.11 over $100$~Gbps NICs, the prototype runs directly in software on the host CPU; to generate multiple competing flows, the sender instantiates independent logical UDP flows, each with its own packet pacer, SACK loss recovery, multipath entropy selector, WAFT $O(1)$ backlog observer (Table~\ref{tab:observer-events}), and bounded-gain window controller. Both implementations maintain only $O(1)$ per-flow state.
+We implement WAFT as a sender-side rate-control module above a multipath transport in both a user-space DPDK prototype and ns-3. Built on DPDK~22.11 over $100$~Gbps NICs, the prototype runs directly in software on the host CPU; to generate multiple competing flows, the sender instantiates independent logical UDP flows, each with its own packet pacer, SACK loss recovery, multipath entropy selector, WAFT $O(1)$ backlog observer (Table~\ref{tab:observer-events}), and bounded-gain window controller. Both implementations maintain only $O(1)$ per-flow state.
 
 \begin{figure}[t]
   \centering
@@ -117,9 +117,9 @@ Figure~\ref{fig:eval-wba-multipath}(c) widens the max-to-min weight ratio ($w_{\
   \label{fig:eval-wba-k16}
 \end{figure}
 
-% 中文翻译：快速平稳的在线权重切换。图 \ref{fig:eval-wba-step} 对比了五种方案在 $2\times 100$~Gbps REPS 路径上不重置流状态、在线改权时的逐流吞吐轨迹。WAFT 在数个 RTT 内平稳完成每次切换，稳态误差低于 $1\%$ 且速率波动很小。相比之下，S\"oze 在提权时会堆积过多队列、拖慢每 RTT 反馈节奏，且跨路径队列起伏扭曲其最大单跳时延标签，始终无法稳定；W-Swift 则在多路径 RTT 抖动下压缩了目标权重比。交换机调度的 NUMFabric 与集中式 Flowtune 在这个小型对称池上能平滑切换，但二者依赖定制交换机队列或全局求解器，在前述非对称重叠路径与下文集群规模下均会受限。
+% 中文翻译：快速平稳的在线权重切换。图 \ref{fig:eval-wba-step} 对比了五种方案在 $2\times 100$~Gbps REPS 路径上不重置流状态、在线改权时的逐流吞吐轨迹。WAFT 在数个 RTT 内平稳完成每次切换，稳态误差低于 $1\%$ 且速率波动很小。相比之下，S\"oze 在提权时会堆积过多队列、拖慢每 RTT 反馈节奏，且跨路径队列起伏扭曲其最大单跳时延标签，始终无法稳定；W-Swift 则在多路径 RTT 抖动下压缩了目标权重比。交换机辅助的 NUMFabric 与集中式 Flowtune 在这个小型对称池上能平滑切换，但二者依赖定制交换机支持或全局求解器，在前述非对称重叠路径与下文集群规模下均会受限。
 \paragraph{Fast, smooth online reweighting.}
-Figure~\ref{fig:eval-wba-step} compares per-flow goodput trajectories over $2\times 100$~Gbps REPS paths across online weight steps without resetting flow state. WAFT completes every transition smoothly within a few RTTs with steady-state error below $1\%$ and low rate jitter. By contrast, S\"oze builds excess queue during step-up, slowing its per-RTT feedback, and oscillates without settling because cross-path queue fluctuations distort its max-hop delay tag; W-Swift compresses the intended weight ratios under multipath RTT jitter. Switch-scheduled NUMFabric and centralized Flowtune step smoothly on this small symmetric pool, yet both rely on custom switch queues or a global solver that break down under asymmetric overlap or cluster scale below.
+Figure~\ref{fig:eval-wba-step} compares per-flow goodput trajectories over $2\times 100$~Gbps REPS paths across online weight steps without resetting flow state. WAFT completes every transition smoothly within a few RTTs with steady-state error below $1\%$ and low rate jitter. By contrast, S\"oze builds excess queue during step-up, slowing its per-RTT feedback, and oscillates without settling because cross-path queue fluctuations distort its max-hop delay tag; W-Swift compresses the intended weight ratios under multipath RTT jitter. Switch-assisted NUMFabric and centralized Flowtune step smoothly on this small symmetric pool, yet both rely on custom switch support or a global solver that break down under asymmetric overlap or cluster scale below.
 
 \begin{figure*}[!t]
   \centering
@@ -237,9 +237,9 @@ We run Meta-Llama-3-8B~\cite{llama3,fsdp,zero} across $16\times\text{A100}$ GPUs
 \paragraph{Prefix-KV serving.}
 On an $8\times\text{H100}$ node serving Meta-Llama-3-70B~\cite{llama3}, we prioritize remote Mooncake KV fetches~\cite{mooncake} ($w = 4.0$) over eight concurrent checkpoint streams ($w = 1.0$). As shown in Figure~\ref{fig:eval-real-apps}(b), REPS-WAFT reduces mean and P99 TTFT by $76.7\%$ and $63.0\%$ over REPS-Equal, while work conservation returns the full uplink pool between requests so checkpoint completion rises by only $2.45\%$.
 
-% 中文翻译：在线 Shuffle 共流。我们在 $75\%$ 负载下按无参数 SEBF~\cite{aalo} 为泊松双部图共流赋权以优先小瓶颈共流。图 \ref{fig:eval-real-apps}(c) 显示，REPS-WAFT 消除队头阻塞，将所有共流减速比封顶在 $1.90\times$ 以内，使 P95 减速比较 REPS-Equal 与 ECMP-Equal 分别降低 $52.7\%$ 与 $66.8\%$。
+% 中文翻译：在线 Shuffle 共流。我们在 $75\%$ 负载下按无参数 SEBF~\cite{aalo} 为泊松双部图共流赋权以优先小瓶颈共流。图 \ref{fig:eval-real-apps}(c) 显示，REPS-WAFT 显著缓解队头阻塞，将所有共流减速比封顶在 $1.90\times$ 以内，使 P95 减速比较 REPS-Equal 与 ECMP-Equal 分别降低 $52.7\%$ 与 $66.8\%$。
 \paragraph{Online shuffle coflows.}
-We evaluate Poisson bipartite shuffle coflows at $75\%$ load weighted via parameter-free SEBF~\cite{aalo} to favor smaller-bottleneck coflows. Figure~\ref{fig:eval-real-apps}(c) shows that REPS-WAFT eliminates head-of-line blocking, capping every coflow's slowdown within $1.90\times$ and cutting P95 slowdown by $52.7\%$ vs.\ REPS-Equal and $66.8\%$ vs.\ ECMP-Equal.
+We evaluate Poisson bipartite shuffle coflows at $75\%$ load weighted via parameter-free SEBF~\cite{aalo} to favor smaller-bottleneck coflows. Figure~\ref{fig:eval-real-apps}(c) shows that REPS-WAFT mitigates head-of-line blocking, capping every coflow's slowdown within $1.90\times$ and cutting P95 slowdown by $52.7\%$ vs.\ REPS-Equal and $66.8\%$ vs.\ ECMP-Equal.
 
 % 中文翻译：三副本云存储。我们回放 AliStorage2019~\cite{hpcc} 三副本 WAL 写（$w = 3.2$）并与 $6$--$14$ 个纠删码重建槽位~\cite{ceph}（$w = 0.8$）共享上联。图 \ref{fig:eval-real-apps}(d) 显示，随着重建并发增加，REPS-WAFT 始终将前台写耗时稳控在 $15$~ms 附近，较 REPS-Equal 与 ECMP-Equal 最高加速 $28.1\%$ 与 $41.7\%$，且后台重建耗时变化不足 $0.3\%$。
 \paragraph{Replicated cloud storage.}
