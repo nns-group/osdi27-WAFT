@@ -14,7 +14,7 @@ Modern datacenter workloads for distributed machine learning, data analytics, an
   \centering
   \includegraphics[width=\columnwidth]{figures/intro_motivation.pdf}
   % 中文翻译：流级加权分配可显著加速应用执行。(a) 三条 $100$~MB 流（$A, B_1, B_2$）在 $100$~Gbps 网卡上共享 $200$~Gbps 现代多路径网络，其中流 $A$ 解锁耗时 $4.2$~ms 的计算 $C$。(b) ns-3 执行时间线（§\ref{sec:eval-apps-scenarios}）：等权共享将 $C$ 暴露在尾部（$16.7$~ms），而 WAFT 优先完成 $A$ 并将 $C$ 彻底隐藏（$12.6$~ms，$-25\%$）。
-  \caption{Flow-level weighted allocation accelerates application execution. \textbf{(a)}~Three $100$~MB flows ($A, B_1, B_2$) on $100$~Gbps NICs share a $200$~Gbps modern multipath fabric, where $A$ unlocks a $4.2$~ms task $C$. \textbf{(b)}~ns-3 timelines (\S\ref{sec:eval-apps-scenarios}): equal sharing exposes $C$ at the tail ($16.7$~ms), whereas WAFT prioritizes $A$ and hides $C$ completely ($12.6$~ms, $-25\%$).}
+  \caption{Flow-level weighted allocation accelerates application execution. \textbf{(a)}~Three $100$~MB flows ($A, B_1, B_2$) on $100$~Gbps NICs share a $200$~Gbps modern multipath fabric, where $A$ unlocks a $4.2$~ms task $C$. \textbf{(b)}~ns-3 timelines (\S\ref{sec:eval-apps-scenarios}): equal sharing exposes $C$ at the tail ($16.7$~ms), whereas WAFT prioritizes $A$ and hides $C$ completely ($12.6$~ms, $-25\%$).\notey{consider this: The workload DAG of an example task (a), and the benifit of weighted allocation (b).}}
   \label{fig:intro-motivation}
 \end{figure}
 
@@ -81,6 +81,12 @@ Pure End-Host CC (Seawall, WVCC~\cite{seawall,wvcc}) &
 Prior work allocates bandwidth through in-network schedulers~\cite{pifo,gearbox,numfabric}, centralized allocators~\cite{fastpass,flowtune}, or decentralized end-host schemes~\cite{seawall,soze,zephyr}. While effective under earlier coarse-grained, single-path, or lower-speed assumptions, these approaches struggle as modern datacenters evolve. Commodity switches expose only 8 hardware queues per port without per-flow WFQ~\cite{pias,gearbox,sonic-qos}, yet fabric-wide custom switch pipelines or in-network telemetry face steep barriers in brownfield deployments, and centralized solvers scale poorly to large clusters~\cite{flowtune}. Meanwhile, stateless multipath transports such as flowlet switching and packet spraying~\cite{plb,reps,srd} spread each flow across unevenly loaded links, causing per-port switch schedulers to double-count flows and distorting the congestion signals that single-path end-host schemes rely on. Finally, on hundreds-of-Gbps links, sub-millisecond churn and shifting traffic splits outpace centralized or multi-hop control loops, while large BDPs and tight queueing-delay budgets~\cite{hpcc,swift} cause aggressive local updates to overshoot small queues and oscillate.
 
 \notezxz{What's stateless multipath?}
+
+\notey{full name of WFQ.}
+
+\notey{check terms: `fabric-wide custom switch pipelines', `brownfield deployment'.}
+
+\notey{check the sentence: ``Finally...''.}
 
 % 中文翻译：本文提出 WAFT，一种完全分布式、源端驱动的流级工作保持带宽分配系统。应用只需为每条流指定相对权重，WAFT 便按比例划分竞争容量，无需交换机支持、集中式协调或逐路径状态。WAFT 基于一个简洁的洞察：在拥塞的共享 FIFO 队列中，一条流在队列中占据的字节比例（即其积压 backlog）直接决定了它分得的链路带宽比例。在多条路径上，一条流的排队字节跨路径自然相加，因此控制其总积压即可协调聚合带宽，无论数据包如何分散，即便各路径上的竞争程度不断变化亦然。WAFT 据此按权重为每条流设定积压目标，使每个发送端能够在本地调节自身份额，无需获知远端瓶颈容量、竞争流权重或逐路径分流比例。
 We present WAFT, a fully distributed and source-driven system for work-conserving, flow-level bandwidth allocation. Applications assign each flow a relative weight, and WAFT divides contended capacity proportionally without switch support, centralized coordination, or per-path state. WAFT builds on a simple insight: at a congested FIFO queue, a flow's share of queued bytes (its \emph{backlog}) directly determines its share of link bandwidth. Across multiple paths, a flow's queued bytes sum naturally across routes, so controlling its total backlog coordinates aggregate bandwidth regardless of how packets are spread, even as contention varies across paths. WAFT therefore sets each flow's target backlog proportional to its weight, enabling each sender to regulate its share locally without knowing remote bottleneck capacities, competing flows' weights, or per-path split ratios.
