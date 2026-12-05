@@ -45,8 +45,11 @@
 
 \newcommand{\notey}[1]{\textcolor{red}{[Yang: #1]}}
 \newcommand{\notezxz}[1]{\textcolor{blue}{[ZXZ:#1]}}
-
 \usepackage[normalem]{ulem}
+\definecolor{DKHDEL}{HTML}{B58900}
+\definecolor{DKHADD}{HTML}{2E7D32}
+\DeclareRobustCommand{\DKHDEL}[1]{\textcolor{DKHDEL}{\sout{#1}}}
+\DeclareRobustCommand{\DKHADD}[1]{\textcolor{DKHADD}{#1}}
 \newcommand{\reviewdel}[1]{\textcolor{violet}{\sout{#1}}}
 \newcommand{\reviewadd}[1]{\textcolor{red}{#1}}
 
