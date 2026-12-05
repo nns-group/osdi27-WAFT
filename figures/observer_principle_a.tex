@@ -34,15 +34,15 @@
 \def\xThree{6.40}
 \def\xEnd{7.16}
 
-% Clean 3-item top legend (centered across diagram)
-\def\yLeg{3.56}
+% Clean 3-item top legend (compact vertical clearance)
+\def\yLeg{2.88}
 \filldraw[fill=youngFill, draw=youngEdge, line width=0.55pt, rounded corners=0.6pt]
-  (1.48, \yLeg-0.075) rectangle (1.80, \yLeg+0.075);
+  (1.48, \yLeg-0.07) rectangle (1.80, \yLeg+0.07);
 \node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont, text=youngEdge!90!black]
   at (1.85, \yLeg) {Young ($\tau$)};
 
 \filldraw[fill=overFill, draw=overEdge, line width=0.55pt, rounded corners=0.6pt]
-  (3.48, \yLeg-0.075) rectangle (3.80, \yLeg+0.075);
+  (3.48, \yLeg-0.07) rectangle (3.80, \yLeg+0.07);
 \node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont, text=overEdge!90!black]
   at (3.85, \yLeg) {Over-aged ($D_b$)};
 
@@ -51,10 +51,10 @@
   at (6.23, \yLeg) {Period avg $\widehat{Q}_k$};
 
 % Unified Period k highlight strip across both subplots of (a)
-\def\yO{0.22}
-\def\dy{0.44}
-\def\yPktBase{1.58}
-\def\bh{0.25}
+\def\yO{0.20}
+\def\dy{0.35}
+\def\yPktBase{1.22}
+\def\bh{0.20}
 
 \fill[periodBg] (\xTwo, \yO) rectangle (\xThree, \yPktBase+5*\bh);
 
@@ -64,7 +64,7 @@
 \draw[line width=0.6pt, youngEdge!75] (\xThree, \yO) -- (\xThree, \yPktBase+5*\bh);
 
 % ---------- Upper subplot: 5 smoothly stacked packet bars ----------
-\draw[->, line width=0.52pt, axisGray] (\xZero, \yPktBase) -- (\xZero, \yPktBase+5*\bh+0.20);
+\draw[->, line width=0.52pt, axisGray] (\xZero, \yPktBase) -- (\xZero, \yPktBase+5*\bh+0.16);
 \draw[line width=0.52pt, axisGray] (\xZero, \yPktBase) -- (\xEnd, \yPktBase);
 \node[anchor=east, font=\fontsize{7.1}{8.0}\selectfont] at (\xZero - 0.14, \yPktBase+2.5*\bh) {Packets};
 
@@ -109,11 +109,11 @@
 \node[anchor=west, font=\fontsize{6.6}{7.2}\selectfont, text=overEdge!90!black, inner sep=1.5pt]
   at (6.77, \yPktBase+4.5*\bh) {$c_b$};
 
-% Clean braces above top packet bar (ample vertical clearance above brace peak)
-\draw[brace, draw=youngEdge] (4.173, \yPktBase+5*\bh+0.04) -- (5.823, \yPktBase+5*\bh+0.04)
-  node[midway, anchor=south, yshift=3.8pt, text=youngEdge!90!black] {$\tau$};
-\draw[brace, draw=overEdge] (5.823, \yPktBase+5*\bh+0.04) -- (6.730, \yPktBase+5*\bh+0.04)
-  node[midway, anchor=south, yshift=3.8pt, text=overEdge!90!black] {$D_b$};
+% Clean braces above top packet bar (compact vertical clearance)
+\draw[brace, draw=youngEdge] (4.173, \yPktBase+5*\bh+0.03) -- (5.823, \yPktBase+5*\bh+0.03)
+  node[midway, anchor=south, yshift=3.2pt, text=youngEdge!90!black] {$\tau$};
+\draw[brace, draw=overEdge] (5.823, \yPktBase+5*\bh+0.03) -- (6.730, \yPktBase+5*\bh+0.03)
+  node[midway, anchor=south, yshift=3.2pt, text=overEdge!90!black] {$D_b$};
 
 % ---------- Lower subplot: Exact O(t) staircase (vertical sum of over-aged bars) ----------
 \draw[densely dotted, line width=0.38pt, gridGray!75] (\xZero, \yO+\dy) -- (\xEnd-0.12, \yO+\dy);
@@ -150,7 +150,7 @@
   at (\xThree+0.07, \yO+1.44*\dy+0.04) {$\widehat{Q}_k$};
 
 % Lower axes + clean ticks
-\draw[->, line width=0.52pt, axisGray] (\xZero, \yO) -- (\xZero, \yO+2*\dy+0.20);
+\draw[->, line width=0.52pt, axisGray] (\xZero, \yO) -- (\xZero, \yO+2*\dy+0.16);
 \draw[->, line width=0.52pt, axisGray] (\xZero, \yO) -- (\xEnd, \yO);
 \node[anchor=east, font=\fontsize{7.1}{8.0}\selectfont] at (\xZero - 0.30, \yO+\dy) {$O(t)$};
 \foreach \k in {0, 1, 2} {

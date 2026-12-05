@@ -59,7 +59,7 @@ Commodity Switch QoS (8Q DWRR~\cite{drr,sonic-qos}) &
 \xmark\ Enforces weights per port only &
 \pmark\ Slow control-plane weight updates \\[2.5pt]
 Programmable Schedulers (PIFO, Gearbox~\cite{pifo,gearbox}) &
-\xmark\ Requires custom switch hardware &
+\xmark\ Requires switch hardware changes &
 \pmark\ Limited by switch memory/state &
 \xmark\ Enforces weights per port only &
 \cmark\ Instant line-rate scheduling \\[2.5pt]
@@ -82,7 +82,7 @@ Pure End-Host (Seawall, MulTCP~\cite{seawall,multcp}) &
 \textbf{WAFT} &
 \cmark\ \textbf{Unmodified FIFO switches} &
 \cmark\ \textbf{Continuous per-flow weights} &
-\cmark\ \textbf{Path-agnostic across all paths} &
+\cmark\ \textbf{Path-independent sharing} &
 \cmark\ \textbf{Sub-millisecond, non-oscillatory} \\
 \bottomrule
 \end{tabularx}
