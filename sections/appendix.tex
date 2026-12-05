@@ -194,29 +194,42 @@ Without traffic mixing or pacing, synchronized bursts can sample distinct phases
 \section{Observer Exactness, Window Stability, and Calibration}
 \label{app:c}
 
-This appendix proves exact moment reconstruction (Eq.~\eqref{eq:design-14} in \S\ref{sec:observer}), derives Proposition~\ref{prop:window-stability} (\S\ref{sec:window}), and formalizes the offline parameter operating range for $a$ (\S\ref{sec:discussion}).
+This appendix proves exact period-average reconstruction (Eq.~\eqref{eq:design-14} in \S\ref{sec:observer}), formalizes and proves local stability of the window controller (Proposition~\ref{prop:window-stability}, \S\ref{sec:window}), and derives the offline parameter operating range for $a$ (\S\ref{sec:discussion}).
 
-\subsection{Exactness of Constant-Space Moment Reconstruction}
+\subsection{Exactness of Period-Average Reconstruction}
 \label{app:c-1}
 
 \begin{proof}[Proof of Eq.~\eqref{eq:design-14}]
-Let $H = \tau$ and $t_k = k \tau$. Integrating $O_i(t) = I_i(t) - Y_i(t)$ over the half-open period $[t_k, t_{k+1})$ gives $\tau \widehat{Q}_{i,k} = J_k - Y_k$, where $J_k = \int_{t_k}^{t_{k+1}} I_i(t)\,dt$ and $Y_k = \int_{t_k}^{t_{k+1}} Y_i(t)\,dt$. Using the byte-level representation $Y_i(t) = \sum_{b \in i} v_b \mathbf{1}\{s_b \le t < s_b + \tau\}$ from Appendix~\ref{app:a-1} (valid whenever $c_b - s_b \ge \tau$), Fubini's theorem yields
+Let $H = \tau$ and $t_k = k \tau$. Integrating $O_i(t) = S_i(t - \tau) - A_i(t)$ over the half-open period $[t_k, t_{k+1})$ and substituting $u = t - \tau$ in the first term yields
 \begin{equation}
-  Y_k = \sum_{b \in i} v_b \,\big|[s_b, s_b + \tau) \cap [t_k, t_k + \tau)\big|.
+  \tau \widehat{Q}_{i,k}
+  = \int_{t_{k-1}}^{t_k} S_i(u)\,du - \int_{t_k}^{t_{k+1}} A_i(t)\,dt.
   \label{eq:app-d-overlap}
 \end{equation}
-The intersection in Eq.~\eqref{eq:app-d-overlap} is non-empty only if $t_{k-1} < s_b < t_{k+1}$. Partitioning send times across the two half-open periods $[t_{k-1}, t_k)$ and $[t_k, t_{k+1})$ with intra-period offset $\delta_b = s_b - t_m \in [0, \tau)$ for $s_b \in [t_m, t_{m+1})$:
-\begin{enumerate}
-  \item For $s_b \in [t_{k-1}, t_k)$, $[s_b, s_b + \tau) \cap [t_k, t_{k+1}) = [t_k, t_k + \delta_b)$ of length $\delta_b$, summing to $\sum v_b \delta_b = V_{k-1}$.
-  \item For $s_b \in [t_k, t_{k+1})$, the overlap is $[t_k + \delta_b, t_{k+1})$ of length $\tau - \delta_b$, summing to $\tau B_k - V_k$.
-\end{enumerate}
-Hence $Y_k = V_{k-1} + (\tau B_k - V_k)$, proving Eq.~\eqref{eq:design-14}. Processing boundary-timestamped events ($t = t_{k+1}$) immediately after finalizing period $k$ respects the half-open convention $[t_k, t_{k+1})$. Because $I_i(t)$ is piecewise constant between send and ACK events, incremental area accumulation $J_k \gets J_k + I_i(t^-)(t - t_{\mathrm{last}})$ is exact in $O(1)$ time and $O(1)$ space per flow, matching buffering per-packet timestamps across $(t - \tau, t]$ ($O(\mathrm{BDP})$ memory) or tracking per-path subflow histories ($O(P)$ memory) with zero period-average discrepancy. More generally, for any integer divisor $H = \tau / m$ ($m \in \mathbb{Z}^+$), $[s_b, s_b + m H) \cap [t_k, t_{k+1})$ is non-empty for $s_b \in (t_{k-m}, t_{k+1})$ and partitions into $m + 1$ disjoint cohorts: $[t_{k-m}, t_{k-m+1})$ contributes $V_{k-m}$, each intermediate period $[t_{k-j}, t_{k-j+1})$ ($1 \le j \le m - 1$) stays young throughout period $k$ and contributes $H B_{k-j}$, and $[t_k, t_{k+1})$ contributes $H B_k - V_k$, yielding $Y_k = V_{k-m} + \sum_{j=1}^{m-1} H B_{k-j} + (H B_k - V_k)$ with $m - 1$ additional $(B, V)$ history slots (e.g., one extra slot at $H = \tau/2$).
+On $[t_{k-1}, t_k)$, $S_i(u) = S_i(t_k) - \sum_{b \in \mathcal{S}_{k-1}} v_b \mathbf{1}\{u < s_b\}$, where $\mathcal{S}_{k-1} = \{b \in i : s_b \in [t_{k-1}, t_k)\}$. Integrating over $[t_{k-1}, t_k)$ gives
+\[
+  \int_{t_{k-1}}^{t_k} S_i(u)\,du
+  = \tau S_i(t_k) - \sum_{b \in \mathcal{S}_{k-1}} v_b (s_b - t_{k-1})
+  = \tau S_i(t_k) - V_{k-1}.
+\]
+Similarly, on $[t_k, t_{k+1})$, $A_i(t) = A_i(t_{k+1}) - \sum_{b \in \mathcal{A}_k} v_b \mathbf{1}\{t < c_b\}$, where $\mathcal{A}_k = \{b \in i : c_b \in [t_k, t_{k+1})\}$, giving
+\[
+  \int_{t_k}^{t_{k+1}} A_i(t)\,dt
+  = \tau A_i(t_{k+1}) - \sum_{b \in \mathcal{A}_k} v_b (c_b - t_k)
+  = \tau A_i(t_{k+1}) - U_k.
+\]
+Substituting both integrals into Eq.~\eqref{eq:app-d-overlap} and dividing by $\tau$ yields Eq.~\eqref{eq:design-14}. Processing boundary-timestamped events ($t = t_{k+1}$) immediately after finalizing period $k$ respects the half-open convention $[t_k, t_{k+1})$. Because every send updates $V_k$ and every ACK updates $U_k$ in $O(1)$ time using only four scalar counters ($S(t_k), V_{k-1}, V_k, U_k$), the observer matches per-packet timestamp buffering ($O(\mathrm{BDP})$ memory) and per-path subflow tracking ($O(P)$ memory) with zero period-average discrepancy. More generally, for any integer divisor $H = \tau / m$ ($m \in \mathbb{Z}^+$), substituting $u = t - m H$ shifts the send integral to $[t_{k-m}, t_{k-m+1})$, yielding $\widehat{Q}_{i,k} = \big(S_i(t_{k-m+1}) - A_i(t_{k+1})\big) + (U_k - V_{k-m}) / H$ with $m$ history slots of $(S, V)$.
 \end{proof}
 
 \subsection{Regime-Independent Local Stability of the Window Controller}
 \label{app:c-2}
 
-\begin{proof}[Derivation of Proposition~\ref{prop:window-stability}]
+\begin{proposition}[Regime-Independent Local Stability]
+\label{prop:window-stability}
+On a shared bottleneck with $\mathrm{BDP} = C\tau$ and $q_\Sigma > 0$, the linearized quasi-static dynamics of Eq.~\eqref{eq:design-19} decouple into share and aggregate modes with eigenvalues $\lambda_{\mathrm{share}} = 1 - g\min\!\big(1,\, \kappa q_\Sigma / (\mathrm{BDP} + q_\Sigma)\big)$ and $\lambda_{\mathrm{aggregate}} = 1 - g\min\!\big(\kappa,\, (\mathrm{BDP} + q_\Sigma)/q_\Sigma\big)$. Equilibrium is locally asymptotically stable for all $\mathrm{BDP}, q_\Sigma > 0$ if and only if $0 < g\kappa < 2$, and converges monotonically without oscillation whenever $0 < g\kappa \le 1$.
+\end{proposition}
+
+\begin{proof}[Proof of Proposition~\ref{prop:window-stability}]
 Consider $n$ persistent flows sharing a bottleneck of capacity $C$ with common baseRTT $\tau$ under the quasi-static fluid approximation (where the shared FIFO queue equilibrates between controller updates). Let $B \triangleq \mathrm{BDP} = C \tau$, $q_\Sigma = \sum_{i=1}^n q_i > 0$, and $S = \sum_{i=1}^n W_i > B$. At the quasi-static shared-FIFO fluid equilibrium, total RTT is $S / C$, queueing delay is $d = (S - B)/C$, flow $i$'s rate is $r_i = C W_i / S$, and its backlog is
 \begin{equation}
   Q_i(\mathbf{W}) = r_i d = W_i \!\left(1 - \frac{B}{S}\right).

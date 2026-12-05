@@ -9,8 +9,8 @@
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.88\columnwidth]{figures/testbed_setup.pdf}
-  % 中文翻译：在单台 Tofino 交换机上模拟四条并行 $10$~Gbps 多路径：经 In（$100$~Gbps）入端口进入的报文按 UDP 源端口哈希分发至四个限速 MAC 回环 FIFO 端口（P1--P4，合计 $40$~Gbps），回环后再汇入 Out 转发。
-  \caption{Emulating four parallel $10$~Gbps paths on a single Tofino switch: packets arriving at In ($100$~Gbps) are UDP-port hashed across four shaped MAC-loopback FIFO ports (P1--P4, $40$~Gbps total) and then forwarded to Out.}
+  % 中文翻译：单台 Tofino 交换机四路径测试床：In（$100$~Gbps）哈希至四个 $10$~Gbps MAC 回环 FIFO 端口（P1--P4）至 Out。
+  \caption{Four-path testbed on one Tofino switch: In ($100$~Gbps) hashes across four $10$~Gbps MAC-loopback FIFO ports (P1--P4) to Out.}
   \label{fig:testbed-setup}
 \end{figure}
 
@@ -36,8 +36,8 @@
     \caption{1:3$\to$3:1 reversal (100\,$\mu$s)}
     \label{fig:eval-testbed-c}
   \end{subfigure}
-  % 中文翻译：$100$~Gbps 网卡（DPDK）与四条 $10$~Gbps 交换机硬件 FIFO 路径上对积压分配原理的实机验证：(a) 逐流本地积压 $Q(t)$ 跟踪目标 $q_i$（淡线为 $10$~ms 瞬时观测，实线为 $100$~ms 分段均值；$t = 2$~s 时 Flow~0 保持 $q_0$ 不变而仅 Flow~1 将 $q_1$ 增至 $3\times$）；(b) $10$~ms 实收吞吐随积压目标自动按权切换（$99.0\%$ 利用率、$3.1\%$ 误差、零重传）；(c) $1{:}3 \to 3{:}1$ 反转的 $100~\mu\text{s}$ 放大视图（$0.2$~ms 收敛）。
-  \caption{Hardware validation of backlog-driven allocation on $100$~Gbps ConnectX-7 NICs (DPDK) over four $10$~Gbps hardware FIFO switch paths: \textbf{(a)}~per-flow local backlog $Q(t)$ vs.\ target $q_i$ (faint: $10$~ms snapshots; solid: $100$~ms mean; at $2$~s Flow~0 keeps $q_0$ fixed while Flow~1 triples $q_1$); \textbf{(b)}~$10$~ms receive throughput across $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ ($99.0\%$ utilization, $3.1\%$ error, zero retransmissions); \textbf{(c)}~$100~\mu\text{s}$ zoom of the $1{:}3 \to 3{:}1$ reversal settling in $0.2$~ms.}
+  % 中文翻译：DPDK 四条 $10$~Gbps 硬件 FIFO 路径在 $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ 下的实机验证：(a) 本地积压 $Q(t)$ 跟踪目标 $q_i$（淡：$10$~ms；实：$100$~ms 均值）；(b) $10$~ms 吞吐（$99.0\%$ 利用率、$3.1\%$ 误差、零丢包）；(c) $1{:}3 \to 3{:}1$ 反转 $100~\mu\text{s}$ 放大（$0.2$~ms 收敛）。
+  \caption{DPDK hardware validation over four $10$~Gbps switch FIFO paths across $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$: \textbf{(a)}~local backlog $Q(t)$ vs.\ target $q_i$ (faint: $10$~ms; solid: $100$~ms mean); \textbf{(b)}~$10$~ms goodput ($99.0\%$ util., $3.1\%$ error, $0$ drops); \textbf{(c)}~$100~\mu\text{s}$ zoom of $1{:}3 \to 3{:}1$ ($0.2$~ms settling).}
   \label{fig:eval-testbed}
 \end{figure*}
 
@@ -52,9 +52,9 @@ We evaluate WAFT using a $100$~Gbps DPDK prototype and ns-3 packet-level simulat
 \label{sec:eval-setup}
 \label{sec:impl}
 
-% 中文翻译：系统实现。我们在用户态 DPDK 原型与 ns-3 中将 WAFT 实现为位于多路径传输协议之上的发送端速率控制模块。DPDK 原型基于 DPDK~22.11 运行于 $100$~Gbps 网卡，直接在主机 CPU 上以软件方式执行；为构造多条竞争流，发送端实例化多条独立逻辑 UDP 流，每条流各自运行数据包步调发送、SACK 丢包恢复、多路径熵值选择、WAFT 的 $O(1)$ 积压观测器（表 \ref{tab:observer-events}）与有界增益窗口控制器。两套实现均只维护每流 $O(1)$ 状态。
+% 中文翻译：系统实现。我们在用户态 DPDK 原型与 ns-3 中将 WAFT 实现为位于多路径传输协议之上的发送端速率控制模块。DPDK 原型基于 DPDK~22.11 运行于 $100$~Gbps 网卡，直接在主机 CPU 上以软件方式执行；为构造多条竞争流，发送端实例化多条独立逻辑 UDP 流，每条流各自运行数据包步调发送、SACK 丢包恢复、多路径熵值选择、WAFT 的积压观测器与窗口控制器。两套实现均只维护每流 $O(1)$ 状态。
 \paragraph{Implementation.}
-We implement WAFT as a sender-side rate-control module above a multipath transport in both a user-space DPDK prototype and ns-3. Built on DPDK~22.11 over $100$~Gbps NICs, the prototype runs directly in software on the host CPU; to generate multiple competing flows, the sender instantiates independent logical UDP flows, each with its own packet pacer, SACK loss recovery, multipath entropy selector, WAFT $O(1)$ backlog observer (Table~\ref{tab:observer-events}), and bounded-gain window controller. Both implementations maintain only $O(1)$ per-flow state.
+We implement WAFT as a sender-side rate-control module above a multipath transport in both a user-space DPDK prototype and ns-3. Built on DPDK~22.11 over $100$~Gbps NICs, the prototype runs directly in software on the host CPU; to generate multiple competing flows, the sender instantiates independent logical UDP flows, each with its own packet pacer, SACK loss recovery, multipath entropy selector, WAFT backlog observer, and window controller. Both implementations maintain only $O(1)$ per-flow state.
 
 % 中文翻译：硬件测试床。如图 \ref{fig:testbed-setup} 所示，物理测试床通过一台 Intel Tofino 交换机（并经一台无拥塞 $100$~Gbps 二层透传交换机）互连两台配备 $100$~Gbps BlueField-3/ConnectX-7 网卡的 Xeon Gold 5418Y 服务器。为了在不使用定制调度或遥测的前提下用单台交换机模拟四条独立多路径，Tofino 交换机将经 In 端口进入的数据包按发送端设置的 UDP 源端口（熵值）哈希至四个 MAC 层回环端口（P1--P4）。每个回环端口拥有独立的硬件 FIFO 出口队列、标准端口限速器（每端口 $10$~Gbps，合计 $40$~Gbps）以及标准 ECN 阈值；报文通过对应限速队列并经 MAC 回环重新进入交换机后，经 Out 端口转发至接收端。由于 $40$~Gbps 汇聚瓶颈远低于 $100$~Gbps 主机上联，所有带宽竞争与速率分化均完全发生在交换机的四个硬件 FIFO 队列内。
 \paragraph{Hardware testbed.}
@@ -80,8 +80,8 @@ Our ns-3 simulations span three topology families: (1)~multi-rack leaf-spine and
     \caption{40G hotspot}
     \label{fig:eval-wba-lbs-b}
   \end{subfigure}
-  % 中文翻译：跨六种包级多路径负载均衡器的最差份额误差（$8$ 流，$4\times 100$~Gbps，$1{:}2{:}4$）：(a) 对称池；(b) 单脊 $40$~Gbps 热点。
-  \caption{Worst-flow share error across six packet-level multipath load balancers ($8$ flows, $4\times 100$~Gbps, $1{:}2{:}4$): \textbf{(a)}~symmetric pool; \textbf{(b)}~$40$~Gbps downstream spine hotspot.}
+  % 中文翻译：六种包级负载均衡器在对称路径与 $40$~Gbps 热点下的最差流误差（$8$ 流，$4\times 100$~Gbps，$1{:}2{:}4$）。
+  \caption{Worst-flow error across six packet-level load balancers ($8$ flows, $4\times 100$~Gbps, $1{:}2{:}4$): symmetric vs.\ $40$~Gbps hotspot.}
   \label{fig:eval-wba-lbs}
 \end{figure}
 
@@ -144,8 +144,8 @@ Our ns-3 simulations span three topology families: (1)~multi-rack leaf-spine and
     \caption{Flowtune step}
     \label{fig:eval-wba-step-e}
   \end{subfigure}
-  % 中文翻译：$2\times 100$~Gbps REPS 上五种方案在在线改权 $1{:}1{:}1{:}1 \to 1{:}2{:}3{:}4 \to 4{:}3{:}2{:}1 \to 1{:}1{:}1{:}1$（$4, 8, 12$~ms）下的 $20~\mu\text{s}$ 吞吐轨迹（虚线为理想份额）。
-  \caption{Per-flow $20~\mu\text{s}$ goodput over $2\times 100$~Gbps REPS paths across online weight steps $1{:}1{:}1{:}1 \to 1{:}2{:}3{:}4 \to 4{:}3{:}2{:}1 \to 1{:}1{:}1{:}1$ (dashed: ideal shares).}
+  % 中文翻译：$2\times 100$~Gbps REPS 在线改权 $1{:}1{:}1{:}1 \to 1{:}2{:}3{:}4 \to 4{:}3{:}2{:}1 \to 1{:}1{:}1{:}1$ 下的逐流 $20~\mu\text{s}$ 吞吐（虚线：理想份额）。
+  \caption{Per-flow $20~\mu\text{s}$ goodput ($2\times 100$~Gbps REPS) under online steps $1{:}1{:}1{:}1 \to 1{:}2{:}3{:}4 \to 4{:}3{:}2{:}1 \to 1{:}1{:}1{:}1$ (dashed: ideal).}
   \label{fig:eval-wba-step}
 \end{figure*}
 
@@ -185,8 +185,8 @@ WAFT generalizes across diverse multipath load balancers because aggregate backl
     \caption{Flow count ($K = 16$)}
     \label{fig:eval-wba-k16-b}
   \end{subfigure}
-  % 中文翻译：半数流在线改权（$1 \to 4$）时的 $\pm 5\%$ 收敛扩展性：(a) 拓扑规模（$48$--$1{,}024$ 主机、$2$--$6$ 跳，$N = 128$）；(b) $K = 16$ 活跃流数（$N = 8$--$2{,}048$）。Flowtune 报告集中式求解与控制耗时。
-  \caption{Convergence-time ($\pm 5\%$) scalability as half of active flows step $w_i: 1 \to 4$: \textbf{(a)}~topology scale ($48$--$1{,}024$ hosts, $2$--$6$ hops, $N = 128$); \textbf{(b)}~active flows on $K = 16$ ($N = 8$--$2{,}048$). Flowtune reports centralized solving and control time.}
+  % 中文翻译：半数流改权 $w_i: 1 \to 4$ 时的 $\pm 5\%$ 收敛扩展性：(a) 拓扑规模（$48$--$1{,}024$ 主机）；(b) 活跃流数（$K = 16$）。Flowtune 为求解加控制耗时。
+  \caption{Convergence ($\pm 5\%$) when half the flows step $w_i: 1 \to 4$ across \textbf{(a)}~topology scale ($48$--$1{,}024$ hosts) and \textbf{(b)}~flow count ($K = 16$). Flowtune shows solver + control time.}
   \label{fig:eval-wba-k16}
 \end{figure}
 
@@ -266,8 +266,8 @@ Figure~\ref{fig:eval-wba-k16}(a) and Figure~\ref{fig:eval-wba-k16}(b) evaluate c
     \caption{Dynamic straggler coflow}
     \label{fig:eval-intra-setup-b}
   \end{subfigure}
-  % 中文翻译：两类应用内通信模式的任务执行 DAG：(a) 静态算通重叠，关键流 $F_1$ 完成后解锁 Compute $K$ 并与 $F_2, F_3$ 重叠；(b) 动态慢流共流，运行至 $1.68$~ms 时向 $F_1$ 追加 $+80$~MB 溢写并触发按剩余字节动态加权。
-  \caption{Task-execution DAGs for intra-application communication patterns: \textbf{(a)}~static comp--comm overlap where $F_1$ unlocks Compute~$K$ to overlap with $F_2, F_3$; \textbf{(b)}~dynamic straggler coflow where a $+80$~MB spill onto $F_1$ at $1.68$~ms triggers runtime reweighting.}
+  % 中文翻译：应用内通信 DAG：(a) $F_1$ 解锁 Compute $K$ 与 $F_2, F_3$ 重叠；(b) $1.68$~ms 处 $F_1$ 追加 $+80$~MB 溢写触发动态调权。
+  \caption{Intra-application DAGs: \textbf{(a)}~$F_1$ unlocks Compute~$K$ to overlap with $F_2, F_3$; \textbf{(b)}~a $+80$~MB spill on $F_1$ at $1.68$~ms triggers dynamic reweighting.}
   \label{fig:eval-intra-setup}
 \end{figure}
 
@@ -317,8 +317,8 @@ In Figure~\ref{fig:eval-intra-setup}(a), three $100$~MB flows start concurrently
     \caption{Coflow residual}
     \label{fig:eval-intra-results-b}
   \end{subfigure}
-  % 中文翻译：应用内通信模式包级结果：(a) 静态重叠与动态共流的 $2\times 2$ 归一化完成时间；(b) $1.68$~ms 溢写后的共流剩余载荷轨迹。
-  \caption{Packet-level results on intra-application patterns: \textbf{(a)}~$2\times 2$ normalized JCT/CCT; \textbf{(b)}~coflow residual payload after the $1.68$~ms spill.}
+  % 中文翻译：应用内模式结果：(a) 归一化 JCT/CCT；(b) $1.68$~ms 溢写后的共流剩余字节。
+  \caption{Intra-application results: \textbf{(a)}~normalized JCT/CCT; \textbf{(b)}~coflow residual bytes after the $1.68$~ms spill.}
   \label{fig:eval-intra-results}
 \end{figure}
 
@@ -340,8 +340,8 @@ In Figure~\ref{fig:eval-intra-setup}(b), four $50$~MB coflow branches start toge
     \caption{Interactive tail FCT}
     \label{fig:eval-multitenant-b}
   \end{subfigure}
-  % 中文翻译：基于租户总权重预算的多租户带宽隔离：(a) 三级租户（Gold/Silver/Bronze 权重 $4{:}2{:}1$，并发流数 $2/4/8$）动态进出时的聚合吞吐；(b) 与 $N_B = 2$--$32$ 条 Bronze 批处理大流共置时 Gold 交互请求（$2$~MB）的 P99 FCT。
-  \caption{Multi-tenant bandwidth isolation via per-tenant weight budgets: \textbf{(a)}~aggregate goodput of three tenant tiers (Gold/Silver/Bronze, weights $4{:}2{:}1$ across $2/4/8$ flows) as Gold pauses during $[6, 12]$~ms; \textbf{(b)}~Gold P99 FCT for interactive $2$~MB requests alongside $N_B = 2$--$32$ bulk Bronze flows.}
+  % 中文翻译：多租户隔离：(a) Gold/Silver/Bronze（$4{:}2{:}1$，$2/4/8$ 流）在 Gold $[6, 12]$~ms 空闲时的吞吐；(b) Gold $2$~MB P99 FCT 随 Bronze 流数 $N_B$ 的变化。
+  \caption{Multi-tenant isolation: \textbf{(a)}~Gold/Silver/Bronze ($4{:}2{:}1$, $2/4/8$ flows) as Gold pauses in $[6, 12]$~ms; \textbf{(b)}~Gold $2$~MB P99 FCT vs.\ $N_B$ bulk Bronze flows.}
   \label{fig:eval-multitenant}
 \end{figure}
 
@@ -361,8 +361,8 @@ In Figure~\ref{fig:eval-intra-setup}(b), four $50$~MB coflow branches start toge
     \caption{Online miss rate}
     \label{fig:eval-deadline-b}
   \end{subfigure}
-  % 中文翻译：发送端每 $100~\mu\text{s}$ 反松弛度权重实现截止期感知传输：(a) 突发抢占各流完成时间与截止期（红虚线；仅 MP-WAFT 4/4 达标）；(b) 泊松在线负载违约率。
-  \caption{Deadline-aware transport via $100~\mu\text{s}$ local inverse-slack weights: \textbf{(a)}~flow completion times against per-flow deadlines (red dashed lines; only MP-WAFT meets $4/4$); \textbf{(b)}~Poisson online miss rate ($320$ flows/point).}
+  % 中文翻译：截止期感知传输（$100~\mu\text{s}$ 反松弛度权重）：(a) 完成时间对照截止期（虚线）；(b) 在线违约率。
+  \caption{Deadline-aware transport ($100~\mu\text{s}$ inverse-slack weights): \textbf{(a)}~FCTs vs.\ deadlines (dashed); \textbf{(b)}~online miss rate.}
   \label{fig:eval-deadline}
 \end{figure}
 
@@ -393,8 +393,8 @@ In Figure~\ref{fig:eval-intra-setup}(b), four $50$~MB coflow branches start toge
     \caption{Replicated cloud storage}
     \label{fig:eval-real-apps-d}
   \end{subfigure}
-  % 中文翻译：四类多机架工作负载 $2\times 2$ 评估（E/R 为 ECMP/REPS，Eq/W 为 Equal/WAFT）：(a) Llama-3-8B FSDP 训练步；(b) Llama-3-70B 前缀 KV 推理 TTFT（菱形 P99）与后台 Checkpoint；(c) $75\%$ 负载在线 Shuffle 减速比 CDF；(d) AliStorage2019 三副本写完成时间。
-  \caption{End-to-end $2\times 2$ evaluation across four multi-rack workloads (E/R: ECMP/REPS; Eq/W: Equal/WAFT): \textbf{(a)}~Llama-3-8B FSDP step; \textbf{(b)}~Llama-3-70B prefix-KV TTFT (diamonds: P99) and co-located checkpoint time; \textbf{(c)}~online shuffle slowdown CDF at $75\%$ load; \textbf{(d)}~AliStorage2019 $3$-way write completion.}
+  % 中文翻译：四类多机架工作负载（E/R：ECMP/REPS；Eq/W：Equal/WAFT）：(a) Llama-3-8B FSDP；(b) Llama-3-70B 前缀 KV TTFT（菱形 P99）与 Checkpoint；(c) Shuffle 减速比 CDF（$75\%$ 负载）；(d) AliStorage2019 三副本写。
+  \caption{Multi-rack workloads (E/R: ECMP/REPS; Eq/W: Equal/WAFT): \textbf{(a)}~Llama-3-8B FSDP; \textbf{(b)}~Llama-3-70B prefix-KV TTFT (diamonds: P99) and checkpoint; \textbf{(c)}~shuffle slowdown CDF ($75\%$ load); \textbf{(d)}~AliStorage2019 $3$-way writes.}
   \label{fig:eval-real-apps}
 \end{figure*}
 

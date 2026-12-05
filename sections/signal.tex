@@ -20,8 +20,8 @@
     \caption{Multipath}
     \label{fig:signal-principle-b}
   \end{subfigure}
-  % 中文翻译：WAFT 的流体积压分配原理（高度表示速率，宽度表示时长，面积表示字节数）。(a) 剥离各流基准往返时延管道 $r_i\tau_i$ 后，各流对齐于共享排队时延 $d$，使 $r_1/r_2 = Q_1/Q_2$ 与 $\tau_i$ 无关。(b) 均衡路径时延（$D_p \approx D$）使跨路径总积压 $Q_i \approx r_i D$ 与分流比例无关。
-  \caption{Fluid-model backlog principle (height = rate, width = time, area = bytes). \textbf{(a)}~Stripping baseRTT pipes $r_i\tau_i$ aligns flows on shared delay $d$, setting $r_1/r_2 = Q_1/Q_2$ regardless of $\tau_i$. \textbf{(b)}~Balanced path delays ($D_p \approx D$) keep summed backlog $Q_i \approx r_i D$ split-oblivious.}
+  % 中文翻译：流体积压原理（面积 = 速率 × 时长）。(a) 剥离 $r_i\tau_i$ 后各流对齐排队时延 $d$（$r_1/r_2 = Q_1/Q_2$）。(b) 均衡路径时延（$D_p \approx D$）使 $Q_i \approx r_i D$ 与路径无关。
+  \caption{Fluid backlog principle (area = rate $\times$ time). \textbf{(a)}~Stripping $r_i\tau_i$ aligns flows on delay $d$ ($r_1/r_2 = Q_1/Q_2$). \textbf{(b)}~Balanced delays ($D_p \approx D$) keep $Q_i \approx r_i D$ path-independent.}
   \label{fig:signal-principle}
 \end{figure}
 

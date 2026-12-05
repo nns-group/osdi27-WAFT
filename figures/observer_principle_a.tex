@@ -152,7 +152,7 @@
 % Lower axes + clean ticks
 \draw[->, line width=0.52pt, axisGray] (\xZero, \yO) -- (\xZero, \yO+2*\dy+0.16);
 \draw[->, line width=0.52pt, axisGray] (\xZero, \yO) -- (\xEnd, \yO);
-\node[anchor=east, font=\fontsize{7.1}{8.0}\selectfont] at (\xZero - 0.30, \yO+\dy) {$O(t)$};
+\node[anchor=east, align=center, font=\fontsize{7.1}{7.8}\selectfont] at (\xZero - 0.28, \yO+\dy) {$O(t)$\\[-1pt]{\fontsize{6.2}{7.0}\selectfont\color{mutedText}(pkts)}};
 \foreach \k in {0, 1, 2} {
   \draw[line width=0.45pt, axisGray] (\xZero-0.05, \yO+\k*\dy) -- (\xZero, \yO+\k*\dy);
   \node[anchor=east, font=\fontsize{6.5}{7.4}\selectfont, text=mutedText]
