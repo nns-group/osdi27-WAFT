@@ -1,0 +1,171 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+
+% Refined OSDI muted-academic palette (clean flat fills, zero coarse hatching)
+\definecolor{youngFill}{HTML}{D8E7F5}
+\definecolor{youngEdge}{HTML}{2F5D8A}
+\definecolor{overFill}{HTML}{F7D4B6}
+\definecolor{overFillHi}{HTML}{F2BD91}
+\definecolor{overEdge}{HTML}{B35512}
+\definecolor{avgNavy}{HTML}{18446B}
+\definecolor{periodBg}{HTML}{F1F5FA}
+\definecolor{axisGray}{HTML}{555E68}
+\definecolor{mutedText}{HTML}{5A636E}
+\definecolor{gridGray}{HTML}{C6CED6}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\fontsize{7.2}{8.2}\selectfont,
+  >=Stealth,
+  brace/.style={decorate, decoration={brace, amplitude=2.0pt, raise=1.0pt}, line width=0.52pt, draw=axisGray}
+]
+
+% Unified 4-tick horizontal grid shared with Panel (b):
+% t_{k-2} = 0, t_{k-1} = 1, t_k = 2, t_{k+1} = 3  (period H = \tau = 1.65 cm)
+% x(u) = 1.45 + 1.65 * u
+\def\xZero{1.45}
+\def\xOne{3.10}
+\def\xTwo{4.75}
+\def\xThree{6.40}
+\def\xEnd{7.16}
+
+% Clean 3-item top legend (centered across diagram)
+\def\yLeg{3.56}
+\filldraw[fill=youngFill, draw=youngEdge, line width=0.55pt, rounded corners=0.6pt]
+  (1.48, \yLeg-0.075) rectangle (1.80, \yLeg+0.075);
+\node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont, text=youngEdge!90!black]
+  at (1.85, \yLeg) {Young ($\tau$)};
+
+\filldraw[fill=overFill, draw=overEdge, line width=0.55pt, rounded corners=0.6pt]
+  (3.48, \yLeg-0.075) rectangle (3.80, \yLeg+0.075);
+\node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont, text=overEdge!90!black]
+  at (3.85, \yLeg) {Over-aged ($D_b$)};
+
+\draw[avgNavy, line width=1.65pt, line cap=round] (5.84, \yLeg) -- (6.18, \yLeg);
+\node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont, text=avgNavy]
+  at (6.23, \yLeg) {Period avg $\widehat{Q}_k$};
+
+% Unified Period k highlight strip across both subplots of (a)
+\def\yO{0.22}
+\def\dy{0.44}
+\def\yPktBase{1.58}
+\def\bh{0.25}
+
+\fill[periodBg] (\xTwo, \yO) rectangle (\xThree, \yPktBase+5*\bh);
+
+% Subtle vertical period gridlines
+\draw[densely dotted, line width=0.5pt, gridGray] (\xOne, \yO) -- (\xOne, \yPktBase+5*\bh);
+\draw[line width=0.6pt, youngEdge!75] (\xTwo, \yO) -- (\xTwo, \yPktBase+5*\bh);
+\draw[line width=0.6pt, youngEdge!75] (\xThree, \yO) -- (\xThree, \yPktBase+5*\bh);
+
+% ---------- Upper subplot: 5 smoothly stacked packet bars ----------
+\draw[->, line width=0.52pt, axisGray] (\xZero, \yPktBase) -- (\xZero, \yPktBase+5*\bh+0.20);
+\draw[line width=0.52pt, axisGray] (\xZero, \yPktBase) -- (\xEnd, \yPktBase);
+\node[anchor=east, font=\fontsize{7.1}{8.0}\selectfont] at (\xZero - 0.14, \yPktBase+2.5*\bh) {Packets};
+
+% Pkt 1 (unqueued): s=0.02 (1.483), c=1.02 (3.133)
+\filldraw[fill=youngFill, draw=youngEdge, line width=0.52pt]
+  (1.483, \yPktBase+0.015) rectangle (3.133, \yPktBase+\bh);
+\draw[line width=0.75pt, axisGray!80!black] (3.133, \yPktBase) -- (3.133, \yPktBase+\bh);
+
+% Pkt 2: s=0.45 (2.193), age=1.45 (3.843), ack=2.12 (4.948)
+\filldraw[fill=youngFill, draw=youngEdge, line width=0.52pt]
+  (2.193, \yPktBase+\bh) rectangle (3.843, \yPktBase+2*\bh);
+\filldraw[fill=overFill, draw=overEdge, line width=0.52pt]
+  (3.843, \yPktBase+\bh) rectangle (4.948, \yPktBase+2*\bh);
+\draw[line width=0.75pt, overEdge!80!black] (4.948, \yPktBase+\bh-0.01) -- (4.948, \yPktBase+2*\bh+0.01);
+
+% Pkt 3: s=0.85 (2.853), age=1.85 (4.503), ack=2.42 (5.443)
+\filldraw[fill=youngFill, draw=youngEdge, line width=0.52pt]
+  (2.853, \yPktBase+2*\bh) rectangle (4.503, \yPktBase+3*\bh);
+\filldraw[fill=overFill, draw=overEdge, line width=0.52pt]
+  (4.503, \yPktBase+2*\bh) rectangle (5.443, \yPktBase+3*\bh);
+\draw[line width=0.75pt, overEdge!80!black] (5.443, \yPktBase+2*\bh-0.01) -- (5.443, \yPktBase+3*\bh+0.01);
+
+% Pkt 4: s=1.25 (3.513), age=2.25 (5.163), ack=2.80 (6.070)
+\filldraw[fill=youngFill, draw=youngEdge, line width=0.52pt]
+  (3.513, \yPktBase+3*\bh) rectangle (5.163, \yPktBase+4*\bh);
+\filldraw[fill=overFill, draw=overEdge, line width=0.52pt]
+  (5.163, \yPktBase+3*\bh) rectangle (6.070, \yPktBase+4*\bh);
+\draw[line width=0.75pt, overEdge!80!black] (6.070, \yPktBase+3*\bh-0.01) -- (6.070, \yPktBase+4*\bh+0.01);
+
+% Pkt 5: s=1.65 (4.173), age=2.65 (5.823), ack=3.20 (6.730)
+\filldraw[fill=youngFill, draw=youngEdge, line width=0.52pt]
+  (4.173, \yPktBase+4*\bh) rectangle (5.823, \yPktBase+5*\bh);
+\filldraw[fill=overFill, draw=overEdge, line width=0.52pt]
+  (5.823, \yPktBase+4*\bh) rectangle (6.730, \yPktBase+5*\bh);
+\draw[line width=0.75pt, overEdge!80!black] (6.730, \yPktBase+4*\bh-0.01) -- (6.730, \yPktBase+5*\bh+0.01);
+
+% Send (s_b) and ACK (c_b) endpoint markers on top packet bar
+\fill[youngEdge] (4.173, \yPktBase+4.5*\bh) circle (1.05pt);
+\node[anchor=east, font=\fontsize{6.6}{7.2}\selectfont, text=youngEdge!90!black, inner sep=1.5pt]
+  at (4.13, \yPktBase+4.5*\bh) {$s_b$};
+\fill[overEdge] (6.730, \yPktBase+4.5*\bh) circle (1.05pt);
+\node[anchor=west, font=\fontsize{6.6}{7.2}\selectfont, text=overEdge!90!black, inner sep=1.5pt]
+  at (6.77, \yPktBase+4.5*\bh) {$c_b$};
+
+% Clean braces above top packet bar (ample vertical clearance above brace peak)
+\draw[brace, draw=youngEdge] (4.173, \yPktBase+5*\bh+0.04) -- (5.823, \yPktBase+5*\bh+0.04)
+  node[midway, anchor=south, yshift=3.8pt, text=youngEdge!90!black] {$\tau$};
+\draw[brace, draw=overEdge] (5.823, \yPktBase+5*\bh+0.04) -- (6.730, \yPktBase+5*\bh+0.04)
+  node[midway, anchor=south, yshift=3.8pt, text=overEdge!90!black] {$D_b$};
+
+% ---------- Lower subplot: Exact O(t) staircase (vertical sum of over-aged bars) ----------
+\draw[densely dotted, line width=0.38pt, gridGray!75] (\xZero, \yO+\dy) -- (\xEnd-0.12, \yO+\dy);
+\draw[densely dotted, line width=0.38pt, gridGray!75] (\xZero, \yO+2*\dy) -- (\xEnd-0.12, \yO+2*\dy);
+
+% Outside Period k: soft amber fill
+\fill[overFill!75]
+  (3.843, \yO) -- (3.843, \yO+\dy) -- (4.503, \yO+\dy)
+  -- (4.503, \yO+2*\dy) -- (\xTwo, \yO+2*\dy) -- (\xTwo, \yO) -- cycle;
+\fill[overFill!75]
+  (\xThree, \yO) -- (\xThree, \yO+\dy) -- (6.730, \yO+\dy) -- (6.730, \yO) -- cycle;
+
+% Inside Period k [t_k, t_{k+1}): richer amber fill highlighting integrated area \tau * \hat{Q}_k
+\fill[overFillHi]
+  (\xTwo, \yO) -- (\xTwo, \yO+2*\dy) -- (4.948, \yO+2*\dy) -- (4.948, \yO+\dy)
+  -- (5.163, \yO+\dy) -- (5.163, \yO+2*\dy) -- (5.443, \yO+2*\dy) -- (5.443, \yO+\dy)
+  -- (5.823, \yO+\dy) -- (5.823, \yO+2*\dy) -- (6.070, \yO+2*\dy) -- (6.070, \yO+\dy)
+  -- (\xThree, \yO+\dy) -- (\xThree, \yO) -- cycle;
+
+% Crisp staircase outline O(t)
+\draw[overEdge, line width=0.72pt]
+  (3.843, \yO) -- (3.843, \yO+\dy) -- (4.503, \yO+\dy)
+  -- (4.503, \yO+2*\dy) -- (4.948, \yO+2*\dy) -- (4.948, \yO+\dy)
+  -- (5.163, \yO+\dy) -- (5.163, \yO+2*\dy) -- (5.443, \yO+2*\dy)
+  -- (5.443, \yO+\dy) -- (5.823, \yO+\dy) -- (5.823, \yO+2*\dy)
+  -- (6.070, \yO+2*\dy) -- (6.070, \yO+\dy) -- (6.730, \yO+\dy)
+  -- (6.730, \yO);
+
+% Period-average line \hat{Q}_k = 1.44 across Period k [t_k, t_{k+1})
+\draw[avgNavy, line width=1.65pt, line cap=round]
+  (\xTwo+0.03, \yO+1.44*\dy) -- (\xThree-0.03, \yO+1.44*\dy);
+\node[fill=white, fill opacity=0.88, text opacity=1, inner sep=0.9pt, rounded corners=1pt,
+      font=\fontsize{7.1}{8.0}\selectfont, text=avgNavy, anchor=west]
+  at (\xThree+0.07, \yO+1.44*\dy+0.04) {$\widehat{Q}_k$};
+
+% Lower axes + clean ticks
+\draw[->, line width=0.52pt, axisGray] (\xZero, \yO) -- (\xZero, \yO+2*\dy+0.20);
+\draw[->, line width=0.52pt, axisGray] (\xZero, \yO) -- (\xEnd, \yO);
+\node[anchor=east, font=\fontsize{7.1}{8.0}\selectfont] at (\xZero - 0.30, \yO+\dy) {$O(t)$};
+\foreach \k in {0, 1, 2} {
+  \draw[line width=0.45pt, axisGray] (\xZero-0.05, \yO+\k*\dy) -- (\xZero, \yO+\k*\dy);
+  \node[anchor=east, font=\fontsize{6.5}{7.4}\selectfont, text=mutedText]
+    at (\xZero-0.06, \yO+\k*\dy) {\k};
+}
+
+% Time tick labels aligned with Panel (b)
+\node[anchor=north, text=mutedText] at (\xZero, \yO-0.04) {$t_{k-2}$};
+\node[anchor=north, text=mutedText] at (\xOne, \yO-0.04) {$t_{k-1}$};
+\node[anchor=north] at (\xTwo, \yO-0.04) {$t_k$};
+\node[anchor=north] at (\xThree, \yO-0.04) {$t_{k+1}$};
+
+% Exact shared horizontal bounding-box guard matching Panel (b)
+\path (0.20, 0.2) (8.45, 0.2);
+\end{tikzpicture}
+\end{document}

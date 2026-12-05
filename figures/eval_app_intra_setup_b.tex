@@ -1,0 +1,65 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{ink}{HTML}{141414}
+\definecolor{slate}{HTML}{4A5568}
+\definecolor{divider}{HTML}{DCE2E8}
+\definecolor{pillfill}{HTML}{F2F5F8}
+\definecolor{pillborder}{HTML}{4A5568}
+\definecolor{critfill}{HTML}{F7C59F}
+\definecolor{critborder}{HTML}{B85D19}
+\definecolor{crittext}{HTML}{5C2804}
+\definecolor{peerfill}{HTML}{C6DDF5}
+\definecolor{peerborder}{HTML}{3B5F8F}
+\definecolor{peertext}{HTML}{1A365D}
+\definecolor{compfill}{HTML}{CFE8E0}
+\definecolor{compborder}{HTML}{1B8A6B}
+\definecolor{comptext}{HTML}{0E4F3C}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Stealth,
+  every node/.style={font=\fontsize{6.2}{7.0}\selectfont},
+  arr/.style={-{Stealth[length=3.3pt, width=2.4pt]}, line width=0.60pt, draw=slate},
+  pill/.style={rectangle, rounded corners=2.2pt, draw=pillborder, fill=pillfill, line width=0.55pt,
+               minimum width=0.95cm, minimum height=0.33cm, inner sep=1.5pt, text=ink},
+  crit/.style={circle, draw=critborder, fill=critfill, line width=0.65pt,
+               minimum size=0.46cm, inner sep=0pt, text=crittext, font=\fontsize{6.2}{6.8}\selectfont\bfseries},
+  peer/.style={circle, draw=peerborder, fill=peerfill, line width=0.58pt,
+               minimum size=0.46cm, inner sep=0pt, text=peertext, font=\fontsize{6.0}{6.6}\selectfont},
+  comp/.style={rectangle, rounded corners=1.2pt, draw=compborder, fill=compfill, line width=0.62pt,
+               minimum width=0.44cm, minimum height=0.40cm, inner sep=1pt, text=comptext,
+               font=\fontsize{6.2}{6.8}\selectfont\bfseries},
+  subcap/.style={font=\fontsize{6.3}{7.0}\selectfont\bfseries, text=ink},
+]
+
+% Right: (b) Dynamic straggler coflow
+% =========================================================================
+\node[pill] (sb) at (5.30, 2.08) {Start};
+
+\node[peer] (f2b) at (4.19, 1.13) {$F_2$};
+\node[peer] (f3b) at (4.93, 1.13) {$F_3$};
+\node[peer] (f4b) at (5.67, 1.13) {$F_4$};
+\node[crit] (f1b) at (6.41, 1.13) {$F_1$};
+
+\node[pill] (eb) at (5.30, 0.18) {\textbf{CCT}};
+
+\draw[arr] (sb) -- (f2b);
+\draw[arr] (sb) -- (f3b);
+\draw[arr] (sb) -- (f4b);
+\draw[arr, draw=critborder] (sb) -- (f1b);
+\draw[arr] (f2b) -- (eb);
+\draw[arr] (f3b) -- (eb);
+\draw[arr] (f4b) -- (eb);
+\draw[arr, draw=critborder] (f1b) -- (eb);
+
+
+\path (3.94, 0.00) (6.66, 2.26);
+\end{tikzpicture}
+\end{document}

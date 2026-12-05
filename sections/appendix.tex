@@ -367,7 +367,19 @@ Both equilibrium uniqueness and local stability extend directly to Eq.~\eqref{eq
 
 \begin{figure}[!t]
   \centering
-  \includegraphics[width=0.96\columnwidth]{figures/eval_wba_overload.pdf}
+  \includegraphics[width=0.96\columnwidth]{figures/eval_wba_overload_legend.pdf}\\[-1pt]
+  \begin{subfigure}[b]{0.470\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_overload_a.pdf}
+    \caption{128-flow fan-in RTT}
+    \label{fig:app-wba-overload-a}
+  \end{subfigure}%
+  \begin{subfigure}[b]{0.489\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_overload_b.pdf}
+    \caption{Short-probe P99 FCT}
+    \label{fig:app-wba-overload-b}
+  \end{subfigure}
   \caption{Weighted $128$-flow fan-in overload evaluation on a $100$~Gbps bottleneck ($\tau = 6~\mu\text{s}$, $a = 4$~KB, $\beta = 12~\mu\text{s}$, $\gamma = 24~\mu\text{s}$): \textbf{(a)}~mean RTT across the $8 \to 128 \to 8$ surge; \textbf{(b)}~P99 FCT of $64$~KB low-weight ($w = 0.5$) short probes.}
   \label{fig:app-wba-overload}
 \end{figure}
@@ -375,7 +387,67 @@ Both equilibrium uniqueness and local stability extend directly to Eq.~\eqref{eq
 % Placed right after Fig. 16 (end of p. 22) so this double-column float lands at top of p. 23 alongside Appendix E.
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.94\textwidth]{figures/eval_wba_step.pdf}
+  \includegraphics[width=0.94\textwidth]{figures/eval_wba_step_legend.pdf}\\[-1pt]
+  \begin{subfigure}[b]{0.212\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_step_a.pdf}
+    \caption{WAFT step}
+    \label{fig:app-wba-step-a}
+  \end{subfigure}%
+  \begin{subfigure}[b]{0.182\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_step_b.pdf}
+    \caption{S\"oze step}
+    \label{fig:app-wba-step-b}
+  \end{subfigure}%
+  \begin{subfigure}[b]{0.182\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_step_c.pdf}
+    \caption{W-Swift step}
+    \label{fig:app-wba-step-c}
+  \end{subfigure}%
+  \begin{subfigure}[b]{0.183\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_step_d.pdf}
+    \caption{NUMFabric step}
+    \label{fig:app-wba-step-d}
+  \end{subfigure}%
+  \begin{subfigure}[b]{0.180\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_step_e.pdf}
+    \caption{Flowtune step}
+    \label{fig:app-wba-step-e}
+  \end{subfigure}\\[3pt]
+  \begin{subfigure}[b]{0.212\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_step_f.pdf}
+    \caption{WAFT join/leave}
+    \label{fig:app-wba-step-f}
+  \end{subfigure}%
+  \begin{subfigure}[b]{0.182\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_step_g.pdf}
+    \caption{S\"oze join/leave}
+    \label{fig:app-wba-step-g}
+  \end{subfigure}%
+  \begin{subfigure}[b]{0.182\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_step_h.pdf}
+    \caption{W-Swift join/leave}
+    \label{fig:app-wba-step-h}
+  \end{subfigure}%
+  \begin{subfigure}[b]{0.183\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_step_i.pdf}
+    \caption{NUMFabric join/leave}
+    \label{fig:app-wba-step-i}
+  \end{subfigure}%
+  \begin{subfigure}[b]{0.180\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/eval_wba_step_j.pdf}
+    \caption{Flowtune join/leave}
+    \label{fig:app-wba-step-j}
+  \end{subfigure}
   \caption{Full multipath dynamic trajectories over $2\times 100$~Gbps REPS paths (dashed: pooled WPF ideal): \textbf{(a)--(e)}~online weight steps $1{:}1{:}1{:}1 \to 1{:}2{:}3{:}4 \to 4{:}3{:}2{:}1 \to 1{:}1{:}1{:}1$ (also shown in Figure~\ref{fig:eval-wba-step}); \textbf{(f)--(j)}~staggered arrivals and departures of heterogeneous flows ($w = 1, 2, 3, 4$).}
   \label{fig:app-wba-joinleave}
 \end{figure*}

@@ -1,0 +1,119 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Palette harmonized with Figs. 1, 2, 4 (OSDI muted academic blue + neutral gray)
+\definecolor{ink}{HTML}{1A202C}
+\definecolor{edgeDark}{HTML}{2D3748}
+\definecolor{waftBg}{HTML}{F4F8FE}
+\definecolor{waftEdge}{HTML}{2B547E}
+\definecolor{waftText}{HTML}{163554}
+\definecolor{modTop}{HTML}{E4F0FC}
+\definecolor{modBot}{HTML}{D0E4F8}
+\definecolor{grayFill}{HTML}{F0F2F5}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\fontsize{7.2}{8.2}\selectfont,
+  >=Stealth,
+  arrDark/.style={-{Stealth[length=4.0pt, width=2.8pt]}, line width=0.72pt, draw=edgeDark},
+  arrBlue/.style={-{Stealth[length=4.0pt, width=2.8pt]}, line width=0.78pt, draw=waftEdge}
+]
+
+% ====================================================================
+% Containers: Sender Host (outer) & WAFT (inner highlighted layer)
+% ====================================================================
+\filldraw[fill=white, draw=edgeDark, line width=0.72pt, rounded corners=2.4pt]
+  (0.00, 1.00) rectangle (7.80, 3.96);
+\node[anchor=west, text=ink, font=\fontsize{7.4}{8.2}\selectfont\bfseries]
+  at (0.22, 3.76) {Sender Host};
+
+\filldraw[fill=waftBg, draw=waftEdge, line width=0.72pt, rounded corners=2.0pt]
+  (0.24, 2.14) rectangle (7.56, 3.54);
+\node[anchor=west, text=waftText, font=\fontsize{7.4}{8.2}\selectfont\bfseries]
+  at (0.44, 3.36) {WAFT};
+
+% ====================================================================
+% WAFT Core Modules: Backlog Observer (§4.2) & Window Controller (§4.3)
+% ====================================================================
+% Backlog Observer (center x = 1.52, height = 0.92 cm)
+\shade[top color=modTop, bottom color=modBot, rounded corners=1.8pt]
+  (0.46, 2.28) rectangle (2.58, 3.20);
+\draw[edgeDark, line width=0.62pt, rounded corners=1.8pt]
+  (0.46, 2.28) rectangle (2.58, 3.20);
+\node[align=center, text=ink, font=\fontsize{7.2}{8.1}\selectfont]
+  at (1.52, 2.74) {\textbf{Backlog}\\[-0.2pt]\textbf{Observer}\\[1.2pt]{\fontsize{6.6}{7.4}\selectfont\color{waftText}\S4.2}};
+
+% Window Controller (center x = 6.28, height = 0.92 cm)
+\shade[top color=modTop, bottom color=modBot, rounded corners=1.8pt]
+  (5.22, 2.28) rectangle (7.34, 3.20);
+\draw[edgeDark, line width=0.62pt, rounded corners=1.8pt]
+  (5.22, 2.28) rectangle (7.34, 3.20);
+\node[align=center, text=ink, font=\fontsize{7.2}{8.1}\selectfont]
+  at (6.28, 2.74) {\textbf{Window}\\[-0.2pt]\textbf{Controller}\\[1.2pt]{\fontsize{6.6}{7.4}\selectfont\color{waftText}\S4.3}};
+
+% ====================================================================
+% Existing Transport Layer (inside Sender Host)
+% ====================================================================
+\filldraw[fill=grayFill, draw=edgeDark, line width=0.62pt, rounded corners=1.8pt]
+  (0.24, 1.14) rectangle (7.56, 1.66);
+\node[text=ink, font=\fontsize{7.3}{8.1}\selectfont\bfseries]
+  at (3.90, 1.40) {Transport};
+
+% ====================================================================
+% External Network Fabric Layer (with clean switch icon)
+% ====================================================================
+\filldraw[fill=grayFill, draw=edgeDark, line width=0.68pt, rounded corners=2.0pt]
+  (0.00, 0.00) rectangle (7.80, 0.54);
+
+% Switch icon + label centered horizontally
+\begin{scope}[shift={(2.56, 0.085)}]
+  \filldraw[fill=white, draw=edgeDark, line width=0.56pt, rounded corners=1.2pt]
+    (0.00, 0.00) rectangle (0.58, 0.37);
+  \draw[edgeDark, line width=0.56pt, line cap=round, line join=round, -{Stealth[length=2.4pt, width=1.8pt]}]
+    (0.10, 0.27) -- (0.23, 0.27) -- (0.33, 0.10) -- (0.51, 0.10);
+  \draw[edgeDark, line width=0.56pt, line cap=round, line join=round, -{Stealth[length=2.4pt, width=1.8pt]}]
+    (0.10, 0.10) -- (0.23, 0.10) -- (0.33, 0.27) -- (0.51, 0.27);
+\end{scope}
+\node[anchor=west, text=ink, font=\fontsize{7.3}{8.1}\selectfont\bfseries]
+  at (3.26, 0.27) {Network Fabric};
+
+% ====================================================================
+% Arrows & Labels (uniform blue = WAFT control loop, dark = host/fabric)
+% ====================================================================
+% External Application Weight w entering from above Sender Host
+\node[anchor=south, text=ink, font=\fontsize{7.0}{7.8}\selectfont, inner sep=1pt]
+  at (6.28, 4.10) {Weight $w$};
+\draw[arrDark] (6.28, 4.07) -- (6.28, 3.20);
+
+% Backlog Observer -> Window Controller
+\draw[arrBlue] (2.58, 2.74) -- (5.22, 2.74);
+\node[anchor=south, text=waftText, font=\fontsize{6.9}{7.7}\selectfont, inner sep=1.5pt]
+  at (3.90, 2.78) {Backlog $\widehat{Q}_k$};
+
+% Window Controller -> Transport
+\draw[arrBlue] (6.28, 2.28) -- (6.28, 1.66);
+\node[anchor=east, text=waftText, font=\fontsize{6.9}{7.7}\selectfont]
+  at (6.16, 1.90) {Window $W$};
+
+% Transport -> Backlog Observer (feedback)
+\draw[arrBlue] (1.52, 1.66) -- (1.52, 2.28);
+\node[anchor=west, text=waftText, font=\fontsize{6.9}{7.7}\selectfont]
+  at (1.64, 1.90) {Send/ACK events};
+
+% Network Fabric -> Transport (ACKs)
+\draw[arrDark] (1.52, 0.54) -- (1.52, 1.14);
+\node[anchor=west, text=ink, font=\fontsize{6.8}{7.6}\selectfont]
+  at (1.64, 0.77) {ACKs};
+
+% Transport -> Network Fabric (Data)
+\draw[arrDark] (6.28, 1.14) -- (6.28, 0.54);
+\node[anchor=east, text=ink, font=\fontsize{6.8}{7.6}\selectfont]
+  at (6.16, 0.77) {Data};
+
+\end{tikzpicture}
+\end{document}

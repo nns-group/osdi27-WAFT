@@ -1,0 +1,123 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+
+% Palette matching Section 3 signal_fluid.tex + subtle winner emerald
+\definecolor{aFill}{HTML}{F7CEA2}
+\definecolor{aEdge}{HTML}{B45F06}
+\definecolor{aText}{HTML}{7A3E00}
+
+\definecolor{bFill}{HTML}{BDD7F2}
+\definecolor{bEdge}{HTML}{2B547E}
+\definecolor{bText}{HTML}{163554}
+
+\definecolor{cFill}{HTML}{E5E7EB}
+\definecolor{cHatch}{HTML}{64748B}
+\definecolor{cEdge}{HTML}{334155}
+\definecolor{cText}{HTML}{1E293B}
+
+\definecolor{winBg}{HTML}{F1FAF5}
+\definecolor{winEdge}{HTML}{1F7A5A}
+\definecolor{winText}{HTML}{14533C}
+\definecolor{warnText}{HTML}{B42318}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{muted}{HTML}{52606D}
+\definecolor{gridLine}{HTML}{CBD5E1}
+\definecolor{cellBg}{HTML}{FAFBFD}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\fontsize{7.4}{8.4}\selectfont,
+  >=Stealth
+]
+
+% PANEL (b): Stacked Execution Timelines (x: 3.12 .. 8.44 cm, w = 5.32 cm)
+% Time scale: 0.198 cm/ms -> 8.4ms = 1.663cm, 12.6ms = 2.495cm, 16.7ms = 3.307cm
+% ====================================================================
+\begin{scope}[xshift=0cm]
+
+  % ---- Top Box: Equal Sharing (16.7 ms) ----
+  \node[anchor=west, font=\fontsize{7.4}{8.0}\selectfont\bfseries, text=muted] at (0.04, 3.80)
+    {Equal Sharing};
+  \begin{scope}[shift={(0.00, 2.08)}]
+    \draw[gridLine!90, fill=cellBg, rounded corners=2.5pt, line width=0.58pt] (0, 0) rectangle (5.32, 1.56);
+    \foreach \ly/\lbl/\col in {1.06/$A$/aText, 0.60/$B_1$/bText, 0.14/$B_2$/bText} {
+      \draw[ink!35, line width=0.40pt] (0.48, \ly) -- ({0.48+3.307}, \ly);
+      \node[anchor=east, text=\col, font=\fontsize{6.9}{7.5}\selectfont\bfseries] at (0.43, \ly+0.17) {\lbl};
+    }
+    % A: 67G (0.26 cm) for 0..12.6ms (2.495 cm)
+    \filldraw[fill=aFill, draw=aEdge, line width=0.52pt] (0.48, 1.06) rectangle ({0.48+2.495}, 1.32);
+    \node[text=aText, font=\fontsize{6.7}{7.3}\selectfont] at ({0.48+1.248}, 1.19) {67\,G};
+    % Comp C: 12.6..16.7ms (0.812 cm -> 3.307 cm)
+    \fill[cFill] ({0.48+2.495}, 1.06) rectangle ({0.48+3.307}, 1.36);
+    \fill[pattern=north east lines, pattern color=cHatch!50] ({0.48+2.495}, 1.06) rectangle ({0.48+3.307}, 1.36);
+    \draw[cEdge, line width=0.55pt] ({0.48+2.495}, 1.06) rectangle ({0.48+3.307}, 1.36);
+    \node[fill=cFill, inner sep=0.6pt, text=cText, font=\fontsize{6.8}{7.4}\selectfont\bfseries] at ({0.48+2.901}, 1.21) {$C$};
+    % B1, B2: 67G for 0..12.6ms
+    \filldraw[fill=bFill, draw=bEdge, line width=0.52pt] (0.48, 0.60) rectangle ({0.48+2.495}, 0.86);
+    \node[text=bText, font=\fontsize{6.7}{7.3}\selectfont] at ({0.48+1.248}, 0.73) {67\,G};
+    \filldraw[fill=bFill, draw=bEdge, line width=0.52pt] (0.48, 0.14) rectangle ({0.48+2.495}, 0.40);
+    \node[text=bText, font=\fontsize{6.7}{7.3}\selectfont] at ({0.48+1.248}, 0.27) {67\,G};
+    % JCT finish line (16.7 ms)
+    \draw[densely dashed, warnText!85, line width=0.72pt] ({0.48+3.307}, 0.10) -- ({0.48+3.307}, 1.48);
+    \node[anchor=west, align=left, text=ink, font=\fontsize{7.2}{8.3}\selectfont] at ({0.48+3.40}, 0.80)
+      {\textbf{16.7\,ms}\\{\fontsize{6.5}{7.2}\selectfont\color{warnText}$C$ exposed}};
+  \end{scope}
+
+  % ---- Bottom Box: Weighted Allocation / WAFT (12.6 ms, -25%) ----
+  \node[anchor=west, font=\fontsize{7.4}{8.0}\selectfont\bfseries, text=winText] at (0.04, 1.88)
+    {Weighted Allocation (WAFT)};
+  \begin{scope}[shift={(0.00, 0.16)}]
+    \draw[winEdge, fill=winBg, rounded corners=2.5pt, line width=0.92pt] (0, 0) rectangle (5.32, 1.56);
+    \foreach \ly/\lbl/\col in {1.06/$A$/aText, 0.60/$B_1$/bText, 0.14/$B_2$/bText} {
+      \draw[ink!35, line width=0.40pt] (0.48, \ly) -- ({0.48+2.495}, \ly);
+      \node[anchor=east, text=\col, font=\fontsize{6.9}{7.5}\selectfont\bfseries] at (0.43, \ly+0.17) {\lbl};
+    }
+    % A: full 100G (0.38 cm) for 0..8.4ms (1.663 cm)
+    \filldraw[fill=aFill, draw=aEdge, line width=0.55pt] (0.48, 1.06) rectangle ({0.48+1.663}, 1.44);
+    \node[text=aText, font=\fontsize{6.7}{7.3}\selectfont\bfseries] at ({0.48+0.832}, 1.25) {100\,G};
+    % Comp C: 8.4..12.6ms (0.832 cm -> 2.495 cm) -- 100% hidden!
+    \fill[cFill] ({0.48+1.663}, 1.06) rectangle ({0.48+2.495}, 1.36);
+    \fill[pattern=north east lines, pattern color=cHatch!50] ({0.48+1.663}, 1.06) rectangle ({0.48+2.495}, 1.36);
+    \draw[cEdge, line width=0.55pt] ({0.48+1.663}, 1.06) rectangle ({0.48+2.495}, 1.36);
+    \node[fill=cFill, inner sep=0.6pt, text=cText, font=\fontsize{6.8}{7.4}\selectfont\bfseries] at ({0.48+2.079}, 1.21) {$C$};
+    % B1: 50G (0.20 cm) for 0..8.4ms, then 100G (0.38 cm) for 8.4..12.6ms
+    \filldraw[fill=bFill, draw=bEdge, line width=0.52pt]
+      (0.48, 0.60) -- (0.48, 0.80) -- ({0.48+1.663}, 0.80) -- ({0.48+1.663}, 0.98)
+      -- ({0.48+2.495}, 0.98) -- ({0.48+2.495}, 0.60) -- cycle;
+    \node[text=bText, font=\fontsize{6.4}{7.0}\selectfont] at ({0.48+0.832}, 0.70) {50\,G};
+    \node[text=bText, font=\fontsize{6.3}{6.9}\selectfont] at ({0.48+2.079}, 0.79) {100\,G};
+    % B2: 50G for 0..8.4ms, then 100G for 8.4..12.6ms
+    \filldraw[fill=bFill, draw=bEdge, line width=0.52pt]
+      (0.48, 0.14) -- (0.48, 0.34) -- ({0.48+1.663}, 0.34) -- ({0.48+1.663}, 0.52)
+      -- ({0.48+2.495}, 0.52) -- ({0.48+2.495}, 0.14) -- cycle;
+    \node[text=bText, font=\fontsize{6.4}{7.0}\selectfont] at ({0.48+0.832}, 0.24) {50\,G};
+    \node[text=bText, font=\fontsize{6.3}{6.9}\selectfont] at ({0.48+2.079}, 0.33) {100\,G};
+    % JCT finish line (12.6 ms) + faint 16.7 ms reference + clean savings arrow
+    \draw[densely dashed, winEdge, line width=0.84pt] ({0.48+2.495}, 0.10) -- ({0.48+2.495}, 1.48);
+    \draw[dotted, warnText!55, line width=0.62pt] ({0.48+3.307}, 0.10) -- ({0.48+3.307}, 1.48);
+    \draw[<-, winEdge, line width=0.72pt] ({0.48+2.54}, 0.80) -- ({0.48+3.26}, 0.80);
+    \node[anchor=south, text=winText, font=\fontsize{6.6}{7.2}\selectfont\bfseries] at ({0.48+2.901}, 0.82) {-25\%};
+    \node[anchor=west, align=left, text=winText, font=\fontsize{7.2}{8.3}\selectfont] at ({0.48+3.40}, 0.80)
+      {\textbf{12.6\,ms}\\{\fontsize{6.5}{7.2}\selectfont$C$ hidden}};
+  \end{scope}
+
+  % Standard calibrated bottom time axis (exact 0.198 cm/ms scale aligned with bars)
+  \draw[ink!80, line width=0.55pt, -{Stealth[length=3.0pt, width=2.2pt]}] (0.48, 0.03) -- (3.96, 0.03);
+  \foreach \t in {0, 5, 10, 15} {
+    \pgfmathsetmacro{\tx}{0.48 + \t * 0.198}
+    \draw[ink!80, line width=0.50pt] (\tx, 0.03) -- (\tx, -0.04);
+    \node[anchor=north, text=ink, font=\fontsize{6.2}{6.6}\selectfont, inner sep=1pt] at (\tx, -0.06) {\t};
+  }
+  \node[anchor=west, text=ink, font=\fontsize{6.5}{7.0}\selectfont, inner sep=1pt] at (4.04, 0.02) {Time (ms)};
+
+\end{scope}
+
+\path (0.00, -0.32) (0.00, 3.96);
+\end{tikzpicture}
+\end{document}

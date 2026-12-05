@@ -1,0 +1,32 @@
+\documentclass[border=1.5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+
+% Pure flat OSDI muted-academic palette (harmonized with Figs. 1, 3, 4)
+\definecolor{ink}{HTML}{1A202C}
+\definecolor{muted}{HTML}{4A5568}
+\definecolor{legPipe}{HTML}{F1F5F9}
+\definecolor{legQueue}{HTML}{CBD5E1}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\fontsize{7.0}{8.0}\selectfont
+]
+
+% TOP SHARED 2-SWATCH LEGEND: Light (Uncongested pipe) vs Solid (Queued backlog)
+\begin{scope}[yshift=0cm]
+  \filldraw[fill=legPipe, draw=muted, densely dashed, line width=0.55pt] (1.05, -0.09) rectangle (1.48, 0.13);
+  \node[anchor=west, text=ink, font=\fontsize{6.5}{7.1}\selectfont]
+    at (1.55, 0.02) {Uncongested pipe ($r_i\tau_i$)};
+
+  \filldraw[fill=legQueue, draw=ink, line width=0.65pt] (4.70, -0.09) rectangle (5.13, 0.13);
+  \node[anchor=west, text=ink, font=\fontsize{6.5}{7.1}\selectfont]
+    at (5.20, 0.02) {Queued backlog ($Q_i = r_i d$)};
+\end{scope}
+
+\path (-0.24, 0.0) (8.45, 0.0);
+\end{tikzpicture}
+\end{document}

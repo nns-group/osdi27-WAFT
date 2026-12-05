@@ -7,7 +7,19 @@
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/signal_fluid.pdf}
+  \includegraphics[width=\columnwidth]{figures/signal_fluid_legend.pdf}\\[2pt]
+  \begin{subfigure}[b]{\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/signal_fluid_a.pdf}
+    \caption{Single bottleneck}
+    \label{fig:signal-principle-a}
+  \end{subfigure}\\[4pt]
+  \begin{subfigure}[b]{\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/signal_fluid_b.pdf}
+    \caption{Multipath}
+    \label{fig:signal-principle-b}
+  \end{subfigure}
   % 中文翻译：WAFT 的流体积压分配原理（高度表示速率，宽度表示时长，面积表示字节数）。(a) 剥离各流基准往返时延管道 $r_i\tau_i$ 后，各流对齐于共享排队时延 $d$，使 $r_1/r_2 = Q_1/Q_2$ 与 $\tau_i$ 无关。(b) 均衡路径时延（$D_p \approx D$）使跨路径总积压 $Q_i \approx r_i D$ 与分流比例无关。
   \caption{Fluid-model backlog principle (height = rate, width = time, area = bytes). \textbf{(a)}~Stripping baseRTT pipes $r_i\tau_i$ aligns flows on shared delay $d$, setting $r_1/r_2 = Q_1/Q_2$ regardless of $\tau_i$. \textbf{(b)}~Balanced path delays ($D_p \approx D$) keep summed backlog $Q_i \approx r_i D$ split-oblivious.}
   \label{fig:signal-principle}

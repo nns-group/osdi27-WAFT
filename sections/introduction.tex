@@ -10,7 +10,19 @@ Modern datacenter workloads for distributed machine learning, data analytics, an
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/intro_motivation.pdf}
+  \begin{subfigure}[b]{0.360\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/intro_motivation_a.pdf}
+    \caption{Workload DAG}
+    \label{fig:intro-motivation-a}
+  \end{subfigure}%
+  \hfill
+  \begin{subfigure}[b]{0.630\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/intro_motivation_b.pdf}
+    \caption{Execution Timelines}
+    \label{fig:intro-motivation-b}
+  \end{subfigure}
   % 中文翻译：示例任务的工作负载 DAG (a)，以及加权带宽分配的收益 (b)。
   \caption{The workload DAG of an example task \textbf{(a)}, and the benefit of weighted allocation \textbf{(b)}.}
   \label{fig:intro-motivation}
@@ -19,54 +31,59 @@ Modern datacenter workloads for distributed machine learning, data analytics, an
 % Placed on Page 1 so this double-column table lands cleanly at the top of Page 2 alongside §2.
 \begin{table*}[t]
 \centering
-\caption{Comparison of datacenter bandwidth allocation approaches against the three challenges in \S\ref{sec:background-challenges} (\cmark: supported; \pmark: partial or conditional; \xmark: unsupported).}
+\caption{Comparison of bandwidth allocation approaches against the three challenges in \S\ref{sec:background-challenges} (\cmark: supported; \pmark: partial; \xmark: unsupported).}
 \label{tab:comparison}
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.16}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xllll@{}}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}
+  >{\hsize=1.22\hsize\raggedright\arraybackslash}X
+  >{\hsize=0.90\hsize\raggedright\arraybackslash}X
+  >{\hsize=0.94\hsize\raggedright\arraybackslash}X
+  >{\hsize=0.94\hsize\raggedright\arraybackslash}X
+  >{\hsize=1.00\hsize\raggedright\arraybackslash}X@{}}
 \toprule
-& \multicolumn{2}{c}{\textbf{C1: HW \& Scale}}
-& \textbf{C2: Multipath}
-& \textbf{C3: Dynamics} \\
+& \multicolumn{2}{c}{\textbf{C1: Hardware \& Scalability}}
+& \multicolumn{1}{c}{\textbf{C2: Multipath}}
+& \multicolumn{1}{c}{\textbf{C3: Dynamics}} \\
 \cmidrule(lr){2-3} \cmidrule(lr){4-4} \cmidrule(lr){5-5}
 \textbf{Approach (Representative Work)} &
-\textbf{No Switch Changes} &
-\textbf{Continuous \& Scalable} &
-\textbf{Aggregate Shares} &
-\textbf{Sub-ms \& Stable} \\
+\textbf{No Switch Modifications} &
+\textbf{Continuous Weights at Scale} &
+\textbf{Aggregate Sharing} &
+\textbf{Fast \& Stable Convergence} \\
 \midrule
-Commodity QoS (8Q DWRR~\cite{drr,sonic-qos}) &
-\cmark\ Commodity ASIC &
-\xmark\ $\le 8$ queues &
-\xmark\ Per-port local &
-\pmark\ Slow reconfig \\
-Programmable Switch (PIFO, Gearbox, AIFO~\cite{pifo,gearbox,aifo}) &
-\xmark\ Custom P4/ASIC &
-\pmark\ HW state / approx. &
-\xmark\ Per-port local &
-\cmark\ Line rate \\
+Commodity Switch QoS (8Q DWRR~\cite{drr,sonic-qos}) &
+\cmark\ Commodity switches &
+\xmark\ At most 8 queues per port &
+\xmark\ Enforces weights per port only &
+\pmark\ Slow control-plane weight updates \\[2.5pt]
+Programmable Schedulers (PIFO, Gearbox~\cite{pifo,gearbox}) &
+\xmark\ Requires custom switch hardware &
+\pmark\ Limited by switch memory/state &
+\xmark\ Enforces weights per port only &
+\cmark\ Instant line-rate scheduling \\[2.5pt]
 Centralized Allocators (Fastpass, Flowtune~\cite{fastpass,flowtune}) &
-\cmark\ Host pacing &
-\pmark\ Solver scaling &
-\pmark\ Hard under spray &
-\xmark\ Control lag \\
-Switch-Assisted Host (NUMFabric, S\"oze, Zephyr~\cite{numfabric,soze,zephyr}) &
-\xmark\ Switch INT / prices &
-\cmark\ Continuous, $O(1)$ &
-\xmark\ Skew / route-tied &
-\pmark\ Price / queue lag \\
-Pure End-Host CC (Seawall, MulTCP~\cite{seawall,multcp}) &
-\cmark\ Unmodified FIFO &
-\cmark\ Continuous &
-\xmark\ Single-path signals &
-\xmark\ Slow or jittery \\
+\cmark\ Unmodified switches &
+\pmark\ High global solving cost &
+\pmark\ Requires known routing paths &
+\xmark\ Millisecond-scale control loop \\[2.5pt]
+Switch-Assisted End-Host (S\"oze~\cite{soze}) &
+\xmark\ Requires switch telemetry &
+\cmark\ Continuous per-flow weights &
+\xmark\ Mixed-path telemetry distorts shares &
+\cmark\ Fast per-RTT convergence \\[2.5pt]
+Pure End-Host (Seawall, MulTCP~\cite{seawall,multcp}) &
+\cmark\ Unmodified switches &
+\cmark\ Continuous per-flow weights &
+\xmark\ Mixed-path signals distort shares &
+\pmark\ Slow AIMD convergence \& oscillations \\
 \midrule
 \textbf{WAFT} &
-\cmark\ \textbf{Unmodified FIFO} &
-\cmark\ \textbf{Continuous, $O(1)$} &
-\cmark\ \textbf{Path-agnostic} &
-\cmark\ \textbf{Sub-ms \& stable} \\
+\cmark\ \textbf{Unmodified FIFO switches} &
+\cmark\ \textbf{Continuous per-flow weights} &
+\cmark\ \textbf{Path-agnostic across all paths} &
+\cmark\ \textbf{Sub-millisecond, non-oscillatory} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

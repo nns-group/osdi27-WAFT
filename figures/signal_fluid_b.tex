@@ -1,0 +1,143 @@
+\documentclass[border=1.5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+
+% Pure flat OSDI muted-academic palette (harmonized with Figs. 1, 3, 4; zero gradients/hatching)
+\definecolor{ink}{HTML}{1A202C}
+\definecolor{ruleGray}{HTML}{5A636E}
+
+\definecolor{f1Pipe}{HTML}{FDF3E7}
+\definecolor{f1Queue}{HTML}{F5CBA7}
+\definecolor{f1Edge}{HTML}{B35512}
+
+\definecolor{f2Pipe}{HTML}{EEF5FC}
+\definecolor{f2Queue}{HTML}{C2DCF5}
+\definecolor{f2Edge}{HTML}{2B5D8A}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\fontsize{7.0}{8.0}\selectfont,
+  >=Stealth,
+  brace/.style={decorate, decoration={brace, amplitude=1.9pt, raise=0.8pt}, line width=0.50pt, draw=ruleGray},
+  mbrace/.style={decorate, decoration={brace, mirror, amplitude=1.9pt, raise=0.8pt}, line width=0.50pt, draw=ruleGray},
+  flowarr/.style={-{Stealth[length=2.8pt, width=2.1pt]}, line width=0.62pt}
+]
+
+% PANEL (b): Multipath (pure flat OSDI style)
+\begin{scope}[yshift=0cm]
+  \node[anchor=east, text=ink, align=right, font=\fontsize{6.9}{7.7}\selectfont]
+    at (0.80, 1.84) {\textbf{Flow 1}};
+  \draw[flowarr, draw=f1Edge] (0.82, 1.84) -- (1.10, 1.84);
+  \filldraw[fill=f1Pipe, draw=f1Edge, line width=0.52pt] (1.12, 1.56) rectangle (1.46, 2.12);
+
+  \node[anchor=east, text=ink, align=right, font=\fontsize{6.9}{7.7}\selectfont]
+    at (0.80, 0.90) {\textbf{Flow 2}};
+  \draw[flowarr, draw=f2Edge] (0.82, 0.90) -- (1.10, 0.90);
+  \filldraw[fill=f2Pipe, draw=f2Edge, line width=0.52pt] (1.12, 0.34) rectangle (1.46, 1.46);
+
+  % Split ribbons (flat fills)
+  \fill[f2Pipe]
+    (1.46, 1.46) .. controls (2.12, 1.46) and (2.20, 1.86) .. (2.86, 1.86)
+    -- (2.86, 1.34) .. controls (2.20, 1.34) and (2.12, 0.94) .. (1.46, 0.94) -- cycle;
+  \draw[f2Edge!80, line width=0.46pt] (1.46, 1.46) .. controls (2.12, 1.46) and (2.20, 1.86) .. (2.86, 1.86);
+  \draw[f2Edge!80, line width=0.46pt] (1.46, 0.94) .. controls (2.12, 0.94) and (2.20, 1.34) .. (2.86, 1.34);
+
+  \fill[f1Pipe]
+    (1.46, 1.80) .. controls (2.10, 1.80) and (2.20, 1.18) .. (2.86, 1.18)
+    -- (2.86, 0.94) .. controls (2.20, 0.94) and (2.10, 1.56) .. (1.46, 1.56) -- cycle;
+  \draw[f1Edge!80, line width=0.46pt] (1.46, 1.80) .. controls (2.10, 1.80) and (2.20, 1.18) .. (2.86, 1.18);
+  \draw[f1Edge!80, line width=0.46pt] (1.46, 1.56) .. controls (2.10, 1.56) and (2.20, 0.94) .. (2.86, 0.94);
+
+  \fill[f1Pipe]
+    (1.46, 2.12) .. controls (2.10, 2.12) and (2.22, 2.18) .. (2.86, 2.18)
+    -- (2.86, 1.86) .. controls (2.22, 1.86) and (2.10, 1.80) .. (1.46, 1.80) -- cycle;
+  \draw[f1Edge, line width=0.50pt] (1.46, 2.12) .. controls (2.10, 2.12) and (2.22, 2.18) .. (2.86, 2.18);
+  \draw[f1Edge, line width=0.50pt] (1.46, 1.80) .. controls (2.10, 1.80) and (2.22, 1.86) .. (2.86, 1.86);
+
+  \fill[f2Pipe] (1.46, 0.94) -- (2.86, 0.94) -- (2.86, 0.34) -- (1.46, 0.34) -- cycle;
+  \draw[f2Edge, line width=0.50pt] (1.46, 0.94) -- (2.86, 0.94);
+  \draw[f2Edge, line width=0.50pt] (1.46, 0.34) -- (2.86, 0.34);
+
+  \draw[flowarr, draw=f1Edge!90] (2.40, 2.02) -- (2.83, 2.02);
+  \draw[flowarr, draw=f2Edge!90] (2.40, 1.60) -- (2.83, 1.60);
+  \draw[flowarr, draw=f1Edge!90] (2.40, 1.06) -- (2.83, 1.06);
+  \draw[flowarr, draw=f2Edge!90] (2.40, 0.64) -- (2.83, 0.64);
+
+  \draw[densely dotted, ruleGray!55, line width=0.45pt] (2.86, 1.18) -- (2.86, 1.34);
+  \draw[densely dotted, ruleGray!55, line width=0.45pt] (4.96, 1.18) -- (4.96, 1.34);
+
+  % Path 1 Queue Tank
+  \fill[f1Queue] (2.86, 1.86) rectangle (4.96, 2.18);
+  \node[text=ink, font=\fontsize{6.5}{7.2}\selectfont] at (3.91, 2.02) {$Q_{11} = r_{11} D$};
+
+  \fill[f2Queue] (2.86, 1.34) rectangle (4.96, 1.86);
+  \node[text=ink, font=\fontsize{6.5}{7.2}\selectfont] at (3.91, 1.60) {$Q_{21} = r_{21} D$};
+
+  \draw[ink!55, line width=0.45pt] (2.86, 1.86) -- (4.96, 1.86);
+  \draw[ink, line width=0.80pt] (2.86, 1.34) rectangle (4.96, 2.18);
+  \draw[brace] (2.86, 2.21) -- (4.96, 2.21)
+    node[midway, yshift=5.5pt, text=ink, font=\fontsize{6.5}{7.2}\selectfont] {Path 1: $D_1 \approx D$};
+
+  % Path 2 Queue Tank
+  \fill[f1Queue] (2.86, 0.94) rectangle (4.96, 1.18);
+  \node[text=ink, font=\fontsize{6.2}{6.8}\selectfont] at (3.91, 1.06) {$Q_{12} = r_{12} D$};
+
+  \fill[f2Queue] (2.86, 0.34) rectangle (4.96, 0.94);
+  \node[text=ink, font=\fontsize{6.5}{7.2}\selectfont] at (3.91, 0.64) {$Q_{22} = r_{22} D$};
+
+  \draw[ink!55, line width=0.45pt] (2.86, 0.94) -- (4.96, 0.94);
+  \draw[ink, line width=0.80pt] (2.86, 0.34) rectangle (4.96, 1.18);
+  \draw[mbrace] (2.86, 0.31) -- (4.96, 0.31)
+    node[midway, yshift=-5.8pt, text=ink, font=\fontsize{6.5}{7.2}\selectfont] {Path 2: $D_2 \approx D$};
+
+  % Recombine ribbons (flat fills)
+  \fill[f2Pipe]
+    (4.96, 1.86) .. controls (5.54, 1.86) and (5.60, 1.46) .. (6.18, 1.46)
+    -- (6.18, 0.94) .. controls (5.60, 0.94) and (5.54, 1.34) .. (4.96, 1.34) -- cycle;
+  \draw[f2Edge!80, line width=0.46pt] (4.96, 1.86) .. controls (5.54, 1.86) and (5.60, 1.46) .. (6.18, 1.46);
+  \draw[f2Edge!80, line width=0.46pt] (4.96, 1.34) .. controls (5.54, 1.34) and (5.60, 0.94) .. (6.18, 0.94);
+
+  \fill[f1Pipe]
+    (4.96, 1.18) .. controls (5.54, 1.18) and (5.60, 1.80) .. (6.18, 1.80)
+    -- (6.18, 1.56) .. controls (5.60, 1.56) and (5.54, 0.94) .. (4.96, 0.94) -- cycle;
+  \draw[f1Edge!80, line width=0.46pt] (4.96, 1.18) .. controls (5.54, 1.18) and (5.60, 1.80) .. (6.18, 1.80);
+  \draw[f1Edge!80, line width=0.46pt] (4.96, 0.94) .. controls (5.54, 0.94) and (5.60, 1.56) .. (6.18, 1.56);
+
+  \fill[f1Pipe]
+    (4.96, 2.18) .. controls (5.52, 2.18) and (5.62, 2.12) .. (6.18, 2.12)
+    -- (6.18, 1.80) .. controls (5.62, 1.80) and (5.52, 1.86) .. (4.96, 1.86) -- cycle;
+  \draw[f1Edge, line width=0.50pt] (4.96, 2.18) .. controls (5.52, 2.18) and (5.62, 2.12) .. (6.18, 2.12);
+  \draw[f1Edge, line width=0.50pt] (4.96, 1.86) .. controls (5.52, 1.86) and (5.62, 1.80) .. (6.18, 1.80);
+
+  \fill[f2Pipe] (4.96, 0.94) -- (6.18, 0.94) -- (6.18, 0.34) -- (4.96, 0.34) -- cycle;
+  \draw[f2Edge, line width=0.50pt] (4.96, 0.94) -- (6.18, 0.94);
+  \draw[f2Edge, line width=0.50pt] (4.96, 0.34) -- (6.18, 0.34);
+
+  \draw[flowarr, draw=f1Edge!90] (5.00, 2.02) -- (5.38, 2.02);
+  \draw[flowarr, draw=f2Edge!90] (5.00, 1.60) -- (5.38, 1.60);
+  \draw[flowarr, draw=f1Edge!90] (5.00, 1.06) -- (5.38, 1.06);
+  \draw[flowarr, draw=f2Edge!90] (5.00, 0.64) -- (5.38, 0.64);
+
+  % Aggregate outputs
+  \fill[f1Pipe] (6.18, 1.56) rectangle (6.62, 2.12);
+  \draw[f1Edge, line width=0.52pt] (6.18, 2.12) -- (6.62, 2.12);
+  \draw[f1Edge, line width=0.52pt] (6.18, 1.56) -- (6.62, 1.56);
+  \draw[flowarr, draw=f1Edge] (6.28, 1.84) -- (6.84, 1.84);
+  \node[anchor=west, text=ink, font=\fontsize{6.8}{7.6}\selectfont]
+    at (6.88, 1.84) {$r_1 = r_{11}\!+\!r_{12}$};
+
+  \fill[f2Pipe] (6.18, 0.34) rectangle (6.62, 1.46);
+  \draw[f2Edge, line width=0.52pt] (6.18, 1.46) -- (6.62, 1.46);
+  \draw[f2Edge, line width=0.52pt] (6.18, 0.34) -- (6.62, 0.34);
+  \draw[flowarr, draw=f2Edge] (6.28, 0.90) -- (6.84, 0.90);
+  \node[anchor=west, text=ink, font=\fontsize{6.8}{7.6}\selectfont]
+    at (6.88, 0.90) {$r_2 = r_{21}\!+\!r_{22}$};
+\end{scope}
+
+\path (-0.24, 0.0) (8.45, 0.0);
+\end{tikzpicture}
+\end{document}

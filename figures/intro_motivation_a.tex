@@ -1,0 +1,86 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+
+% Palette matching Section 3 signal_fluid.tex + subtle winner emerald
+\definecolor{aFill}{HTML}{F7CEA2}
+\definecolor{aEdge}{HTML}{B45F06}
+\definecolor{aText}{HTML}{7A3E00}
+
+\definecolor{bFill}{HTML}{BDD7F2}
+\definecolor{bEdge}{HTML}{2B547E}
+\definecolor{bText}{HTML}{163554}
+
+\definecolor{cFill}{HTML}{E5E7EB}
+\definecolor{cHatch}{HTML}{64748B}
+\definecolor{cEdge}{HTML}{334155}
+\definecolor{cText}{HTML}{1E293B}
+
+\definecolor{winBg}{HTML}{F1FAF5}
+\definecolor{winEdge}{HTML}{1F7A5A}
+\definecolor{winText}{HTML}{14533C}
+\definecolor{warnText}{HTML}{B42318}
+
+\definecolor{ink}{HTML}{1F2937}
+\definecolor{muted}{HTML}{52606D}
+\definecolor{gridLine}{HTML}{CBD5E1}
+\definecolor{cellBg}{HTML}{FAFBFD}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\fontsize{7.4}{8.4}\selectfont,
+  >=Stealth
+]
+
+% PANEL (a): Workload DAG (x: 0.00 .. 2.86 cm)
+% ====================================================================
+\begin{scope}[xshift=0cm]
+  % Start node (centered on x = 1.12)
+  \node[draw=ink!80, fill=white, rounded corners=3.2pt, minimum width=0.92cm, minimum height=0.36cm,
+        line width=0.60pt, font=\fontsize{7.2}{7.8}\selectfont, text=ink] (start) at (1.12, 3.64) {Start};
+
+  % Parallel flows B1, B2 (left & center columns: x = 0.36, 1.12)
+  \node[circle, draw=bEdge, fill=bFill, line width=0.70pt, minimum size=0.55cm, inner sep=0pt,
+        text=bText, font=\fontsize{7.3}{7.9}\selectfont\bfseries] (B1) at (0.36, 2.08) {$B_1$};
+  \node[circle, draw=bEdge, fill=bFill, line width=0.70pt, minimum size=0.55cm, inner sep=0pt,
+        text=bText, font=\fontsize{7.3}{7.9}\selectfont\bfseries] (B2) at (1.12, 2.08) {$B_2$};
+
+  % Critical flow A (right column: x = 1.88)
+  \node[circle, draw=aEdge, fill=aFill, line width=0.74pt, minimum size=0.58cm, inner sep=0pt,
+        text=aText, font=\fontsize{7.5}{8.1}\selectfont\bfseries] (A) at (1.88, 2.66) {$A$};
+  \node[anchor=west, text=aText, font=\fontsize{6.9}{7.5}\selectfont] at (2.20, 2.66) {$w\!=\!4$};
+
+  % Dependent compute C (directly below A at x = 1.88)
+  \fill[cFill, rounded corners=2pt] (1.59, 1.24) rectangle (2.17, 1.76);
+  \fill[pattern=north east lines, pattern color=cHatch!45, rounded corners=2pt] (1.59, 1.24) rectangle (2.17, 1.76);
+  \draw[cEdge, line width=0.70pt, rounded corners=2pt] (1.59, 1.24) rectangle (2.17, 1.76);
+  \node[fill=cFill, inner sep=0.8pt, text=cText, font=\fontsize{7.4}{8.0}\selectfont\bfseries] (C) at (1.88, 1.50) {$C$};
+  \node[anchor=west, text=cText, font=\fontsize{6.8}{7.4}\selectfont] at (2.20, 1.50) {4.2\,ms};
+
+  % Done node (centered on x = 1.12)
+  \node[draw=ink!80, fill=white, rounded corners=3.2pt, minimum width=1.00cm, minimum height=0.36cm,
+        line width=0.60pt, font=\fontsize{7.2}{7.8}\selectfont\bfseries, text=ink] (done) at (1.12, 0.42) {Done};
+
+  % Straight symmetric DAG edges
+  \draw[->, ink!78, line width=0.60pt] ([xshift=-0.20cm]start.south) -- (B1.north);
+  \draw[->, ink!78, line width=0.60pt] (start.south) -- (B2.north);
+  \draw[->, ink!78, line width=0.60pt] ([xshift=0.20cm]start.south) -- (A.north);
+
+  \draw[->, aEdge, line width=0.72pt] (A.south) -- (1.88, 1.78);
+
+  \draw[->, bEdge, line width=0.60pt] (B1.south) -- ([xshift=-0.28cm]done.north);
+  \draw[->, bEdge, line width=0.60pt] (B2.south) -- (done.north);
+  \draw[->, cEdge, line width=0.65pt] (1.88, 1.24) -- ([xshift=0.28cm]done.north);
+
+  % Clean w=1 label between B1->Done and B2->Done
+  \node[text=bText, font=\fontsize{6.8}{7.4}\selectfont] at (0.85, 1.46) {$w\!=\!1$};
+
+\end{scope}
+
+\path (0.08, -0.32) (0.08, 3.96);
+\end{tikzpicture}
+\end{document}

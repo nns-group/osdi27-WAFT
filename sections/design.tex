@@ -26,7 +26,18 @@ As shown in Figure~\ref{fig:waft-arch}, WAFT replaces equal-share congestion con
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.98\columnwidth]{figures/observer_principle.pdf}
+  \begin{subfigure}[b]{0.99\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/observer_principle_a.pdf}
+    \caption{Packet aging and over-aged backlog $O(t)$}
+    \label{fig:observer-principle-a}
+  \end{subfigure}\\[4pt]
+  \begin{subfigure}[b]{0.99\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/observer_principle_b.pdf}
+    \caption{Disjoint young-byte cohorts ($H = \tau$)}
+    \label{fig:observer-principle-b}
+  \end{subfigure}
   % 中文翻译：常数空间积压时间积分。(a) 无排队包在龄期 $\tau$ 获确认，排队包保持超龄达排队时长 $D_b$（橙色）；将超龄包条纵向叠加即得离散阶梯函数 $O(t)$，其在 $[t_k, t_{k+1})$ 上的周期均值 $\widehat{Q}_k = \frac{1}{\tau}\int_{t_k}^{t_{k+1}} O(t)\,dt$（深蓝横线）精确刻画分数 MTU 积压。(b) 取 $H = \tau$ 时，周期 $k$ 的未超龄字节分为两批互不相交的发送队列（$V_{k-1}, \tau B_k - V_k$），仅需 $O(1)$ 空间精确重建。
   \caption{Constant-space backlog integration. \textbf{(a)}~Unqueued packets are acknowledged at age $\tau$, whereas queued packets remain over-aged for duration $D_b$ (amber); vertically summing over-aged bars yields the discrete staircase $O(t)$, whose period average $\widehat{Q}_k = \frac{1}{\tau}\int_{t_k}^{t_{k+1}} O(t)\,dt$ (navy bar) captures exact fractional-MTU backlog over $[t_k, t_{k+1})$. \textbf{(b)}~With $H = \tau$, young bytes during period $k$ partition into two disjoint send cohorts ($V_{k-1}$, $\tau B_k - V_k$), tracked exactly in $O(1)$ space.}
   \label{fig:observer-principle}
@@ -58,25 +69,30 @@ As Figure~\ref{fig:observer-principle}(b) illustrates, because each packet has a
 \end{equation}
 
 \begin{table}[t]
-\caption{Observer updates at event timestamp $t$ (send, ACK, or tick) after accumulating $J_k \gets J_k + I\cdot(t - t_{\mathrm{last}})$ and setting $t_{\mathrm{last}} \gets t$.}
+\caption{Per-flow $O(1)$ backlog observer state updates (all accumulators start at $0$; $t_{\mathrm{last}}$ is the previous event timestamp).}
 \label{tab:observer-events}
 \small
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.28\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.29\columnwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
-Event & State update \\
+\textbf{Event} & \textbf{State update} \\
+\midrule
+\emph{Before any event} ($t$) &
+$J_k \gets J_k + I\cdot(t - t_{\mathrm{last}})$;\quad $t_{\mathrm{last}} \gets t$ \\
 \midrule
 Send ($v_b$~bytes) &
-$I \gets I + v_b$;\quad $B_k \gets B_k + v_b$;\quad $V_k \gets V_k + v_b(t - t_k)$. \\
+$I \gets I + v_b$;\quad $B_k \gets B_k + v_b$;\quad $V_k \gets V_k + v_b(t - t_k)$ \\
 ACK ($v_b$~bytes) &
-$I \gets I - v_b$. \\
-Tick $t_{k+1}$ &
-Compute $\widehat{Q}_k$ (Eq.~\eqref{eq:design-14}), shift $V_{k-1} \gets V_k$, and reset $(J_{k+1}, B_{k+1}, V_{k+1}) \gets 0$. \\
+$I \gets I - v_b$ \\
+Period tick ($t = t_{k+1}$) &
+Output $\widehat{Q}_k$ (Eq.~\eqref{eq:design-14}); carry $V_k$ as next $V_{k-1}$; reset $J_{k+1}, B_{k+1}, V_{k+1} \gets 0$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-% 中文翻译：由于 $I(t)$ 在相邻发包与 ACK 事件间分段常数，发送端在每次发包与 ACK 到达时刻 $t$ 只需先累加矩形面积 $I \cdot (t - t_{\mathrm{last}})$，再执行表 \ref{tab:observer-events} 中的 $O(1)$ 更新。因此，整个观测器仅需 $O(1)$ 每流状态，与链路速率、BDP 及并行路径数无关。
-Because $I(t)$ is piecewise constant between send and ACK events, the sender uses each send and ACK timestamp $t$ to increment $J_k$ by $I \cdot (t - t_{\mathrm{last}})$ before executing the $O(1)$ updates in Table~\ref{tab:observer-events}. The entire observer therefore requires only $O(1)$ per-flow state, independent of line rate, BDP, or path count.
+% 中文翻译：由于 $I(t)$ 在相邻事件间分段常数，发送端在每次发包、ACK 或周期边界时刻 $t$，均先累加自上一事件时刻 $t_{\mathrm{last}}$ 以来的矩形面积 $I \cdot (t - t_{\mathrm{last}})$，再执行表 \ref{tab:observer-events} 中对应的 $O(1)$ 更新。因此，整个观测器仅需 $O(1)$ 每流状态，与链路速率、BDP 及并行路径数无关。
+Because $I(t)$ is piecewise constant between events, at each send, ACK, or period-tick timestamp $t$ the sender first adds the elapsed rectangle $I \cdot (t - t_{\mathrm{last}})$ since the previous event time $t_{\mathrm{last}}$ to $J_k$, and then applies the event-specific $O(1)$ update in Table~\ref{tab:observer-events}. The entire observer therefore requires only $O(1)$ per-flow state, independent of line rate, BDP, or path count.
 
 % 中文翻译：窗口控制器
 \subsection{Window Controller}
