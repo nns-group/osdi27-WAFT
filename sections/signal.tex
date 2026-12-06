@@ -20,8 +20,8 @@
     \caption{Multipath}
     \label{fig:signal-principle-b}
   \end{subfigure}
-  % 中文翻译：流体积压原理（面积 = 速率 × 时长）。(a) 剥离 $r_i\tau_i$ 后各流对齐排队时延 $d$（$r_1/r_2 = Q_1/Q_2$）。(b) 均衡路径时延（$D_p \approx D$）使 $Q_i \approx r_i D$ 与路径无关。
-  \caption{Fluid backlog principle (area = rate $\times$ time). \textbf{(a)}~Stripping $r_i\tau_i$ aligns flows on delay $d$ ($r_1/r_2 = Q_1/Q_2$). \textbf{(b)}~Balanced delays ($D_p \approx D$) keep $Q_i \approx r_i D$ path-independent.}
+  % 中文翻译：流体积压原理（面积 = 速率 × 时长）。(a) 减去 $r_i\tau_i$ 后各流对齐排队时延 $d$（$r_1/r_2 = Q_1/Q_2$）。(b) 均衡路径时延（$D_p \approx D$）使 $Q_i \approx r_i D$ 与路径无关。
+  \caption{Fluid backlog principle (area = rate $\times$ time). \textbf{(a)}~Subtracting $r_i\tau_i$ aligns flows on delay $d$ ($r_1/r_2 = Q_1/Q_2$). \textbf{(b)}~Balanced delays ($D_p \approx D$) keep $Q_i \approx r_i D$ path-independent.}
   \label{fig:signal-principle}
 \end{figure}
 
@@ -45,7 +45,7 @@ Consider persistent flows sharing a saturated bottleneck link of capacity $C$ an
 
 % 中文翻译：从管道字节中分离积压。若竞争流共享同一总往返时延 $T$，则 $I_i = r_i T$ 已能得到 $r_1/r_2 = I_1/I_2$。但在同机架与跨机架等不同基准往返时延下，调控 $I_i$ 会得到 $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$：长 RTT 流将更多预算耗在填充管道 $r_i \tau_i$ 上，从而分得更低的速率。由于数据中心网络中每条流的基准往返时延 $\tau_i$ 是已知的~\cite{hpcc,swift}，将管道字节 $r_i\tau_i$ 从 $I_i$ 中剥离即可分离出式 \eqref{eq:signal-2} 中的排队积压 $Q_i = r_i d$。只要竞争形成 $d > 0$ 的常态队列，所有竞争流便经历相同的排队时延 $d$：如图 \ref{fig:signal-principle}(a) 所示，链路每隔时长 $d$ 排空整个队列一轮，因此流 $i$ 的速率为 $r_i = Q_i / d$。由此，稳态速率严格与积压成正比，且与 $\tau_i$ 无关：
 \paragraph{Isolating backlog from pipe bytes.}
-If contending flows shared one total RTT $T$, $I_i = r_i T$ would already yield $r_1/r_2 = I_1/I_2$. With different baseRTTs such as intra- and cross-rack traffic, however, regulating $I_i$ gives $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$: longer-RTT flows spend more of their budget filling $r_i \tau_i$, receiving lower rates. Because each flow's baseRTT $\tau_i$ is known in datacenter networks~\cite{hpcc,swift}, stripping the pipe bytes $r_i \tau_i$ from $I_i$ isolates the queued backlog $Q_i = r_i d$ in Eq.~\eqref{eq:signal-2}. Whenever contention forms a standing queue with $d > 0$, all contending flows experience the same queueing delay $d$: as Figure~\ref{fig:signal-principle}(a) shows, the link drains the entire queue every $d$ time units, so flow $i$'s rate is $r_i = Q_i / d$. Steady-state rates are therefore strictly proportional to backlogs and independent of $\tau_i$:
+If contending flows shared one total RTT $T$, $I_i = r_i T$ would already yield $r_1/r_2 = I_1/I_2$. With different baseRTTs such as intra- and cross-rack traffic, however, regulating $I_i$ gives $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$: longer-RTT flows spend more of their budget filling $r_i \tau_i$, receiving lower rates. Because each flow's baseRTT $\tau_i$ is known in datacenter networks~\cite{hpcc,swift}, subtracting the pipe bytes $r_i \tau_i$ from $I_i$ isolates the queued backlog $Q_i = r_i d$ in Eq.~\eqref{eq:signal-2}. Whenever contention forms a standing queue with $d > 0$, all contending flows experience the same queueing delay $d$: as Figure~\ref{fig:signal-principle}(a) shows, the link drains the entire queue every $d$ time units, so flow $i$'s rate is $r_i = Q_i / d$. Steady-state rates are therefore strictly proportional to backlogs and independent of $\tau_i$:
 \begin{equation}
   \frac{r_1}{r_2} = \frac{Q_1}{Q_2}
   \label{eq:signal-4}
@@ -94,7 +94,7 @@ In a multi-bottleneck fabric, flows traverse different link sets and a single pa
   \label{eq:signal-multibottleneck}
 \end{equation}
 % 中文翻译：经过更多或更拥塞瓶颈的流累计更大的总排队时延 $D_i$，在 $Q_i = a w_i$ 下自然降至较低速率 $r_i = a w_i / D_i$。在全网层面，每条链路的排队时延 $d_\ell$ 无需任何交换机显式信令即天然充当拥塞价格~\cite{kelly1998,multcp,numfabric}，精确实现加权比例公平（WPF）~\cite{kelly1997}，其形式化结论见定理 \ref{thm:main-wpf}；我们在附录 \ref{app:a} 中给出其证明及离散字节级守恒分析。
-A flow crossing more or heavier bottlenecks accumulates a larger total queueing delay $D_i$, lowering its rate to $r_i = a w_i / D_i$. Globally, each link's queueing delay $d_\ell$ acts directly as a congestion price without explicit switch signaling~\cite{kelly1998,multcp,numfabric}, achieving weighted proportional fairness (WPF)~\cite{kelly1997}, as formalized in Theorem~\ref{thm:main-wpf} and proved in Appendix~\ref{app:a} alongside a discrete byte-level conservation analysis.
+A flow crossing more or heavier bottlenecks accumulates a larger total queueing delay $D_i$, lowering its rate to $r_i = a w_i / D_i$. Globally, each link's queueing delay $d_\ell$ acts directly as a congestion price~\cite{kelly1998,multcp,numfabric} without explicit switch signaling, achieving weighted proportional fairness (WPF)~\cite{kelly1997}, as formalized in Theorem~\ref{thm:main-wpf} and proved in Appendix~\ref{app:a} alongside a discrete byte-level conservation analysis.
 
 \begin{theorem}[Multi-Bottleneck WPF]
 \label{thm:main-wpf}
