@@ -1,8 +1,8 @@
 % =========================================================================
 % Section 3: Allocation Principle: Backlog Control
 % =========================================================================
-% 中文翻译：分配原理：基于积压控制的带宽分配
-\section{Allocation Principle: Backlog Control}
+% 中文翻译：基于积压控制的带宽分配
+\section{Bandwidth Allocation via Backlog Control}
 \label{sec:signal}
 
 \begin{figure}[t]
@@ -25,17 +25,17 @@
   \label{fig:signal-principle}
 \end{figure}
 
-% 中文翻译：WAFT 并不直接求解显式发送速率，而是通过调控每条流的网内积压 $Q_i$（即该流在交换机中排队驻留的字节数）来分配带宽。其高层原理非常简洁，如图 \ref{fig:signal-principle} 所示：在拥塞的共享 FIFO 队列中，所有竞争流经历相同的排队时延，因此各流的稳态速率与其排队积压严格成正比；在多条并行路径上，一条流的排队字节跨路径自然相加，使每个发送端无需交换机支持或逐路径状态即可本地协调聚合份额。下文我们首先在连续流体模型下针对单一共享瓶颈刻画这一积压--速率关系。
-Rather than computing explicit sending rates, WAFT allocates bandwidth by regulating each flow's in-network backlog $Q_i$, the bytes it holds queued in switches. The high-level principle is simple, as Figure~\ref{fig:signal-principle} illustrates: at a congested FIFO queue, contending flows share the same queueing delay, so each flow's steady-state rate is directly proportional to its queued backlog; across parallel paths, a flow's queued bytes sum additively, enabling local coordination of aggregate shares without switch support or per-path state. We begin by formalizing this backlog-rate relationship on a single shared bottleneck under a continuous fluid model.
+% 中文翻译：WAFT 并不直接求解显式发送速率，而是通过调控每条流的网内积压 $Q_i$（即该流在交换机中排队驻留的字节数）来分配带宽。如图 \ref{fig:signal-principle} 所示，在拥塞的共享 FIFO 队列中，所有竞争流经历相同的排队时延，因此各流的稳态速率与其排队积压严格成正比；在多条并行路径上，一条流的排队字节跨路径自然相加，使每个发送端无需交换机支持或逐路径状态即可本地协调聚合份额。下文我们首先在连续流体模型下针对单一共享瓶颈刻画这一积压--速率关系。
+Rather than computing explicit sending rates, WAFT allocates bandwidth by regulating each flow's in-network backlog $Q_i$, the bytes it holds queued in switches. As Figure~\ref{fig:signal-principle} illustrates, at a congested FIFO queue, contending flows share the same queueing delay, so each flow's steady-state rate is directly proportional to its queued backlog; across parallel paths, a flow's queued bytes sum naturally, enabling local coordination of aggregate shares without switch support or per-path state. We begin by formalizing this backlog-rate relationship on a single shared bottleneck under a continuous fluid model.
 
-% 中文翻译：核心洞察：带宽与积压成正比
-\subsection{Key Insight: Bandwidth Follows Backlog}
+% 中文翻译：带宽随积压而定
+\subsection{Bandwidth Follows Backlog}
 \label{sec:single}
 \label{sec:residence}
 
-% 中文翻译：流体模型。考虑若干持续流共享一条容量为 $C$ 的饱和瓶颈链路及其总占用为 $Q$ 的 FIFO 出口队列。在稳态下，流 $i$ 以恒定速率 $r_i$ 发送，其往返时延分解为无拥塞基准往返时延 $\tau_i$ 与瓶颈共享排队时延 $d = Q/C$ 之和，即 $T_i = \tau_i + d$。此时，流 $i$ 的总在途字节数为 $I_i = r_i T_i = r_i(\tau_i + d)$，可分解为无拥塞管道字节 $r_i \tau_i$ 与在瓶颈处排队的积压 $Q_i$ 两部分：
+% 中文翻译：流体模型。考虑若干持续流共享一条容量为 $C$ 的饱和瓶颈链路及其总占用为 $Q$ 的共享出口队列。在稳态下，流 $i$ 以恒定速率 $r_i$ 发送，其往返时延分解为无拥塞基准往返时延 $\tau_i$ 与瓶颈共享排队时延 $d = Q/C$ 之和，即 $T_i = \tau_i + d$。此时，流 $i$ 的总在途字节数为 $I_i = r_i T_i = r_i(\tau_i + d)$，可分解为无拥塞管道字节 $r_i \tau_i$ 与在瓶颈处排队的积压 $Q_i$ 两部分：
 \paragraph{Fluid model.}
-Consider persistent flows sharing a saturated bottleneck link of capacity $C$ and its FIFO egress queue of total occupancy $Q$. In steady state, flow $i$ transmits at constant rate $r_i$ and experiences round-trip time $T_i = \tau_i + d$, where $\tau_i$ is its uncongested baseRTT and $d = Q/C$ is the shared queueing delay at the bottleneck. Flow $i$'s total inflight volume is $I_i = r_i T_i = r_i(\tau_i + d)$, which splits into uncongested pipe bytes $r_i \tau_i$ and queued backlog $Q_i$ at the bottleneck:
+Consider persistent flows sharing a saturated bottleneck link of capacity $C$ and its shared egress queue of total occupancy $Q$. In steady state, flow $i$ transmits at constant rate $r_i$ and experiences round-trip time $T_i = \tau_i + d$, where $\tau_i$ is its uncongested baseRTT and $d = Q/C$ is the shared queueing delay at the bottleneck. Flow $i$'s total inflight bytes are $I_i = r_i T_i = r_i(\tau_i + d)$, which split into uncongested pipe bytes $r_i \tau_i$ and queued backlog $Q_i$ at the bottleneck:
 \begin{equation}
   I_i = r_i \tau_i + Q_i,
   \qquad
@@ -43,18 +43,18 @@ Consider persistent flows sharing a saturated bottleneck link of capacity $C$ an
   \label{eq:signal-2}
 \end{equation}
 
-% 中文翻译：为何控制积压而非总在途量。若竞争流共享同一总往返时延 $T$，则 $I_i = r_i T$ 已能得到 $r_1/r_2 = I_1/I_2$。但在异构基准往返时延下（如同机架与跨机架流量），调控 $I_i$ 会得到 $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$：长 RTT 流将更多预算耗在填充管道 $r_i \tau_i$ 上，导致速率向下偏斜。得益于 Clos 与胖树等对称拓扑~\cite{fattree,vl2,jupiter,facebook-traffic}，每对主机的基准往返时延 $\tau_i$ 是已知的物理常量~\cite{hpcc,swift}，将管道字节 $r_i\tau_i$ 从 $I_i$ 中剥离即可分离出式 \eqref{eq:signal-2} 中的排队积压 $Q_i = r_i d$。只要竞争形成非空常态队列（$d > 0$），所有竞争流在共享队列中都经历完全相同的排队时延 $d$：从图 \ref{fig:signal-principle}(a) 的几何视角看，链路每隔时长 $d$ 排空整个队列一轮，由此送出的正是流 $i$ 排队的 $Q_i$ 字节（$r_i = Q_i / d$）。因此，稳态速率严格与积压成正比，完全不受 $\tau_i$ 影响：
-\paragraph{Why backlog, not total inflight.}
-If contending flows shared one total RTT $T$, $I_i = r_i T$ would already yield $r_1/r_2 = I_1/I_2$. With heterogeneous baseRTTs (e.g., intra- and cross-rack traffic), however, regulating $I_i$ gives $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$: longer-RTT flows spend more of their budget filling $r_i \tau_i$, skewing their rates downward. Because symmetric Clos and fat-tree topologies~\cite{fattree,vl2,jupiter,facebook-traffic} give each host pair a fixed, known baseRTT $\tau_i$~\cite{hpcc,swift}, stripping the pipe bytes $r_i \tau_i$ from $I_i$ isolates the queued backlog $Q_i = r_i d$ in Eq.~\eqref{eq:signal-2}. Whenever contention forms a standing queue ($d > 0$), all contending flows experience the exact same queueing delay $d$: geometrically, as Figure~\ref{fig:signal-principle}(a) shows, the link drains one full queue every $d$ time units, delivering the $Q_i$ bytes that flow $i$ holds queued ($r_i = Q_i / d$). Steady-state rates are therefore strictly proportional to backlogs, completely independent of $\tau_i$:
+% 中文翻译：从管道字节中分离积压。若竞争流共享同一总往返时延 $T$，则 $I_i = r_i T$ 已能得到 $r_1/r_2 = I_1/I_2$。但在同机架与跨机架等不同基准往返时延下，调控 $I_i$ 会得到 $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$：长 RTT 流将更多预算耗在填充管道 $r_i \tau_i$ 上，从而分得更低的速率。由于数据中心网络中每条流的基准往返时延 $\tau_i$ 是已知的~\cite{hpcc,swift}，将管道字节 $r_i\tau_i$ 从 $I_i$ 中剥离即可分离出式 \eqref{eq:signal-2} 中的排队积压 $Q_i = r_i d$。只要竞争形成 $d > 0$ 的常态队列，所有竞争流便经历相同的排队时延 $d$：如图 \ref{fig:signal-principle}(a) 所示，链路每隔时长 $d$ 排空整个队列一轮，因此流 $i$ 的速率为 $r_i = Q_i / d$。由此，稳态速率严格与积压成正比，且与 $\tau_i$ 无关：
+\paragraph{Isolating backlog from pipe bytes.}
+If contending flows shared one total RTT $T$, $I_i = r_i T$ would already yield $r_1/r_2 = I_1/I_2$. With different baseRTTs such as intra- and cross-rack traffic, however, regulating $I_i$ gives $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$: longer-RTT flows spend more of their budget filling $r_i \tau_i$, receiving lower rates. Because each flow's baseRTT $\tau_i$ is known in datacenter networks~\cite{hpcc,swift}, stripping the pipe bytes $r_i \tau_i$ from $I_i$ isolates the queued backlog $Q_i = r_i d$ in Eq.~\eqref{eq:signal-2}. Whenever contention forms a standing queue with $d > 0$, all contending flows experience the same queueing delay $d$: as Figure~\ref{fig:signal-principle}(a) shows, the link drains the entire queue every $d$ time units, so flow $i$'s rate is $r_i = Q_i / d$. Steady-state rates are therefore strictly proportional to backlogs and independent of $\tau_i$:
 \begin{equation}
   \frac{r_1}{r_2} = \frac{Q_1}{Q_2}
   \label{eq:signal-4}
 \end{equation}
-% 中文翻译：可见，剥离管道字节并锁定排队积压 $Q_i$ 消除了基准往返时延偏差，使共享 FIFO 队列本身成为一个天然的速率比例不变量。
-Isolating a flow's queued backlog $Q_i$ thus eliminates baseRTT bias and turns the shared FIFO queue itself into a rate-proportionality invariant.
+% 中文翻译：可见，分离出流的排队积压 $Q_i$ 消除了基准往返时延差异带来的影响，使共享队列直接落实按比例速率分配。
+Isolating a flow's queued backlog $Q_i$ thus eliminates the effect of baseRTT differences, letting the shared queue enforce proportional rates directly.
 
-% 中文翻译：设计原则：分布式积压控制
-\subsection{Design Principle: Decentralized Backlog Control}
+% 中文翻译：分布式带宽分配
+\subsection{Decentralized Bandwidth Allocation}
 \label{sec:shares}
 
 % 中文翻译：权重到积压的映射。基于式 \eqref{eq:signal-4}，WAFT 为上层应用提供简洁的加权分配接口：为每条流赋予相对权重 $w_i > 0$，并由发送端将本地积压调控至按权重成比例的目标：
@@ -64,41 +64,41 @@ Building on Eq.~\eqref{eq:signal-4}, WAFT gives applications a simple weighted i
   q_i = a w_i
   \label{eq:signal-budget}
 \end{equation}
-% 中文翻译：这里 $a > 0$ 为固定的单位权重积压预算（每单位权重对应的字节数，$a$ 的选取见 §\ref{sec:discussion}）。当竞争流维持 $Q_i = q_i$ 且饱和链路（$\sum_j r_j = C$）时，对 $r_j d = q_j$ 求和即得唯一平衡解：
-where $a > 0$ is a fixed unit backlog budget (bytes per unit weight; see \S\ref{sec:discussion} for choosing $a$). When contending flows hold $Q_i = q_i$ and saturate the link ($\sum_j r_j = C$), summing $r_j d = q_j$ across flows yields the unique steady-state equilibrium:
+% 中文翻译：这里 $a > 0$ 为固定的单位权重积压预算，我们将在 §\ref{sec:discussion} 讨论如何设置 $a$。当竞争流维持 $Q_i = q_i$ 且饱和链路使 $\sum_j r_j = C$ 时，对 $r_j d = q_j$ 求和即得唯一平衡解：
+where $a > 0$ is a fixed backlog budget per unit weight; we discuss how to set $a$ in \S\ref{sec:discussion}. When contending flows hold $Q_i = q_i$ and saturate the link so that $\sum_j r_j = C$, summing $r_j d = q_j$ across flows yields the unique steady-state equilibrium:
 \begin{equation}
   r_i = C \frac{q_i}{\sum_j q_j} = C \frac{w_i}{\sum_j w_j},
   \qquad
   d = \frac{\sum_j q_j}{C} = \frac{a \sum_j w_j}{C}
   \label{eq:signal-5}
 \end{equation}
-% 中文翻译：在竞争条件下，共享排队时延 $d$ 自动完成全局归一化：每个发送端只需跟踪本地目标 $q_i = a w_i$，无需知晓 $C$ 或 $\sum_j w_j$，同时保持份额不受异构 $\tau_i$ 影响。
-Under contention, the shared queueing delay $d$ normalizes rates globally: each sender tracks only its local target $q_i = a w_i$ without knowing $C$ or $\sum_j w_j$, while keeping shares invariant to heterogeneous $\tau_i$.
+% 中文翻译：在竞争条件下，共享排队时延 $d$ 自动完成全局归一化：每个发送端只需跟踪本地目标 $q_i = a w_i$，无需知晓 $C$ 或 $\sum_j w_j$，同时保持份额不受不同 $\tau_i$ 的影响。
+Under contention, the shared queueing delay $d$ normalizes rates globally: each sender tracks only its local target $q_i = a w_i$ without knowing $C$ or $\sum_j w_j$, while keeping shares invariant to different $\tau_i$.
 
-% 中文翻译：隐式速率协商。这一规则无需任何流间信令，即可通过共享队列自发协调各发送端。设流 1 与流 2 初始处于相等目标（$Q_1 = Q_2 = q$，$r_1 = r_2 = C/2$），当流 1 将目标提高至 $2q$ 时，它扩窗注入额外字节推高 $d$；变长的排队时延使流 2 的积压超过 $q$，促使其退让，直至两流收敛至 $Q_1 = 2q$、$Q_2 = q$ 以及 $(r_1, r_2) = (2C/3, C/3)$。当某条流离开或调低目标时，队列缩短，其余流随即扩窗回收释放的容量。由此，本地积压控制在单链路上实现工作保持、与基准往返时延无关的共享，并可直接推广至多瓶颈与多路径网络。
-\paragraph{Implicit rate negotiation.}
-This rule coordinates senders automatically through the shared queue without cross-flow signaling. Suppose Flow~1 and Flow~2 start at equal targets ($Q_1 = Q_2 = q$, $r_1 = r_2 = C/2$), and Flow~1 raises its target to $2q$. Flow~1 expands its window to inject extra bytes, raising $d$; the longer delay pushes Flow~2's backlog above $q$, prompting it to back off until both settle at $Q_1 = 2q$, $Q_2 = q$, and $(r_1, r_2) = (2C/3, C/3)$. When a flow departs or lowers its target, the queue shrinks and remaining flows expand immediately to reclaim freed capacity. Local backlog control thus delivers work-conserving, baseRTT-invariant sharing on one link, and extends directly to multi-bottleneck and multipath fabrics.
+% 中文翻译：无需流间通信的速率自适应。各发送端仅通过共享队列即可彼此自适应。设流 1 与流 2 初始目标均为 $Q_1 = Q_2 = q$、速率均为 $r_1 = r_2 = C/2$，当流 1 将目标提高至 $2q$ 时，它扩窗注入额外字节推高 $d$；变长的排队时延使流 2 的积压超过 $q$，促使其退让，直至两流收敛至 $Q_1 = 2q$、$Q_2 = q$ 以及速率 $2C/3$ 与 $C/3$。当某条流离开或调低目标时，队列缩短，其余流随即扩窗回收释放的容量。由此，本地积压控制在单链路上实现了工作保持的加权共享。
+\paragraph{Rate adaptation without inter-flow communication.}
+Senders adapt to one another solely through the shared queue. Suppose Flow~1 and Flow~2 start with equal targets $Q_1 = Q_2 = q$ and rates $r_1 = r_2 = C/2$, and Flow~1 raises its target to $2q$. Flow~1 expands its window to inject extra bytes, raising $d$; the longer delay pushes Flow~2's backlog above $q$, prompting it to back off until both settle at $Q_1 = 2q$, $Q_2 = q$, and rates $2C/3$ and $C/3$. When a flow departs or lowers its target, the queue shrinks and remaining flows expand immediately to reclaim the freed capacity. Thus, local backlog control provides work-conserving weighted sharing on a single link.
 
-% 中文翻译：推广至多瓶颈与多路径网络
-\subsection{Generalizing Beyond One Shared Link}
+% 中文翻译：多瓶颈与多路径网络
+\subsection{Multi-Bottleneck and Multipath Fabrics}
 \label{sec:multi-bottleneck}
 \label{sec:multipath}
 
-% 中文翻译：多瓶颈公平性。在多瓶颈网络中，不同流经过不同的链路集合，单条路径也可能串联多个拥塞瓶颈。设每条持续流 $i$ 沿单一路径 $p_i$ 经过容量为 $C_\ell > 0$ 的链路 $\ell \in p_i$。在稳态下，每条链路具有排队时延 $d_\ell \ge 0$（未饱和链路排空，满足互补松弛条件 $d_\ell (C_\ell - \sum_{i:\,\ell \in p_i} r_i) = 0$），且流 $i$ 的总积压沿其各跳累加：
+% 中文翻译：多瓶颈公平性。在多瓶颈网络中，不同流经过不同的链路集合，单条路径也可能串联多个拥塞瓶颈。设每条持续流 $i$ 沿单一路径 $p_i$ 经过容量为 $C_\ell > 0$ 的链路 $\ell \in p_i$。在稳态下，每条链路具有排队时延 $d_\ell \ge 0$；未饱和链路排空至零，满足互补松弛条件 $d_\ell (C_\ell - \sum_{i:\,\ell \in p_i} r_i) = 0$。此时流 $i$ 的总积压沿其各跳累加：
 \paragraph{Multi-bottleneck fairness.}
-In a multi-bottleneck fabric, flows traverse different link sets and a single path may cross multiple bottlenecks in series. Suppose each persistent flow $i$ follows a single path $p_i$ over links $\ell \in p_i$ with capacities $C_\ell > 0$. In steady state, each link $\ell$ incurs queueing delay $d_\ell \ge 0$ (draining when unsaturated, so $d_\ell (C_\ell - \sum_{i:\,\ell \in p_i} r_i) = 0$), and flow $i$'s total backlog sums across its hops:
+In a multi-bottleneck fabric, flows traverse different link sets and a single path may cross multiple bottlenecks in series. Suppose each persistent flow $i$ follows a single path $p_i$ over links $\ell \in p_i$ with capacities $C_\ell > 0$. In steady state, each link $\ell$ incurs queueing delay $d_\ell \ge 0$, draining to zero when unsaturated so that $d_\ell (C_\ell - \sum_{i:\,\ell \in p_i} r_i) = 0$. Flow $i$'s total backlog then sums across its hops:
 \begin{equation}
   Q_i = \sum_{\ell \in p_i} r_i d_\ell = r_i D_i,
   \qquad
   D_i = \sum_{\ell \in p_i} d_\ell
   \label{eq:signal-multibottleneck}
 \end{equation}
-% 中文翻译：经过更多或更拥塞瓶颈的流累计更大的总排队时延 $D_i$，在 $Q_i = a w_i$ 下自然降至较低速率 $r_i = a w_i / D_i$。在全网层面，每条链路的排队时延 $d_\ell$ 无需任何交换机显式信令即天然充当拥塞价格~\cite{kelly1998,multcp,numfabric}，精确实现加权比例公平（WPF）~\cite{kelly1997}（形式化证明与离散包分析见附录 \ref{app:a}）：
-A flow crossing more or heavier bottlenecks accumulates a larger total queueing delay $D_i$, lowering its rate to $r_i = a w_i / D_i$. Globally, each link's queueing delay $d_\ell$ acts directly as a congestion price without explicit switch signaling~\cite{kelly1998,multcp,numfabric}, achieving weighted proportional fairness (WPF)~\cite{kelly1997} (formal proof and discrete-packet analysis appear in Appendix~\ref{app:a}):
+% 中文翻译：经过更多或更拥塞瓶颈的流累计更大的总排队时延 $D_i$，在 $Q_i = a w_i$ 下自然降至较低速率 $r_i = a w_i / D_i$。在全网层面，每条链路的排队时延 $d_\ell$ 无需任何交换机显式信令即天然充当拥塞价格~\cite{kelly1998,multcp,numfabric}，精确实现加权比例公平（WPF）~\cite{kelly1997}，其形式化结论见定理 \ref{thm:main-wpf}；我们在附录 \ref{app:a} 中给出其证明及离散字节级守恒分析。
+A flow crossing more or heavier bottlenecks accumulates a larger total queueing delay $D_i$, lowering its rate to $r_i = a w_i / D_i$. Globally, each link's queueing delay $d_\ell$ acts directly as a congestion price without explicit switch signaling~\cite{kelly1998,multcp,numfabric}, achieving weighted proportional fairness (WPF)~\cite{kelly1997}, as formalized in Theorem~\ref{thm:main-wpf} and proved in Appendix~\ref{app:a} alongside a discrete byte-level conservation analysis.
 
 \begin{theorem}[Multi-Bottleneck WPF]
 \label{thm:main-wpf}
-In a steady-state single-path fluid network with capacities $\mathbf{C} > 0$ and complementary-slack delays $d_\ell \ge 0$, if every persistent flow $i$ holds $Q_i = a w_i$, then the equilibrium rates $\mathbf{r} > 0$ uniquely solve~\cite{kelly1997}
+In a steady-state single-path fluid network with link capacities $\mathbf{C} > 0$ and link queueing delays $d_\ell \ge 0$ that vanish on unsaturated links, if every persistent flow $i$ holds $Q_i = a w_i$, then the equilibrium rates $\mathbf{r} > 0$ uniquely solve~\cite{kelly1997}
 \begin{equation}
   \max_{\mathbf{r} \ge 0} \sum_i w_i \log r_i
   \quad \text{subject to} \quad
@@ -108,34 +108,31 @@ In a steady-state single-path fluid network with capacities $\mathbf{C} > 0$ and
 independently of flows' baseRTTs $\tau_i$.
 \end{theorem}
 
-% 中文翻译：因此，相同的本地规则 $Q_i = a w_i$ 无需任何修改即可从单一瓶颈扩展到任意多跳网络，同时保持与基准往返时延无关。
-Thus, the same local rule $Q_i = a w_i$ scales unchanged from one bottleneck to arbitrary multi-hop networks while preserving baseRTT invariance.
-
-% 中文翻译：多路径分配。进一步推广至并行等开销路径 $p \in \mathcal{P}_i$：设逻辑流 $i$ 在路径 $p$ 上承载速率 $r_{ip}$（总速率 $r_i = \sum_{p \in \mathcal{P}_i} r_{ip}$），路径 $p$ 沿途累计排队时延为 $D_p = \sum_{\ell \in p} d_\ell$，对应积压为 $Q_{ip} = r_{ip} D_p$。由于对称数据中心拓扑使同一对端点间的所有等开销路由共享相同的已知 $\tau_i$，$\tau_i$ 可直接从多路径求和中提出，无需跟踪任何单条路径：
+% 中文翻译：多路径分配。进一步推广至并行等开销路径 $p \in \mathcal{P}_i$：设逻辑流 $i$ 在路径 $p$ 上承载速率 $r_{ip}$、总速率为 $r_i = \sum_{p \in \mathcal{P}_i} r_{ip}$，路径 $p$ 沿途累计排队时延为 $D_p = \sum_{\ell \in p} d_\ell$，对应积压为 $Q_{ip} = r_{ip} D_p$。由于对称数据中心拓扑中同一对端点间的所有等开销路径共享相同的基准往返时延 $\tau_i$，$\tau_i$ 可直接从多路径求和中提出，无需跟踪任何单条路径：
 \paragraph{Multipath allocation.}
-Across parallel equal-cost paths $p \in \mathcal{P}_i$, let logical flow $i$ carry rate $r_{ip}$ on path $p$ ($\sum_{p \in \mathcal{P}_i} r_{ip} = r_i$), where path $p$ accumulates queueing delay $D_p = \sum_{\ell \in p} d_\ell$ and backlog $Q_{ip} = r_{ip} D_p$. Because symmetric datacenter topologies give all equal-cost routes between the same endpoints the same known baseRTT $\tau_i$, $\tau_i$ factors directly out of the multipath sum without per-path tracking:
+Across parallel equal-cost paths $p \in \mathcal{P}_i$, let logical flow $i$ carry rate $r_{ip}$ on path $p$ with total rate $r_i = \sum_{p \in \mathcal{P}_i} r_{ip}$, where path $p$ accumulates queueing delay $D_p = \sum_{\ell \in p} d_\ell$ and backlog $Q_{ip} = r_{ip} D_p$. Because all equal-cost paths between the same endpoints in symmetric datacenter topologies share the same baseRTT $\tau_i$, $\tau_i$ factors directly out of the multipath sum without per-path tracking:
 \begin{equation}
   I_i = \sum_{p \in \mathcal{P}_i} r_{ip}(\tau_i + D_p) = r_i \tau_i + Q_i,
   \quad
   Q_i = \sum_{p \in \mathcal{P}_i} r_{ip} D_p
   \label{eq:signal-7}
 \end{equation}
-% 中文翻译：数据中心多路径负载均衡~\cite{rps,conga,plb,reps}将流量分散至并行路径，通常使各活跃路径的排队时延保持相近（$D_p \approx D$），从而可将 $D$ 从式 \eqref{eq:signal-7} 中提出：
-Multipath load balancers~\cite{rps,conga,plb,reps} spread traffic across parallel routes and typically keep active path queueing delays close ($D_p \approx D$), allowing $D$ to factor out of Eq.~\eqref{eq:signal-7}:
+% 中文翻译：数据中心多路径负载均衡~\cite{rps,conga,plb,reps}将流量分散至并行路径，通常使各活跃路径的排队时延保持相近，即 $D_p \approx D$，从而可将 $D$ 从式 \eqref{eq:signal-7} 中提出：
+Multipath load balancers~\cite{rps,conga,plb,reps} spread traffic across parallel routes and typically keep active path queueing delays close, with $D_p \approx D$, allowing $D$ to factor out of Eq.~\eqref{eq:signal-7}:
 \begin{equation}
   Q_i = \sum_{p \in \mathcal{P}_i} r_{ip} D_p \approx D \sum_{p \in \mathcal{P}_i} r_{ip} = r_i D
   \label{eq:signal-mp-approx}
 \end{equation}
-% 中文翻译：如图 \ref{fig:signal-principle}(b) 所示，只要并行路径的排队时延均衡，逻辑流跨所有路径汇总的总积压 $Q_i$ 就依然与聚合速率 $r_i$ 成正比，完全与各路径分流比例无关，也无需维护逐路径状态。更一般地，即便路径跨越不同瓶颈且排队时延互不相等，控制每流总积压 $Q_i = a w_i$ 在多路径网络上仍满足全局加权比例公平最优性~\cite{kelly2005}（证明见附录 \ref{app:b}）：
-As Figure~\ref{fig:signal-principle}(b) shows, whenever parallel path delays are balanced, summed backlog $Q_i$ remains proportional to aggregate rate $r_i$ regardless of per-path split ratios and without per-path state. More generally, even when paths cross distinct bottlenecks with unequal delays, holding aggregate backlog at $Q_i = a w_i$ achieves multipath WPF~\cite{kelly2005} (proof in Appendix~\ref{app:b}):
+% 中文翻译：如图 \ref{fig:signal-principle}(b) 所示，只要并行路径的排队时延均衡，逻辑流跨所有路径汇总的总积压 $Q_i$ 就依然与聚合速率 $r_i$ 成正比，完全与各路径分流比例无关，也无需维护逐路径状态。更一般地，即便路径跨越不同瓶颈且排队时延互不相等，控制每流总积压 $Q_i = a w_i$ 在多路径网络上仍满足全局加权比例公平最优性~\cite{kelly2005}，证明见附录 \ref{app:b}：
+As Figure~\ref{fig:signal-principle}(b) shows, whenever parallel path delays are balanced, the summed backlog $Q_i$ remains proportional to the aggregate rate $r_i$ regardless of per-path split ratios and without per-path state. More generally, even when paths cross distinct bottlenecks with unequal delays, holding aggregate backlog at $Q_i = a w_i$ achieves multipath WPF~\cite{kelly2005}, as proved in Appendix~\ref{app:b}:
 
 \begin{theorem}[Multipath WPF]
 \label{thm:main-mp}
-In a steady-state multipath fluid network with capacities $\mathbf{C} > 0$ and complementary-slack link delays $d_\ell \ge 0$, if every persistent flow $i$ holds aggregate backlog $Q_i = a w_i$ across $\mathcal{P}_i$: (i)~under fixed path splits, $\mathbf{r}$ uniquely achieves WPF over the routed capacity region; (ii)~under minimum-delay adaptive load balancing ($r_{ip} > 0 \implies D_p = \min_{p' \in \mathcal{P}_i} D_{p'}$), $(\mathbf{r}, \{r_{ip}\})$ globally maximizes $\sum_i w_i \log r_i$ over all feasible multipath flows~\cite{kelly2005}, with unique aggregate rates $\mathbf{r}$ independent of $\tau_i$.
+In a steady-state multipath fluid network with link capacities $\mathbf{C} > 0$ and link queueing delays $d_\ell \ge 0$ that vanish on unsaturated links, suppose every persistent flow $i$ holds aggregate backlog $Q_i = a w_i$ across $\mathcal{P}_i$. Then: (i)~under fixed path splits, $\mathbf{r}$ uniquely achieves WPF over the routed feasible region; (ii)~under minimum-delay adaptive load balancing, where every active path with $r_{ip} > 0$ achieves $D_p = \min_{p' \in \mathcal{P}_i} D_{p'}$, the allocation $(\mathbf{r}, \{r_{ip}\})$ globally maximizes $\sum_i w_i \log r_i$ over all feasible multipath flows~\cite{kelly2005}, with unique aggregate rates $\mathbf{r}$ independent of $\tau_i$.
 \end{theorem}
 
-% 中文翻译：因此，当竞争流共享同一组并行路径时，只要各路径排队时延均衡（$D_p = D$），或在非等时延路径上各流以匹配比例分散流量使加权平均时延 $D_i = \sum_p (r_{ip}/r_i) D_p$ 一致，定理 \ref{thm:main-mp} 即退化为池化按权共享（$r_i / r_j = w_i / w_j$）。回到 §\ref{sec:background-challenges} 的三流 $3{:}4{:}1$ 实例，自适应负载均衡自动将流 $B$ 导向队列更浅的路径 2 直至 $D_1 = D_2$（将流 $B$ 的速率按 $1/4$ 分配在路径 1、$3/4$ 分配在路径 2），三流仅维持本地目标 $q_A : q_B : q_C = 3 : 4 : 1$ 即可直接收敛至精确的 $3{:}4{:}1$ 聚合速率比，无需知晓竞争流权重或逐路径分流比例。
-Consequently, when contending flows share the same parallel paths, Theorem~\ref{thm:main-mp} reduces to pooled weight-proportional sharing ($r_i / r_j = w_i / w_j$) whenever path delays balance ($D_p = D$) or flows split traffic in matching proportions across unequal-delay paths (yielding equal average delays $D_i = \sum_p (r_{ip}/r_i) D_p$). Returning to the $3{:}4{:}1$ example of \S\ref{sec:background-challenges}, adaptive load balancing shifts Flow~$B$ toward the lighter Path~2 until $D_1 = D_2$ (carrying one quarter of $B$'s rate on Path~1 and three quarters on Path~2), so local targets $q_A : q_B : q_C = 3 : 4 : 1$ drive aggregate rates directly to the exact $3{:}4{:}1$ ratio without knowing competing weights or per-path splits.
+% 中文翻译：因此，当竞争流共享同一组并行路径时，只要各路径排队时延均衡使 $D_p = D$，或在非等时延路径上各流以匹配比例分散流量使加权平均时延 $D_i = \sum_p (r_{ip}/r_i) D_p$ 一致，定理 \ref{thm:main-mp} 即退化为池化按权共享 $r_i / r_j = w_i / w_j$。回到 §\ref{sec:background-challenges} 的三流 $3{:}4{:}1$ 实例，自适应负载均衡自动将流 $B$ 导向队列更浅的路径 2 直至 $D_1 = D_2$，将流 $B$ 的速率按 $1/4$ 分配在路径 1、$3/4$ 分配在路径 2。三流仅维持本地目标 $q_A : q_B : q_C = 3 : 4 : 1$，即可直接收敛至精确的 $3{:}4{:}1$ 聚合速率比，无需知晓竞争流权重或逐路径分流比例。
+Consequently, when contending flows share the same parallel paths, Theorem~\ref{thm:main-mp} reduces to pooled weight-proportional sharing, $r_i / r_j = w_i / w_j$, whenever path delays balance with $D_p = D$ or flows split traffic in matching proportions across unequal-delay paths so that their average delays $D_i = \sum_p (r_{ip}/r_i) D_p$ match. Returning to the $3{:}4{:}1$ example of \S\ref{sec:background-challenges}, adaptive load balancing shifts Flow~$B$ toward the lighter Path~2 until $D_1 = D_2$, placing one quarter of $B$'s rate on Path~1 and three quarters on Path~2. Local targets $q_A : q_B : q_C = 3 : 4 : 1$ then drive aggregate rates directly to the exact $3{:}4{:}1$ ratio without knowing competing weights or per-path splits.
 
-% 中文翻译：综上所述，将每条流的聚合积压维持在 $Q_i = a w_i$ 即可在无需交换机支持的前提下，在单路径与多路径网络上实现与基准往返时延及分流比例均无关的加权公平分配。将这一原理在线速发送端落地仍需解决两项系统问题：如何在无交换机遥测的条件下以 $O(1)$ 空间精确估计 $Q_i$，以及如何在不引发队列振荡的前提下快速缩放拥塞窗口。我们在 §\ref{sec:design} 解决这两个问题。
-Taken together, holding each flow's aggregate backlog at $Q_i = a w_i$ delivers baseRTT-invariant, split-oblivious weighted fairness across single- and multipath fabrics without switch support. Realizing this principle at line rate requires solving two sender-side problems: measuring $Q_i$ accurately in $O(1)$ space without switch telemetry, and resizing congestion windows rapidly without queue oscillation. We address both in \S\ref{sec:design}.
+% 中文翻译：综上所述，将每条流的聚合积压维持在 $Q_i = a w_i$ 即可在无需交换机支持的前提下，在多路径网络上实现与基准往返时延及路径选择均无关的加权公平分配。将这一原理在线速发送端落地仍需解决两项系统问题：如何在较低状态开销且无交换机遥测的条件下精确估计 $Q_i$，以及如何在不引发队列振荡的前提下快速缩放拥塞窗口。我们在 §\ref{sec:design} 解决这两个问题。
+Taken together, holding each flow's aggregate backlog at $Q_i = a w_i$ delivers weighted fairness independent of both baseRTT and path selection across multipath fabrics without switch support. Realizing this principle at line rate requires solving two sender-side problems: estimating $Q_i$ accurately with low state overhead and without switch telemetry, and resizing congestion windows rapidly without queue oscillation. We address both in \S\ref{sec:design}.
