@@ -24,7 +24,9 @@
   x=1cm, y=1cm,
   font=\fontsize{7.0}{8.0}\selectfont,
   >=Stealth,
-  spanarr/.style={{Stealth[length=2.1pt, width=1.6pt]}-{Stealth[length=2.1pt, width=1.6pt]}, line width=0.45pt}
+  spanarr/.style={{Stealth[length=2.1pt, width=1.6pt]}-{Stealth[length=2.1pt, width=1.6pt]}, line width=0.45pt},
+  badgeS/.style={circle, fill=sendEdge, text=white, inner sep=0.6pt, minimum size=8.2pt, font=\fontsize{5.8}{6.0}\selectfont\bfseries},
+  badgeA/.style={circle, fill=ackEdge, text=white, inner sep=0.6pt, minimum size=8.2pt, font=\fontsize{5.8}{6.0}\selectfont\bfseries}
 ]
 
 % Exact shared horizontal bounding-box guard matching Panel (a): [0.20, 8.45] -> width 237.8 pt
@@ -41,9 +43,10 @@
 \def\xR{3.87} % \xL + 2.72
 
 % Title above left panel
-\node[anchor=south, font=\fontsize{7.1}{8.0}\selectfont, text=sendEdge!90!black]
-  at ({0.5*(\xL+\xR)}, \yBase + 5*\dy + 0.39)
+\node[anchor=south, font=\fontsize{7.1}{8.0}\selectfont, text=sendEdge!90!black] (titS)
+  at ({0.5*(\xL+\xR)+0.16}, \yBase + 5*\dy + 0.39)
   {$\int_{t_{k-1}}^{t_k} S(u)\,du = \tau S(t_k) - V_{k-1}$};
+\node[badgeS, anchor=east] at ([xshift=-2.5pt]titS.west) {1};
 
 % Shaded area under S(u)
 \fill[sendFill]
@@ -117,9 +120,10 @@
 \def\xRtwo{8.14} % \xLtwo + 2.72
 
 % Title above right panel
-\node[anchor=south, font=\fontsize{7.1}{8.0}\selectfont, text=ackEdge!90!black]
-  at ({0.5*(\xLtwo+\xRtwo)}, \yBase + 5*\dy + 0.39)
+\node[anchor=south, font=\fontsize{7.1}{8.0}\selectfont, text=ackEdge!90!black] (titA)
+  at ({0.5*(\xLtwo+\xRtwo)+0.16}, \yBase + 5*\dy + 0.39)
   {$\int_{t_k}^{t_{k+1}} A(t)\,dt = \tau A(t_{k+1}) - U_k$};
+\node[badgeA, anchor=east] at ([xshift=-2.5pt]titA.west) {2};
 
 % Shaded area under A(t)
 \fill[ackFill]
