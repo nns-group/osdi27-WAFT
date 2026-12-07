@@ -21,12 +21,14 @@
     \label{fig:signal-principle-b}
   \end{subfigure}
   % 中文翻译：流体积压原理（面积 = 速率 × 时长）。(a) 减去 $r_i\tau_i$ 后各流对齐排队时延 $d$（$r_1/r_2 = Q_1/Q_2$）。(b) 均衡路径时延（$D_p \approx D$）使 $Q_i \approx r_i D$ 与路径无关。
-  \caption{Fluid backlog principle (area = rate $\times$ time). \textbf{(a)}~Subtracting $r_i\tau_i$ aligns flows on delay $d$ ($r_1/r_2 = Q_1/Q_2$). \textbf{(b)}~Balanced delays ($D_p \approx D$) keep $Q_i \approx r_i D$ path-independent.}
+  \caption{Fluid backlog principle (area = rate $\times$ time). \textbf{(a)}~Subtracting $r_i\tau_i$ aligns flows on delay $d$ ($r_1/r_2 = Q_1/Q_2$). \textbf{(b)}~Balanced delays ($D_p \approx D$) keep $Q_i \approx r_i D$ path-independent.\notey{somewhat wierd: (a) is Single \textbf{bottleneck}, while (b) is Multi\textbf{path}.}}
   \label{fig:signal-principle}
 \end{figure}
 
 % 中文翻译：WAFT 并不直接求解显式发送速率，而是通过调控每条流的网内积压 $Q_i$（即该流在交换机中排队驻留的字节数）来分配带宽。如图 \ref{fig:signal-principle} 所示，在拥塞的共享 FIFO 队列中，所有竞争流经历相同的排队时延，因此各流的稳态速率与其排队积压严格成正比；在多条并行路径上，一条流的排队字节跨路径自然相加，使每个发送端无需交换机支持或逐路径状态即可本地协调聚合份额。下文我们首先在连续流体模型下针对单一共享瓶颈刻画这一积压--速率关系。
 Rather than computing explicit sending rates, WAFT allocates bandwidth by regulating each flow's in-network backlog $Q_i$, the bytes it holds queued in switches. As Figure~\ref{fig:signal-principle} illustrates, at a congested FIFO queue, contending flows share the same queueing delay, so each flow's steady-state rate is directly proportional to its queued backlog; across parallel paths, a flow's queued bytes sum naturally, enabling local coordination of aggregate shares without switch support or per-path state. We begin by formalizing this backlog-rate relationship on a single shared bottleneck under a continuous fluid model.
+
+\notey{mention multipath in this paragraph is risky. I think we should first explain single bottleneck clearly, and refer to 2(b) in S3.3}
 
 % 中文翻译：带宽随积压而定
 \subsection{Bandwidth Follows Backlog}
@@ -42,6 +44,8 @@ Consider persistent flows sharing a saturated bottleneck link of capacity $C$ an
   Q_i = r_i d
   \label{eq:signal-2}
 \end{equation}
+
+\notey{putting two formulas in one row seems informal.}
 
 % 中文翻译：从管道字节中分离积压。若竞争流共享同一总往返时延 $T$，则 $I_i = r_i T$ 已能得到 $r_1/r_2 = I_1/I_2$。但在同机架与跨机架等不同基准往返时延下，调控 $I_i$ 会得到 $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$：长 RTT 流将更多预算耗在填充管道 $r_i \tau_i$ 上，从而分得更低的速率。由于数据中心网络中每条流的基准往返时延 $\tau_i$ 是已知的~\cite{hpcc,swift}，将管道字节 $r_i\tau_i$ 从 $I_i$ 中剥离即可分离出式 \eqref{eq:signal-2} 中的排队积压 $Q_i = r_i d$。只要竞争形成 $d > 0$ 的常态队列，所有竞争流便经历相同的排队时延 $d$：如图 \ref{fig:signal-principle}(a) 所示，链路每隔时长 $d$ 排空整个队列一轮，因此流 $i$ 的速率为 $r_i = Q_i / d$。由此，稳态速率严格与积压成正比，且与 $\tau_i$ 无关：
 \paragraph{Isolating backlog from pipe bytes.}
@@ -107,6 +111,8 @@ In a steady-state single-path fluid network with link capacities $\mathbf{C} > 0
 \end{equation}
 independently of flows' baseRTTs $\tau_i$.
 \end{theorem}
+
+\notey{adjust "Theorem 1" to \textbf{\textit{Theorem 1}} to distinguish it from "paragraph"s}
 
 % 中文翻译：多路径分配。进一步推广至并行等开销路径 $p \in \mathcal{P}_i$：设逻辑流 $i$ 在路径 $p$ 上承载速率 $r_{ip}$、总速率为 $r_i = \sum_{p \in \mathcal{P}_i} r_{ip}$，路径 $p$ 沿途累计排队时延为 $D_p = \sum_{\ell \in p} d_\ell$，对应积压为 $Q_{ip} = r_{ip} D_p$。由于对称数据中心拓扑中同一对端点间的所有等开销路径共享相同的基准往返时延 $\tau_i$，$\tau_i$ 可直接从多路径求和中提出，无需跟踪任何单条路径：
 \paragraph{Multipath allocation.}

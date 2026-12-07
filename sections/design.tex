@@ -39,7 +39,7 @@ As shown in Figure~\ref{fig:waft-arch}, WAFT replaces equal-share congestion con
     \label{fig:observer-principle-b}
   \end{subfigure}
   % 中文翻译：积压观测器。(a) 排队包处于超龄状态达 $D_b$ 时长，$\widehat{Q}_k$ 为周期内超龄字节 $O(t)$ 的平均值。(b) 取 $H = \tau$ 时，对周期 $k$ 内的 $O(t) = S(t - \tau) - A(t)$ 积分可直接转化为两条阶梯曲线的面积差，分别由 $V_{k-1}$ 与 $U_k$ 跟踪。
-  \caption{Backlog observer. \textbf{(a)}~A queued packet remains over-aged for $D_b$, and $\widehat{Q}_k$ is the period average of over-aged bytes $O(t)$. \textbf{(b)}~Under $H = \tau$, integrating $O(t) = S(t - \tau) - A(t)$ over period $k$ reduces to subtracting two step-function areas tracked via $V_{k-1}$ and $U_k$.}
+  \caption{Backlog observer. \textbf{(a)}~A queued packet remains over-aged for $D_b$, and $\widehat{Q}_k$ is the period average of over-aged bytes $O(t)$. \textbf{(b)}~Under $H = \tau$, integrating $O(t) = S(t - \tau) - A(t)$ over period $k$ reduces to subtracting two step-function areas tracked via $V_{k-1}$ and $U_k$.\notey{"Period avg" use narrower dashed line may be better. btw, the marking of range tk to tk+1 should be on the top layer?}}
   \label{fig:observer-principle}
 \end{figure}
 
