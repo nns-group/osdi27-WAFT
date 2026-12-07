@@ -17,7 +17,7 @@ Across datacenter workloads, concurrent flows often contribute unequally to appl
 These workloads call for work-conserving, starvation-free weighted sharing at the logical-flow level: higher-weight flows receive proportionally more capacity, lower-weight background traffic keeps making progress, and active flows promptly reclaim idle capacity as competing flows finish. Compared with earlier coarse, static VM or tenant quotas~\cite{secondnet,seawall}, modern AI and cloud workloads demand much more: application schedulers derive continuous weights over a wide range from runtime signals such as residual bytes, dependency slack, or serving SLOs, and expect flows to converge at sub-millisecond timescales without inflating tail latency or requiring applications to account for underlying routing~\cite{soze,zephyr}.
 
 % 中文翻译：数据中心网络中的挑战
-\subsection{Challenges in Datacenter Fabrics}
+\subsection{Challenges in Modern Datacenters}
 \label{sec:background-challenges}
 \label{sec:background-multipath}
 

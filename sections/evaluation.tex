@@ -340,7 +340,7 @@ In Figure~\ref{fig:eval-intra-setup}(b), four $50$~MB coflow branches start toge
     \label{fig:eval-multitenant-b}
   \end{subfigure}
   % 中文翻译：多租户隔离：(a) Gold/Silver/Bronze（$4{:}2{:}1$，$2/4/8$ 流）在 Gold $[6, 12]$~ms 空闲时的吞吐；(b) Gold $2$~MB P99 FCT 随 Bronze 流数 $N_B$ 的变化。
-  \caption{Multi-tenant isolation: \textbf{(a)}~Gold/Silver/Bronze ($4{:}2{:}1$, $2/4/8$ flows) as Gold pauses in $[6, 12]$~ms; \textbf{(b)}~Gold $2$~MB P99 FCT vs.\ $N_B$ bulk Bronze flows.}
+  \caption{Multi-tenant isolation: \textbf{(a)}~Gold/Silver/Bronze ($4{:}2{:}1$, $2/4/8$ flows) as Gold pauses in 6--12~ms; \textbf{(b)}~Gold $2$~MB P99 FCT vs.\ $N_B$ bulk Bronze flows.}
   \label{fig:eval-multitenant}
 \end{figure}
 
@@ -407,6 +407,8 @@ Because WAFT's equilibrium depends only on aggregate backlog budgets, a cluster 
 % 中文翻译：5.5.3 自定义策略表达
 \subsubsection{Expressing Custom Policies}
 \label{sec:eval-apps-deadline}
+
+\notey{"Expressing" a little informal?}
 
 % 中文翻译：亚毫秒级权重更新使发送端无需改动交换机，仅凭本地套接字状态刷新 $w_i(t)$ 即可表达截止期感知传输~\cite{d2tcp,d3}等自定义动态策略。每 $100~\mu\text{s}$，各发送端根据剩余未确认字节与截止期计算剩余松弛度 $\sigma_i(t)$，赋予反松弛度权重 $w_i(t) \in [1, 8]$，并将已不可达流（$\sigma_i(t) < 0$）降回 $w_i = 1$ 以免抢占可行流。图 \ref{fig:eval-deadline}(a) 评估突发抢占场景：两条 $50$~MB 紧迫流（$F_1, F_2$，截止期 $6.9$ 与 $9.0$~ms）在 $2.1$~ms 加入两条 $75$~MB 背景流（$F_3, F_4$，截止期 $12.8$~ms）；单路径基线将 $F_1, F_2$ 固定在一条 $100$~Gbps 脊路径上、$F_3, F_4$ 固定在另一条上。在此拓扑下，等权共享使两条紧迫流双双违约；SP-WAFT 因 $F_1$ 与 $F_2$ 在同一条 $100$~Gbps 路径上竞争，仍令 $F_1$ 违约；而 MP-WAFT 池化双路径使 $F_1$ 吃满 $100$~Gbps 线速同时用余下容量服务 $F_2$，四条流全部按期完成。在图 \ref{fig:eval-deadline}(b) 的八主机对在线泊松到达负载下，MP-WAFT 在全负载区间保持最低违约率：中载（$0.4$--$0.6$）下较 MP-Equal 降低 $3.1\times$--$7.0\times$，重载（$0.9$）下将违约率从 $57.5\%$--$73.8\%$ 压低至 $34.7\%$。
 Sub-millisecond weight updates let endpoints express custom dynamic policies, such as deadline-aware transport~\cite{d2tcp,d3}, purely from local socket state. Every $100~\mu\text{s}$, each sender computes its remaining slack $\sigma_i(t)$ from unacknowledged bytes and its deadline, assigns an inverse-slack weight $w_i(t) \in [1, 8]$, and demotes infeasible flows ($\sigma_i(t) < 0$) to $w_i = 1$ so they cannot starve feasible flows. Figure~\ref{fig:eval-deadline}(a) evaluates burst preemption where two $50$~MB urgent flows ($F_1, F_2$; deadlines $6.9$ and $9.0$~ms) arrive at $2.1$~ms alongside two $75$~MB background flows ($F_3, F_4$; deadline $12.8$~ms), with single-path baselines pinning $F_1, F_2$ onto one $100$~Gbps spine path and $F_3, F_4$ onto the other. Under this layout, equal sharing causes both urgent flows to miss their deadlines and SP-WAFT still misses $F_1$ as $F_1$ and $F_2$ contend on one $100$~Gbps path, whereas MP-WAFT pools both paths to give $F_1$ full $100$~Gbps line rate while serving $F_2$ on the remaining capacity, meeting all four deadlines. In Figure~\ref{fig:eval-deadline}(b), under online Poisson arrivals across eight host pairs, MP-WAFT maintains the lowest miss rate across all loads, cutting miss rates by $3.1\times$--$7.0\times$ vs.\ MP-Equal at moderate loads ($0.4$--$0.6$) and reducing heavy-load miss rates ($0.9$) from $57.5\%$--$73.8\%$ down to $34.7\%$.
