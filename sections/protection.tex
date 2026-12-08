@@ -21,7 +21,7 @@ excluded. The epoch length is $2\max(\bar R_{i,k-1},T_0)$, initialized using the
 first valid RTT. Thus the budget layer operates more slowly than the inner
 half-baseline-RTT window controller.
 
-An epoch mean above $\beta$ is the local criterion for entering protection from
+An epoch mean above $\beta$ is the per-flow criterion for entering protection from
 normal operation. A mean at or above $\gamma$ denotes severe congestion and
 requires a budget reduction at every positive protection scale. These endpoint observations measure sustained confirmation delay. Without a new valid
 sample, the sender holds its protection state; startup and timeout recovery
