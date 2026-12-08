@@ -6,7 +6,7 @@
 \label{sec:related}
 
 % 中文翻译：网内调度器直接在交换机数据面执行权重分配。例如 Gearbox 在可编程交换机或 FPGA 上使用多层级 FIFO 日历队列近似 WFQ。然而，可编程设计需要改动交换机硬件，且逐端口调度会在每个端口独立按完整权重调度，导致多路径流在并行路径上被超额分配。
-In-network schedulers enforce weights in switch data planes~\cite{wfq,drr,faircloud,pifo,afq,hcsfq,aifo,gearbox}. For instance, Gearbox~\cite{gearbox} approximates WFQ via hierarchical FIFO calendar queues on programmable switches or FPGAs. However, programmable designs require switch hardware changes, and per-port scheduling enforces a flow's full weight independently on each port, over-allocating multipath flows across parallel paths.
+In-network schedulers enforce weights in switch data planes~\cite{wfq,drr,pifo,afq,hcsfq,aifo,gearbox}. For instance, Gearbox~\cite{gearbox} approximates WFQ via hierarchical FIFO calendar queues on programmable switches or FPGAs. However, programmable designs require switch hardware changes, and per-port scheduling enforces a flow's full weight independently on each port, over-allocating multipath flows across parallel paths.
 
 % 中文翻译：集中式分配器通过全局算速避开交换机改动。Flowtune 在 flowlet 到达与离开时基于全网拓扑与路由状态求解网络效用最大化问题，但控制面往返与全局求解速度过慢，难以跟上快速的流到达离开或动态逐包负载均衡。
 Centralized allocators avoid switch changes by computing rates globally~\cite{fastpass,flowtune,bwe}. Flowtune~\cite{flowtune} solves network utility maximization as flowlets arrive and depart over global topology and routing state, but control-plane round trips and global solving are too slow for rapid flow arrivals and departures or dynamic per-packet load balancing.
