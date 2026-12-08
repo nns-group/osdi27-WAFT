@@ -26,7 +26,7 @@
 \end{figure}
 
 % 中文翻译：WAFT 并不直接求解显式发送速率，而是通过调控每条流的网内积压 $Q_i$（即该流在交换机中排队驻留的字节数）来分配带宽。如图 \ref{fig:signal-principle}(a) 所示，在拥塞的共享 FIFO 队列中，所有竞争流经历相同的排队时延，因此各流的稳态速率与其排队积压严格成正比。下文我们首先在单一瓶颈上形式化这一关系（§\ref{sec:single}），进而推导分布式加权共享（§\ref{sec:shares}），最后将其推广至多瓶颈与多路径网络（§\ref{sec:multipath}）。
-Rather than computing explicit sending rates, WAFT allocates bandwidth by regulating each flow's in-network backlog $Q_i$, the bytes it holds queued in switches. As Figure~\ref{fig:signal-principle}(a) illustrates, at a congested FIFO queue, contending flows share the same queueing delay, so each flow's steady-state rate is directly proportional to its queued backlog. Below, we formalize this relationship on a single bottleneck (\S\ref{sec:single}), derive decentralized weighted sharing (\S\ref{sec:shares}), and extend it to multi-bottleneck and multipath fabrics (\S\ref{sec:multipath}).
+Rather than computing explicit sending rates,\notezxz{delete this sentence} WAFT allocates bandwidth by regulating each flow's in-network backlog $Q_i$, the bytes it holds queued in switches. As Figure~\ref{fig:signal-principle}(a) illustrates, at a congested FIFO queue, contending flows share the same queueing delay, so each flow's steady-state rate is directly proportional to its queued backlog. Below, we formalize this relationship on a single bottleneck (\S\ref{sec:single}), derive decentralized weighted sharing (\S\ref{sec:shares}), and extend it to multi-bottleneck and multipath fabrics (\S\ref{sec:multipath}).
 
 % 中文翻译：带宽随积压而定
 \subsection{Bandwidth Follows Backlog}
@@ -35,7 +35,9 @@ Rather than computing explicit sending rates, WAFT allocates bandwidth by regula
 
 % 中文翻译：流体模型。考虑若干持续流共享一条容量为 $C$ 的饱和瓶颈链路及其总占用为 $Q$ 的共享出口队列。在稳态下，流 $i$ 以恒定速率 $r_i$ 发送，其往返时延分解为无拥塞基准往返时延 $\tau_i$ 与瓶颈共享排队时延 $d = Q/C$ 之和，即 $T_i = \tau_i + d$。此时，流 $i$ 的总在途字节数为 $I_i = r_i T_i = r_i(\tau_i + d)$，可分解为无拥塞管道字节 $r_i \tau_i$ 与在瓶颈处排队的积压 $Q_i$ 两部分：
 \paragraph{Fluid model.}
-Consider persistent flows sharing a saturated bottleneck link of capacity $C$ and its shared egress queue of total occupancy $Q$. In steady state, flow $i$ transmits at constant rate $r_i$ and experiences round-trip time $T_i = \tau_i + d$, where $\tau_i$ is its uncongested baseRTT and $d = Q/C$ is the shared queueing delay at the bottleneck. Flow $i$'s total inflight bytes are $I_i = r_i T_i = r_i(\tau_i + d)$, which split into uncongested pipe bytes $r_i \tau_i$ and queued backlog $Q_i$ at the bottleneck:
+Consider persistent flows sharing a saturated bottleneck link of capacity $C$ and its shared egress queue of total occupancy $Q$.\notezxz{Consider persistent flows sharing a saturated bottleneck link of capacity 
+C whose FIFO egress queue holds 
+Q bytes.} In steady state, flow $i$ transmits at constant rate $r_i$ and experiences round-trip time $T_i = \tau_i + d$, where $\tau_i$ is its uncongested baseRTT and $d = Q/C$ is the shared queueing delay at the bottleneck. Flow $i$'s total inflight bytes are $I_i = r_i T_i = r_i(\tau_i + d)$, which split into uncongested pipe bytes $r_i \tau_i$ and queued backlog $Q_i$ at the bottleneck:
 \begin{equation}
   \begin{aligned}
     I_i &= r_i \tau_i + Q_i, \\
@@ -46,7 +48,7 @@ Consider persistent flows sharing a saturated bottleneck link of capacity $C$ an
 
 % 中文翻译：从管道字节中分离积压。若竞争流共享同一总往返时延 $T$，则 $I_i = r_i T$ 已能得到 $r_1/r_2 = I_1/I_2$。但在同机架与跨机架等不同基准往返时延下，调控 $I_i$ 会得到 $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$：长 RTT 流将更多预算耗在填充管道 $r_i \tau_i$ 上，从而分得更低的速率。由于数据中心网络中每条流的基准往返时延 $\tau_i$ 是已知的~\cite{hpcc,swift}，将管道字节 $r_i\tau_i$ 从 $I_i$ 中剥离即可分离出式 \eqref{eq:signal-2} 中的排队积压 $Q_i = r_i d$。只要竞争形成 $d > 0$ 的常态队列，所有竞争流便经历相同的排队时延 $d$：如图 \ref{fig:signal-principle}(a) 所示，链路每隔时长 $d$ 排空整个队列一轮，因此流 $i$ 的速率为 $r_i = Q_i / d$。由此，稳态速率严格与积压成正比，且与 $\tau_i$ 无关：
 \paragraph{Isolating backlog from pipe bytes.}
-If contending flows shared one total RTT $T$, $I_i = r_i T$ would already yield $r_1/r_2 = I_1/I_2$. With different baseRTTs such as intra- and cross-rack traffic, however, regulating $I_i$ gives $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$: longer-RTT flows spend more of their budget filling $r_i \tau_i$, receiving lower rates. Because each flow's baseRTT $\tau_i$ is known in datacenter networks~\cite{hpcc,swift}, subtracting the pipe bytes $r_i \tau_i$ from $I_i$ isolates the queued backlog $Q_i = r_i d$ in Eq.~\eqref{eq:signal-2}. Whenever contention forms a standing queue with $d > 0$, all contending flows experience the same queueing delay $d$: as Figure~\ref{fig:signal-principle}(a) shows, the link drains the entire queue every $d$ time units, so flow $i$'s rate is $r_i = Q_i / d$. Steady-state rates are therefore strictly proportional to backlogs and independent of $\tau_i$:
+If contending flows shared one total RTT $T$, $I_i = r_i T$ would already yield $r_1/r_2 = I_1/I_2$. With different baseRTTs such as intra- and cross-rack traffic, however, regulating $I_i$ gives $r_1 / r_2 = (I_1 / I_2) \cdot (\tau_2 + d)/(\tau_1 + d)$: longer-RTT flows spend more of their budget filling $r_i \tau_i$, receiving lower rates. Because each flow's baseRTT $\tau_i$ is known in datacenter networks~\cite{hpcc,swift}, subtracting the pipe bytes $r_i \tau_i$ from $I_i$ isolates the queued backlog $Q_i = r_i d$ in Eq.~\eqref{eq:signal-2}. Whenever contention forms a standing queue with $d > 0$, all contending flows experience the same queueing delay $d$: as Figure~\ref{fig:signal-principle}(a) shows, the link drains the entire queue every $d$ time units, so flow $i$'s rate is $r_i = Q_i / d$.\notezxz{Move it to the previous paragraph} Steady-state rates are therefore strictly proportional to backlogs and independent of $\tau_i$:
 \begin{equation}
   \frac{r_1}{r_2} = \frac{Q_1}{Q_2}
   \label{eq:signal-4}
@@ -60,7 +62,7 @@ In short, once pipe bytes are subtracted, \emph{bandwidth follows backlog}: a fl
 
 % 中文翻译：权重到积压的映射。基于式 \eqref{eq:signal-4}，WAFT 为上层应用提供简洁的加权分配接口：为每条流赋予相对权重 $w_i > 0$，并由发送端将本地积压调控至按权重成比例的目标：
 \paragraph{Weight-to-backlog mapping.}
-Building on Eq.~\eqref{eq:signal-4}, WAFT gives applications a simple weighted interface: each flow is assigned a relative weight $w_i > 0$ and regulates its local backlog toward a proportional target,
+Building on Eq.~\eqref{eq:signal-4}, WAFT gives applications a simple weighted interface: each flow is assigned a relative weight $w_i > 0$ and regulates its local backlog toward a proportional target, \notezxz{1. local? 2. regulates its backlog toward a target $q_i$proportional to its weight:}
 \begin{equation}
   q_i = a w_i
   \label{eq:signal-budget}
@@ -95,6 +97,7 @@ In a multi-bottleneck fabric, flows traverse different link sets and a single pa
 \end{equation}
 % 中文翻译：其中 $D_i = \sum_{\ell \in p_i} d_\ell$ 为流 $i$ 沿途累计的总排队时延。经过更多或更拥塞瓶颈的流累计更大的 $D_i$，在 $Q_i = a w_i$ 下自然降至较低速率 $r_i = a w_i / D_i$。在全网层面，每条链路的排队时延 $d_\ell$ 无需任何交换机显式信令即天然充当拥塞价格~\cite{kelly1998,multcp,numfabric}，精确实现加权比例公平（WPF）~\cite{kelly1997}，其形式化结论见定理 \ref{thm:main-wpf}；我们在附录 \ref{app:a} 中给出其证明及离散字节级守恒分析。
 where $D_i = \sum_{\ell \in p_i} d_\ell$ is flow $i$'s total queueing delay along $p_i$. A flow crossing more or heavier bottlenecks accumulates a larger $D_i$, lowering its rate to $r_i = a w_i / D_i$. Globally, each link's queueing delay $d_\ell$ acts directly as a congestion price~\cite{kelly1998,multcp,numfabric} without explicit switch signaling, achieving weighted proportional fairness (WPF)~\cite{kelly1997}, as formalized in Theorem~\ref{thm:main-wpf} and proved in Appendix~\ref{app:a} alongside a discrete byte-level conservation analysis.
+\notezxz{delete alongside...}
 
 \begin{theorem}[Multi-Bottleneck WPF]
 \label{thm:main-wpf}
