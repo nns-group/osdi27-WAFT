@@ -109,6 +109,18 @@
 \node[anchor=west, font=\fontsize{7.0}{7.8}\selectfont, text=sendEdge!95!black, inner sep=1.2pt]
   at (3.16, \yPktBase+4.82*\bh) {$S(u)$};
 
+% (1') Upper edge of orange area on [t_k, t_{k+1}): S(t-\tau) in lighter steel blue + \tau shift arrow to (1)
+\draw[sendEdge!52, line width=1.20pt, line join=miter]
+  (\xTwo, \yPktBase+3*\bh) -- (5.163, \yPktBase+3*\bh)
+  -- (5.163, \yPktBase+4*\bh) -- (5.823, \yPktBase+4*\bh)
+  -- (5.823, \yPktBase+5*\bh) -- (\xThree, \yPktBase+5*\bh);
+\fill[sendEdge!58] (5.163, \yPktBase+4*\bh) circle (1.05pt);
+\fill[sendEdge!58] (5.823, \yPktBase+5*\bh) circle (1.05pt);
+\draw[-{Stealth[length=2.8pt, width=2.1pt]}, sendEdge!78, line width=0.62pt]
+  (5.10, \yPktBase+3.5*\bh) -- (3.58, \yPktBase+3.5*\bh);
+\node[fill=youngFill, inner xsep=1.8pt, inner ysep=0.2pt, font=\fontsize{6.1}{6.6}\selectfont, text=sendEdge!95!black]
+  at (4.22, \yPktBase+3.5*\bh) {$\tau$};
+
 % (2) ACK staircase A(t) on [t_k, t_{k+1})
 \draw[ackEdge, line width=1.25pt, line join=miter]
   (\xTwo, \yPktBase+1*\bh) -- (4.948, \yPktBase+1*\bh)

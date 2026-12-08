@@ -21,7 +21,7 @@
   \begin{subfigure}[b]{0.335\textwidth}
     \centering
     \includegraphics[width=\linewidth]{figures/eval_testbed_a.pdf}
-    \caption{Local backlog $Q(t)$ vs.\ target}
+    \caption{Estimated backlog $Q(t)$ vs.\ target}
     \label{fig:eval-testbed-a}
   \end{subfigure}%
   \begin{subfigure}[b]{0.322\textwidth}
@@ -36,8 +36,8 @@
     \caption{1:3$\to$3:1 reversal (100\,$\mu$s)}
     \label{fig:eval-testbed-c}
   \end{subfigure}
-  % 中文翻译：DPDK 四条 $10$~Gbps 硬件 FIFO 路径在 $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ 下的实机验证：(a) 本地积压 $Q(t)$ 跟踪目标 $q_i$（淡：$10$~ms；实：$100$~ms 均值）；(b) $10$~ms 吞吐（$99.0\%$ 利用率、$3.1\%$ 误差、零丢包）；(c) $1{:}3 \to 3{:}1$ 反转 $100~\mu\text{s}$ 放大（$0.2$~ms 收敛）。
-  \caption{DPDK hardware validation over four $10$~Gbps switch FIFO paths across $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$: \textbf{(a)}~local backlog $Q(t)$ vs.\ target $q_i$ (faint: $10$~ms; solid: $100$~ms mean); \textbf{(b)}~$10$~ms goodput ($99.0\%$ util., $3.1\%$ error, $0$ drops); \textbf{(c)}~$100~\mu\text{s}$ zoom of $1{:}3 \to 3{:}1$ ($0.2$~ms settling).}
+  % 中文翻译：DPDK 四条 $10$~Gbps 硬件 FIFO 路径在 $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ 下的实机验证：(a) 估计积压 $Q(t)$ 跟踪目标 $q_i$（淡：$10$~ms；实：$100$~ms 均值）；(b) $10$~ms 吞吐（$99.0\%$ 利用率、$3.1\%$ 误差、零丢包）；(c) $1{:}3 \to 3{:}1$ 反转 $100~\mu\text{s}$ 放大（$0.2$~ms 收敛）。
+  \caption{DPDK hardware validation over four $10$~Gbps switch FIFO paths across $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$: \textbf{(a)}~estimated backlog $Q(t)$ vs.\ target $q_i$ (faint: $10$~ms; solid: $100$~ms mean); \textbf{(b)}~$10$~ms goodput ($99.0\%$ util., $3.1\%$ error, $0$ drops); \textbf{(c)}~$100~\mu\text{s}$ zoom of $1{:}3 \to 3{:}1$ ($0.2$~ms settling).}
   \label{fig:eval-testbed}
 \end{figure*}
 
@@ -96,7 +96,7 @@ Our ns-3 simulations span three topology families: (1)~multi-rack leaf-spine and
   \begin{subfigure}[b]{0.325\textwidth}
     \centering
     \includegraphics[width=\linewidth]{figures/eval_wba_multipath_b.pdf}
-    \caption{10-flow continuous coflow}
+    \caption{10-flow fine-grained coflow}
     \label{fig:eval-wba-multipath-b}
   \end{subfigure}%
   \begin{subfigure}[b]{0.348\textwidth}
@@ -105,8 +105,8 @@ Our ns-3 simulations span three topology families: (1)~multi-rack leaf-spine and
     \caption{Weight span (1$\times$--100$\times$)}
     \label{fig:eval-wba-multipath-c}
   \end{subfigure}
-  % 中文翻译：多路径拓扑、连续权重与大跨度基准：(a) $3{:}4{:}1$ 重叠路径份额（$A, C$ 单路径，$B$ 双路径）；(b) $10$ 流连续权重共流分支完成时间极差；(c) $1\times$--$100\times$ 权重跨度下的最差分配误差。
-  \caption{Multipath topology, continuous weight, and weight-span benchmarks: \textbf{(a)}~overlapping $3{:}4{:}1$ shares ($A, C$ single-path; $B$ dual-path); \textbf{(b)}~$10$-flow continuous-weight coflow FCT spread; \textbf{(c)}~worst-flow share error across $1\times$--$100\times$ weight spans.}
+  % 中文翻译：多路径拓扑、细粒度权重与大跨度基准：(a) $3{:}4{:}1$ 重叠路径份额（$A, C$ 单路径，$B$ 双路径）；(b) $10$ 流细粒度权重共流分支完成时间极差；(c) $1\times$--$100\times$ 权重跨度下的最差分配误差。
+  \caption{Multipath topology, fine-grained weight, and weight-span benchmarks: \textbf{(a)}~overlapping $3{:}4{:}1$ shares ($A, C$ single-path; $B$ dual-path); \textbf{(b)}~$10$-flow fine-grained-weight coflow FCT spread; \textbf{(c)}~worst-flow share error across $1\times$--$100\times$ weight spans.}
   \label{fig:eval-wba-multipath}
 \end{figure*}
 
@@ -160,8 +160,8 @@ All endpoint schemes share the same SACK recovery and load balancer. For weighte
 \subsection{Hardware Testbed Validation}
 \label{sec:eval-testbed}
 
-% 中文翻译：图 \ref{fig:eval-testbed} 在真实交换机队列上验证了 §\ref{sec:signal} 的积压分配原理：两流在不重置状态的前提下在线切换 $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$。如图 \ref{fig:eval-testbed}(a) 所示，当 $t = 2$~s 仅 Flow~1 将目标增至三倍而 Flow~0 保持不变时，两发送端均紧贴本地积压目标。图 \ref{fig:eval-testbed}(b) 表明 Flow~1 变深的队列抬升共享排队时延，在零流间通信下通过 $r_i = Q_i / D$ 自动将 Flow~0 吞吐减半。全过程 WAFT 维持超过 $99\%$ 的利用率与 $3.1\%$ 的最差流误差、零丢包与零 PFC，图 \ref{fig:eval-testbed}(c) 展示了 $1{:}3 \to 3{:}1$ 反转在数个 RTT 内完成收敛。
-Figure~\ref{fig:eval-testbed} validates the backlog principle of \S\ref{sec:signal} on real switch queues as two flows step through $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ online without resetting state. As shown in Figure~\ref{fig:eval-testbed}(a), when Flow~1 triples its target at $t = 2$~s while Flow~0 keeps its target fixed, both senders track their local backlogs closely. In Figure~\ref{fig:eval-testbed}(b), Flow~1's deeper queue raises the shared queueing delay and automatically halves Flow~0's rate via $r_i = Q_i / D$ with no inter-flow communication. Across all phases, WAFT sustains over $99\%$ utilization with $3.1\%$ worst-flow error and zero drops or PFC pauses, and Figure~\ref{fig:eval-testbed}(c) shows the $1{:}3 \to 3{:}1$ reversal settling within a few RTTs.
+% 中文翻译：图 \ref{fig:eval-testbed} 在真实交换机队列上验证了 §\ref{sec:signal} 的积压分配原理：两流在不重置状态的前提下在线切换 $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$。如图 \ref{fig:eval-testbed}(a) 所示，当 $t = 2$~s 仅 Flow~1 将目标增至三倍而 Flow~0 保持不变时，两发送端均紧贴目标积压。图 \ref{fig:eval-testbed}(b) 表明 Flow~1 变深的队列抬升共享排队时延，在零流间通信下通过 $r_i = Q_i / D$ 自动将 Flow~0 吞吐减半。全过程 WAFT 维持超过 $99\%$ 的利用率与 $3.1\%$ 的最差流误差、零丢包与零 PFC，图 \ref{fig:eval-testbed}(c) 展示了 $1{:}3 \to 3{:}1$ 反转在数个 RTT 内完成收敛。
+Figure~\ref{fig:eval-testbed} validates the backlog principle of \S\ref{sec:signal} on real switch queues as two flows step through $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ online without resetting state. As shown in Figure~\ref{fig:eval-testbed}(a), when Flow~1 triples its target at $t = 2$~s while Flow~0 keeps its target fixed, both senders track their target backlogs closely. In Figure~\ref{fig:eval-testbed}(b), Flow~1's deeper queue raises the shared queueing delay and automatically halves Flow~0's rate via $r_i = Q_i / D$ with no inter-flow communication. Across all phases, WAFT sustains over $99\%$ utilization with $3.1\%$ worst-flow error and zero drops or PFC pauses, and Figure~\ref{fig:eval-testbed}(c) shows the $1{:}3 \to 3{:}1$ reversal settling within a few RTTs.
 
 % =========================================================================
 % 5.3 Bandwidth Allocation Microbenchmarks
@@ -234,9 +234,9 @@ WAFT generalizes across diverse multipath load balancers because aggregate backl
 \paragraph{Aggregate shares on overlapping paths.}
 When multipath flows share overlapping links with single-path flows, per-port switch schedulers over-allocate the multipath flows because each port enforces their full weight independently. In Figure~\ref{fig:eval-wba-multipath}(a), on the asymmetric $3{:}4{:}1$ overlap of \S\ref{sec:background-challenges}, STFQ and 8Q DWRR both inflate the dual-path flows' share and starve $A$, whereas WAFT's summed backlog matches the ideal aggregate ratio within $3.3\%$ without knowing how traffic is distributed across paths. On multi-hop parking-lot topologies, WAFT similarly keeps allocation error within $1.7\%$.
 
-% 中文翻译：细粒度权重分辨力。图 \ref{fig:eval-wba-multipath}(b) 评测了一个包含 $10$ 条不同大小分支（$40$--$120$~MB）的共流，各分支按大小赋予连续权重以使其同时收尾。对比基线各自因不同结构限制留下较大完成时间极差：8Q DWRR 被迫将 $10$ 种权重塞进 $8$ 个硬件队列，Swift M-QP 只能将连续权重取整为整数条连接，而 S\"oze 的最大单跳遥测则受并行脊间瞬时队列差异扰动。WAFT 将权重连续映射为字节预算，将全部 $10$ 条分支的完成时间极差压缩至 $0.08$~ms。
+% 中文翻译：细粒度权重分辨力。图 \ref{fig:eval-wba-multipath}(b) 评测了一个包含 $10$ 条不同大小分支（$40$--$120$~MB）的共流，各分支按大小赋予细粒度权重以使其同时收尾。对比基线各自因不同结构限制留下较大完成时间极差：8Q DWRR 被迫将 $10$ 种权重塞进 $8$ 个硬件队列，Swift M-QP 只能将细粒度权重取整为整数条连接，而 S\"oze 的最大单跳遥测则受并行脊间瞬时队列差异扰动。WAFT 以字节粒度将权重映射为积压预算，将全部 $10$ 条分支的完成时间极差压缩至 $0.08$~ms。
 \paragraph{Fine-grained weight resolution.}
-Figure~\ref{fig:eval-wba-multipath}(b) evaluates a $10$-flow coflow whose branches have distinct sizes ($40$--$120$~MB) and receive continuous, size-proportional weights so all branches finish together. Baselines leave large completion-time spreads for distinct structural reasons: 8Q DWRR maps $10$ weights into only $8$ hardware queues, Swift M-QP rounds continuous weights to integer connection counts, and S\"oze's max-hop telemetry is disrupted by transient queue differences across parallel spines. Because WAFT maps weights continuously to byte budgets, it aligns all $10$ branches within $0.08$~ms.
+Figure~\ref{fig:eval-wba-multipath}(b) evaluates a $10$-flow coflow whose branches have distinct sizes ($40$--$120$~MB) and receive fine-grained, size-proportional weights so all branches finish together. Baselines leave large completion-time spreads for distinct structural reasons: 8Q DWRR maps $10$ weights into only $8$ hardware queues, Swift M-QP rounds fine-grained weights to integer connection counts, and S\"oze's max-hop telemetry is disrupted by transient queue differences across parallel spines. Because WAFT maps weights at byte granularity to backlog budgets, it aligns all $10$ branches within $0.08$~ms.
 
 % 中文翻译：大权重比。图 \ref{fig:eval-wba-multipath}(c) 在四条并行路径的 $12$ 条流上将最大与最小权重之比（$w_{\max}/w_{\min}$）从 $1\times$ 扫至 $100\times$。在大跨度下，8Q DWRR 无法用 $8$ 个队列分辨极端权重，W-Swift 在多路径 RTT 抖动下压缩权重比，S\"oze 在混杂多路径遥测下精度崩溃。三者误差均超过 $100\%$，Seawall 在 $100\times$ 处亦漂移至约 $20\%$。WAFT 在整个跨度范围内始终将分配误差控制在 $4.3\%$ 以下。
 \paragraph{Large weight ratios.}
@@ -246,9 +246,9 @@ Figure~\ref{fig:eval-wba-multipath}(c) widens the max-to-min weight ratio ($w_{\
 \paragraph{Runtime weight updates.}
 Figure~\ref{fig:eval-wba-step} compares per-flow goodput trajectories over $2\times 100$~Gbps REPS paths across online weight steps. WAFT completes every transition smoothly within a few RTTs with steady-state error below $1\%$ and low rate fluctuations. By contrast, S\"oze builds excess queue during step-up, slowing its per-RTT feedback, and oscillates without settling because cross-path queue fluctuations distort its max-hop delay tag. W-Swift compresses the intended weight ratios under multipath RTT jitter. Switch-assisted NUMFabric and centralized Flowtune step smoothly on this small symmetric pool, but as we show next, both slow to millisecond convergence at cluster scale while requiring switch modifications or a central solver.
 
-% 中文翻译：集群规模收敛。图 \ref{fig:eval-wba-k16}(a) 与图 \ref{fig:eval-wba-k16}(b) 分别从拓扑规模与活跃流数两个维度评估收敛扩展性。Flowtune 报告其集中式求解与控制耗时，S\"oze 与 W-Swift 则因多路径队列波动无法稳定至 $\pm 5\%$ 以内而未绘制。由于 WAFT 仅依赖本地积压且零控制面交互，始终在十个 baseRTT 以内收敛：耗时仅随跨层基准 RTT 线性微增，在 $K = 16$ 扩至 $2{,}048$ 条流时平铺在约 $0.1$~ms。相比之下，NUMFabric 受限于多跳迭代调速，在 $6$ 跳处跃升至逾 $1.6$~ms 并在各流数下始终处于毫秒级区间；Flowtune 的集中式求解耗时则随链路数与流数快速增长，在 $2{,}048$ 条流处突破 $11$~ms。
+% 中文翻译：集群规模收敛。图 \ref{fig:eval-wba-k16}(a) 与图 \ref{fig:eval-wba-k16}(b) 分别从拓扑规模与活跃流数两个维度评估收敛扩展性。Flowtune 报告其集中式求解与控制耗时，S\"oze 与 W-Swift 则因多路径队列波动无法稳定至 $\pm 5\%$ 以内而未绘制。由于 WAFT 仅在本地调控每条流的积压且零控制面交互，始终在十个 baseRTT 以内收敛：耗时仅随跨层基准 RTT 线性微增，在 $K = 16$ 扩至 $2{,}048$ 条流时平铺在约 $0.1$~ms。相比之下，NUMFabric 受限于多跳迭代调速，在 $6$ 跳处跃升至逾 $1.6$~ms 并在各流数下始终处于毫秒级区间；Flowtune 的集中式求解耗时则随链路数与流数快速增长，在 $2{,}048$ 条流处突破 $11$~ms。
 \paragraph{Cluster-scale convergence.}
-Figure~\ref{fig:eval-wba-k16}(a) and Figure~\ref{fig:eval-wba-k16}(b) evaluate convergence scalability across topology scale and active flow count, respectively. Flowtune reports its centralized solving and control time, while S\"oze and W-Swift are omitted because multipath queue fluctuations prevent them from settling within $\pm 5\%$. Because WAFT acts solely on local backlog with zero control-plane traffic, it converges within ten baseRTTs: convergence time grows only linearly with baseRTT across tiers and stays flat near $0.1$~ms up to $2{,}048$ flows on $K = 16$. By contrast, NUMFabric's multi-hop iterative updates jump past $1.6$~ms at $6$ hops and stay in the millisecond range across flow counts, while Flowtune's centralized solver latency grows rapidly with both link and flow counts, exceeding $11$~ms at $2{,}048$ flows.
+Figure~\ref{fig:eval-wba-k16}(a) and Figure~\ref{fig:eval-wba-k16}(b) evaluate convergence scalability across topology scale and active flow count, respectively. Flowtune reports its centralized solving and control time, while S\"oze and W-Swift are omitted because multipath queue fluctuations prevent them from settling within $\pm 5\%$. Because WAFT regulates each flow's backlog locally with zero control-plane traffic, it converges within ten baseRTTs: convergence time grows only linearly with baseRTT across tiers and stays flat near $0.1$~ms up to $2{,}048$ flows on $K = 16$. By contrast, NUMFabric's multi-hop iterative updates jump past $1.6$~ms at $6$ hops and stay in the millisecond range across flow counts, while Flowtune's centralized solver latency grows rapidly with both link and flow counts, exceeding $11$~ms at $2{,}048$ flows.
 
 \begin{figure}[!b]
   \centering
