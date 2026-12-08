@@ -44,7 +44,8 @@ In short, \emph{bandwidth follows backlog}: a flow's share of link rate is deter
 
 % 中文翻译：从在途字节计算积压。流 $i$ 的往返时延为 $T_i = \tau_i + d$，其中 $\tau_i$ 为无拥塞基准往返时延。其总在途字节 $I_i = r_i T_i = r_i(\tau_i + d)$ 由无拥塞管道字节 $r_i \tau_i$ 与排队积压 $Q_i = r_i d$ 两部分构成，因此从 $I_i$ 中减去管道字节即可得到 $Q_i$：
 \paragraph{Computing backlog from inflight bytes.}
-Flow $i$'s round-trip time is $T_i = \tau_i + d$, where $\tau_i$ is its uncongested baseRTT. Its total inflight bytes $I_i = r_i T_i = r_i(\tau_i + d)$ consist of uncongested pipe bytes $r_i \tau_i$ and queued backlog $Q_i = r_i d$, so $Q_i$ is obtained by subtracting pipe bytes from $I_i$:
+Flow $i$'s round-trip time is $T_i = \tau_i + d$,
+\notezxz{unified d and D} where $\tau_i$ is its uncongested baseRTT. Its total inflight bytes $I_i = r_i T_i = r_i(\tau_i + d)$ consist of uncongested pipe bytes $r_i \tau_i$ and queued backlog $Q_i = r_i d$, so $Q_i$ is obtained by subtracting pipe bytes from $I_i$:
 \begin{equation}
   Q_i = I_i - r_i \tau_i.
   \label{eq:signal-2}
