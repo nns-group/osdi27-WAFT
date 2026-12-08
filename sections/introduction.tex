@@ -104,8 +104,8 @@ WAFT uses each flow's known base round-trip time (baseRTT)~\cite{hpcc,swift} to 
 % 中文翻译：本文的主要贡献如下：
 This paper makes the following contributions:
 \begin{itemize}
-  % 中文翻译：识别出流的网内积压可作为不依赖交换机支持与路径选择的控制信号，并证明调控每流积压即可在多瓶颈与多路径网络中实现加权比例公平。
-  \item Identifying a flow's in-network backlog as a control variable for bandwidth allocation. Observing and regulating it requires no switch support and is ignorant of path selection, and can achieve weighted proportional fairness across multipath networks.
+  % 中文翻译：识别出流的网内积压可作为带宽分配的控制变量：观测与调控该变量无需交换机支持且不依赖路径选择，可在多路径网络中实现加权比例公平。
+  \item Identifying a flow's in-network backlog as a control variable for bandwidth allocation. Observing and regulating it requires no switch support, is agnostic to path selection, and achieves weighted proportional fairness across multipath networks.
   % 中文翻译：设计源端驱动系统 WAFT，将轻量且精确的积压观测器与聚合窗口控制器相结合，在无需交换机辅助或流间协调的前提下实现快速稳定收敛。
   \item Developing WAFT, a source-driven design combining a lightweight and accurate backlog observer with an aggregate window controller for fast, stable convergence without switch assistance or cross-flow coordination.
   % 中文翻译：在 DPDK 原型与 ns-3 仿真中实现并评估 WAFT，验证了跨规模与多类负载均衡器的高精度、亚毫秒级加权分配，以及显著的应用加速，包括带 KV 缓存的 LLM 推理平均 TTFT 降低 76.7%、FSDP 训练暴露通信缩短 22.3%。
