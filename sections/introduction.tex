@@ -101,7 +101,7 @@ Because a sender cannot observe per-flow queue occupancy without switch assistan
 This paper makes the following contributions:
 \begin{itemize}
   % 中文翻译：识别出流的网内积压可作为不依赖交换机支持与路径选择的控制信号，并证明调控每流积压即可在多瓶颈与多路径网络中实现加权比例公平。
-  \item Identifying a flow's in-network backlog as a control signal independent of switch support and path selection, and proving that regulating per-flow backlog achieves weighted proportional fairness across multi-bottleneck and multipath networks.
+  \item Identifying a flow's in-network backlog as a control signal independent of switch support and path selection, and proving that regulating per-flow backlog achieves weighted proportional fairness across multi-bottleneck and multipath networks. \notey{1. remove multi-bottleneck; 2. control signal/object/xxx; 3. a control xxx to do sth, independent ...;}
   % 中文翻译：设计源端驱动系统 WAFT，将轻量且精确的积压观测器与聚合窗口控制器相结合，在无需交换机辅助或流间协调的前提下实现快速稳定收敛。
   \item Developing WAFT, a source-driven design combining a lightweight and accurate backlog observer with an aggregate window controller for fast, stable convergence without switch assistance or cross-flow coordination.
   % 中文翻译：在 DPDK 原型与 ns-3 仿真中实现并评估 WAFT，验证了跨规模与多类负载均衡器的高精度、亚毫秒级加权分配，以及显著的应用加速，包括带 KV 缓存的 LLM 推理平均 TTFT 降低 76.7%、FSDP 训练暴露通信缩短 22.3%。
