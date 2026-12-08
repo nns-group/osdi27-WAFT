@@ -45,7 +45,7 @@
   \node[anchor=west, font=\fontsize{7.4}{8.0}\selectfont\bfseries, text=muted] at (0.04, 3.80)
     {Equal Sharing};
   \begin{scope}[shift={(0.00, 2.08)}]
-    \draw[gridLine!90, fill=cellBg, rounded corners=2.5pt, line width=0.58pt] (0, 0) rectangle (5.32, 1.56);
+    \draw[gridLine!90, fill=cellBg, rounded corners=2.5pt, line width=0.58pt] (0, 0) rectangle (5.52, 1.56);
     \foreach \ly/\lbl/\col in {1.06/$A$/aText, 0.60/$B_1$/bText, 0.14/$B_2$/bText} {
       \draw[ink!35, line width=0.40pt] (0.48, \ly) -- ({0.48+3.307}, \ly);
       \node[anchor=east, text=\col, font=\fontsize{6.9}{7.5}\selectfont\bfseries] at (0.43, \ly+0.17) {\lbl};
@@ -73,7 +73,7 @@
   \node[anchor=west, font=\fontsize{7.4}{8.0}\selectfont\bfseries, text=winText] at (0.04, 1.88)
     {Weighted Allocation (WAFT)};
   \begin{scope}[shift={(0.00, 0.16)}]
-    \draw[winEdge, fill=winBg, rounded corners=2.5pt, line width=0.92pt] (0, 0) rectangle (5.32, 1.56);
+    \draw[winEdge, fill=winBg, rounded corners=2.5pt, line width=0.92pt] (0, 0) rectangle (5.52, 1.56);
     \foreach \ly/\lbl/\col in {1.06/$A$/aText, 0.60/$B_1$/bText, 0.14/$B_2$/bText} {
       \draw[ink!35, line width=0.40pt] (0.48, \ly) -- ({0.48+2.495}, \ly);
       \node[anchor=east, text=\col, font=\fontsize{6.9}{7.5}\selectfont\bfseries] at (0.43, \ly+0.17) {\lbl};
@@ -104,7 +104,7 @@
     \draw[<-, winEdge, line width=0.72pt] ({0.48+2.54}, 0.80) -- ({0.48+3.26}, 0.80);
     \node[anchor=south, text=winText, font=\fontsize{6.6}{7.2}\selectfont\bfseries] at ({0.48+2.901}, 0.82) {-25\%};
     \node[anchor=west, align=left, text=winText, font=\fontsize{7.2}{8.3}\selectfont] at ({0.48+3.40}, 0.80)
-      {\textbf{12.6\,ms}\\{\fontsize{6.5}{7.2}\selectfont$C$ hidden}};
+      {\textbf{12.6\,ms}\\{\fontsize{6.5}{7.2}\selectfont$C$ overlapped}};
   \end{scope}
 
   % Standard calibrated bottom time axis (exact 0.198 cm/ms scale aligned with bars)

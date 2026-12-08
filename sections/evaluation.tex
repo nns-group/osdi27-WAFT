@@ -177,7 +177,7 @@ Figure~\ref{fig:eval-testbed} validates the backlog principle of \S\ref{sec:sign
 WAFT generalizes across diverse multipath load balancers because aggregate backlog sums linearly across paths regardless of how packets are split. Figure~\ref{fig:eval-wba-lbs}(a) compares all six packet-level schemes on a symmetric $4 \times 100$~Gbps fabric: WAFT achieves near-ideal shares ($\le 2.0\%$ error), while transient queue differences across spines skew S\"oze's max-hop telemetry and cross-path RTT jitter degrades W-Swift. In Figure~\ref{fig:eval-wba-lbs}(b), under a $40$~Gbps strict-priority hotspot on one spine\notezxz{what's this}, WAFT still keeps error below $10\%$ across all six schemes, while S\"oze's error exceeds $100\%$ across all six because the single congested spine dominates its maximum-delay tag.
 
 % Placed on p. 9 so Fig. 10 lands on p. 9 and Fig. 11 lands at top of p. 10 alongside §5.4.
-\begin{figure}[!b]
+\begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{figures/eval_wba_k16_conv_legend.pdf}\\[-1pt]
   \begin{subfigure}[b]{0.540\columnwidth}
@@ -250,7 +250,7 @@ Figure~\ref{fig:eval-wba-step} compares per-flow goodput trajectories over $2\ti
 \paragraph{Cluster-scale convergence.}
 Figure~\ref{fig:eval-wba-k16}(a) and Figure~\ref{fig:eval-wba-k16}(b) evaluate convergence scalability across topology scale and active flow count, respectively. Flowtune reports its centralized solving and control time, while S\"oze and W-Swift are omitted because multipath queue fluctuations prevent them from settling within $\pm 5\%$. Because WAFT regulates each flow's backlog locally with zero control-plane traffic, it converges within ten baseRTTs: convergence time grows only linearly with baseRTT across tiers and stays flat near $0.1$~ms up to $2{,}048$ flows on $K = 16$. By contrast, NUMFabric's multi-hop iterative updates jump past $1.6$~ms at $6$ hops and stay in the millisecond range across flow counts, while Flowtune's centralized solver latency grows rapidly with both link and flow counts, exceeding $11$~ms at $2{,}048$ flows.
 
-\begin{figure}[!b]
+\begin{figure}[!t]
   \centering
   \begin{subfigure}[b]{0.42\columnwidth}
     \centering
@@ -345,7 +345,7 @@ In Figure~\ref{fig:eval-intra-setup}(b), four $50$~MB coflow branches start toge
 \end{figure}
 
 % Placed on p. 11 so Fig. 15 lands at bottom of p. 11 right col and Fig. 16 lands at top of p. 12 alongside §5.5.4.
-\begin{figure}[!b]
+\begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{figures/eval_app_deadline_legend.pdf}\\[-1pt]
   \begin{subfigure}[b]{0.543\columnwidth}
