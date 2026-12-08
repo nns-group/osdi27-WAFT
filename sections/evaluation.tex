@@ -36,8 +36,8 @@
     \caption{1:3$\to$3:1 reversal (100\,$\mu$s)}
     \label{fig:eval-testbed-c}
   \end{subfigure}
-  % 中文翻译：DPDK 四条 $10$~Gbps 硬件 FIFO 路径在 $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ 下的实机验证：(a) 估计积压 $Q(t)$ 跟踪目标 $q_i$（淡：$10$~ms；实：$100$~ms 均值）；(b) $10$~ms 吞吐（$99.0\%$ 利用率、$3.1\%$ 误差、零丢包）；(c) $1{:}3 \to 3{:}1$ 反转 $100~\mu\text{s}$ 放大（$0.2$~ms 收敛）。
-  \caption{DPDK hardware validation over four $10$~Gbps paths as two flows step through weight ratios $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$. \textbf{(a)}~Estimated backlog $Q(t)$ vs.\ target $q_i$ (faint: $10$~ms; solid: $100$~ms mean); \textbf{(b)}~$10$~ms goodput ($99.0\%$ util., $3.1\%$ error, $0$ drops); \textbf{(c)}~$100~\mu\text{s}$ zoom of $1{:}3 \to 3{:}1$ ($0.2$~ms settling).\notey{remember to mark some useful numbers in result figures.}\notezxz{This capation is duplicated with the subfigures' caption and the }}
+  % 中文翻译：DPDK 四条 $10$~Gbps 路径在权重切换 $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ 下的硬件实机验证（淡线：$10$~ms；实线：$100$~ms 均值）。
+  \caption{DPDK hardware validation over four $10$~Gbps paths across weight steps $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ (faint: $10$~ms; solid: $100$~ms mean).\notey{remember to mark some useful numbers in result figures.}}
   \label{fig:eval-testbed}
 \end{figure*}
 

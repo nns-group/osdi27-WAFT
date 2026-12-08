@@ -3,128 +3,126 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
 
-% Pure flat OSDI muted-academic palette harmonized with Panel (b)
+% Exact palette & visual language harmonized with signal_fluid_b.tex
 \definecolor{ink}{HTML}{1A202C}
-\definecolor{muted}{HTML}{4A5568}
-\definecolor{qFrame}{HTML}{1E293B}
-
-\definecolor{f1Pipe}{HTML}{FBEAD6}
-\definecolor{f1Queue}{HTML}{F4C08E}
-\definecolor{f1Edge}{HTML}{A64B11}
-
-\definecolor{f2Pipe}{HTML}{DFEEFB}
-\definecolor{f2Queue}{HTML}{B3D3F2}
-\definecolor{f2Edge}{HTML}{245682}
+\definecolor{ruleGray}{HTML}{5A636E}
+\definecolor{f1Pipe}{HTML}{FDF3E7}
+\definecolor{f1Queue}{HTML}{F5CBA7}
+\definecolor{f1Edge}{HTML}{B35512}
+\definecolor{f2Pipe}{HTML}{EEF5FC}
+\definecolor{f2Queue}{HTML}{C2DCF5}
+\definecolor{f2Edge}{HTML}{2B5D8A}
 
 \begin{document}
 \begin{tikzpicture}[
   x=1cm, y=1cm,
-  font=\fontsize{6.9}{7.8}\selectfont,
+  font=\fontsize{7.0}{8.0}\selectfont,
   >=Stealth,
-  dimbar/.style={{Bar[width=3.6pt]}-{Bar[width=3.6pt]}, line width=0.55pt},
-  dirarr/.style={-{Stealth[length=3.2pt, width=2.4pt]}, line width=0.72pt}
+  mbrace/.style={decorate, decoration={brace, mirror, amplitude=1.9pt, raise=0.8pt}, line width=0.50pt, draw=ruleGray},
+  flowarr/.style={-{Stealth[length=2.8pt, width=2.1pt]}, line width=0.62pt}
 ]
 
-% Compact closed fluid-loop diagram (area = rate x time around closed Data + ACK loop)
-% Shared FIFO queue centered at x in [3.00, 5.20] (width = 2.20 -> shared delay d)
-% Flow 1 thickness = 0.22 cm (r_1), Flow 2 thickness = 0.40 cm (r_2)
-% Uniform Sender/Receiver host boxes: 1.16 cm wide x 0.46 cm tall (> both flow cross-sections!)
+% Shared FIFO aligned vertically with Fig. 2(b): x in [2.86, 4.96] (center = 3.91)
+\def\xQL{2.86}
+\def\xQR{4.96}
+\def\yMid{1.16}
+\def\hOne{0.28}
+\def\hTwo{0.46}
 
-\def\xQL{3.00}
-\def\xQR{5.20}
-\def\yMid{1.34}
-\def\hOne{0.22}
-\def\hTwo{0.40}
-
-% ---------- FLOW 1 (top closed orange loop, shorter baseRTT \tau_1) ----------
-% Inner vertical rails at x=1.04 / 7.16 sit cleanly OUTSIDE Sender [1.15..2.29] & Receiver [5.91..7.05]
+% ---------- FLOW 1: smooth S-curve Bezier data ribbons (shorter baseRTT \tau_1) ----------
+% Left: x=1.92 (y in [1.54, 1.82], mid=1.68) -> x=2.86 (y in [1.16, 1.44], mid=1.30)
 \fill[f1Pipe]
-  (0.82, 1.73) -- (0.82, 2.58) -- (7.38, 2.58) -- (7.38, 1.73)
-  -- (6.05, 1.73) -- (5.36, \yMid) -- (\xQR, \yMid) -- (\xQR, \yMid+\hOne) -- (5.30, \yMid+\hOne)
-  -- (6.00, 1.95) -- (7.16, 1.95) -- (7.16, 2.36) -- (1.04, 2.36) -- (1.04, 1.95)
-  -- (2.20, 1.95) -- (2.90, \yMid+\hOne) -- (\xQL, \yMid+\hOne) -- (\xQL, \yMid) -- (2.84, \yMid)
-  -- (2.15, 1.73) -- cycle;
+  (1.70, 1.82) -- (2.06, 1.82) .. controls (2.44, 1.82) and (2.48, \yMid+\hOne) .. (\xQL, \yMid+\hOne)
+  -- (\xQL, \yMid) .. controls (2.48, \yMid) and (2.44, 1.54) .. (2.06, 1.54) -- (1.70, 1.54) -- cycle;
+\draw[f1Edge, line width=0.50pt] (1.70, 1.82) -- (2.06, 1.82) .. controls (2.44, 1.82) and (2.48, \yMid+\hOne) .. (\xQL, \yMid+\hOne);
+\draw[f1Edge, line width=0.50pt] (1.70, 1.54) -- (2.06, 1.54) .. controls (2.44, 1.54) and (2.48, \yMid) .. (\xQL, \yMid);
 
-% Dashed uncongested pipe outline (Flow 1)
-\draw[f1Edge, densely dashed, line width=0.62pt]
-  (\xQL, \yMid) -- (2.84, \yMid) -- (2.15, 1.73) -- (0.82, 1.73) -- (0.82, 2.58)
-  -- (7.38, 2.58) -- (7.38, 1.73) -- (6.05, 1.73) -- (5.36, \yMid) -- (\xQR, \yMid);
-\draw[f1Edge, densely dashed, line width=0.62pt]
-  (\xQL, \yMid+\hOne) -- (2.90, \yMid+\hOne) -- (2.20, 1.95) -- (1.04, 1.95) -- (1.04, 2.36)
-  -- (7.16, 2.36) -- (7.16, 1.95) -- (6.00, 1.95) -- (5.30, \yMid+\hOne) -- (\xQR, \yMid+\hOne);
+% Right: x=4.96 -> x=5.90
+\fill[f1Pipe]
+  (\xQR, \yMid+\hOne) .. controls (5.34, \yMid+\hOne) and (5.38, 1.82) .. (5.76, 1.82) -- (6.12, 1.82)
+  -- (6.12, 1.54) -- (5.76, 1.54) .. controls (5.38, 1.54) and (5.34, \yMid) .. (\xQR, \yMid) -- cycle;
+\draw[f1Edge, line width=0.50pt] (\xQR, \yMid+\hOne) .. controls (5.34, \yMid+\hOne) and (5.38, 1.82) .. (5.76, 1.82) -- (6.12, 1.82);
+\draw[f1Edge, line width=0.50pt] (\xQR, \yMid) .. controls (5.34, \yMid) and (5.38, 1.54) .. (5.76, 1.54) -- (6.12, 1.54);
 
-% ---------- FLOW 2 (bottom closed blue loop, longer baseRTT \tau_2, thicker r_2) ----------
-% Pipe horizontal band around hosts: y in [0.40, 0.80] (height = 0.40), bottom return y in [-0.40, 0.00]
+% ---------- FLOW 2: smooth S-curve Bezier data ribbons (longer baseRTT \tau_2, thicker r_2) ----------
+% Left: x=1.28..1.84 straight (y in [0.36, 0.82], mid=0.59) -> S-curve to x=2.86 (y in [0.70, 1.16], mid=0.93)
 \fill[f2Pipe]
-  (0.32, 0.80) -- (0.32, -0.40) -- (7.88, -0.40) -- (7.88, 0.80)
-  -- (6.20, 0.80) -- (5.44, \yMid) -- (\xQR, \yMid) -- (\xQR, \yMid-\hTwo) -- (5.34, \yMid-\hTwo)
-  -- (6.10, 0.40) -- (7.48, 0.40) -- (7.48, 0.00) -- (0.72, 0.00) -- (0.72, 0.40)
-  -- (2.10, 0.40) -- (2.86, \yMid-\hTwo) -- (\xQL, \yMid-\hTwo) -- (\xQL, \yMid) -- (2.76, \yMid)
-  -- (2.00, 0.80) -- cycle;
+  (1.28, 0.82) -- (1.84, 0.82) .. controls (2.32, 0.82) and (2.40, \yMid) .. (\xQL, \yMid)
+  -- (\xQL, \yMid-\hTwo) .. controls (2.40, \yMid-\hTwo) and (2.32, 0.36) .. (1.84, 0.36) -- (1.28, 0.36) -- cycle;
+\draw[f2Edge, line width=0.50pt] (1.28, 0.82) -- (1.84, 0.82) .. controls (2.32, 0.82) and (2.40, \yMid) .. (\xQL, \yMid);
+\draw[f2Edge, line width=0.50pt] (1.28, 0.36) -- (1.84, 0.36) .. controls (2.32, 0.36) and (2.40, \yMid-\hTwo) .. (\xQL, \yMid-\hTwo);
 
-% Dashed uncongested pipe outline (Flow 2)
-\draw[f2Edge, densely dashed, line width=0.62pt]
-  (\xQL, \yMid) -- (2.76, \yMid) -- (2.00, 0.80) -- (0.32, 0.80) -- (0.32, -0.40)
-  -- (7.88, -0.40) -- (7.88, 0.80) -- (6.20, 0.80) -- (5.44, \yMid) -- (\xQR, \yMid);
-\draw[f2Edge, densely dashed, line width=0.62pt]
-  (\xQL, \yMid-\hTwo) -- (2.86, \yMid-\hTwo) -- (2.10, 0.40) -- (0.72, 0.40) -- (0.72, 0.00)
-  -- (7.48, 0.00) -- (7.48, 0.40) -- (6.10, 0.40) -- (5.34, \yMid-\hTwo) -- (\xQR, \yMid-\hTwo);
+% Right: x=4.96 -> S-curve -> x=5.98..6.54 straight
+\fill[f2Pipe]
+  (\xQR, \yMid) .. controls (5.42, \yMid) and (5.50, 0.82) .. (5.98, 0.82) -- (6.54, 0.82)
+  -- (6.54, 0.36) -- (5.98, 0.36) .. controls (5.50, 0.36) and (5.42, \yMid-\hTwo) .. (\xQR, \yMid-\hTwo) -- cycle;
+\draw[f2Edge, line width=0.50pt] (\xQR, \yMid) .. controls (5.42, \yMid) and (5.50, 0.82) .. (5.98, 0.82) -- (6.54, 0.82);
+\draw[f2Edge, line width=0.50pt] (\xQR, \yMid-\hTwo) .. controls (5.42, \yMid-\hTwo) and (5.50, 0.36) .. (5.98, 0.36) -- (6.54, 0.36);
 
-% ---------- SHARED FIFO QUEUE (center solid bottleneck tank) ----------
+% ---------- CURVED CENTERLINE FLOW ARROWS (following exact Bezier midlines of each ribbon!) ----------
+% Flow 1 left & right curved arrows
+\draw[flowarr, draw=f1Edge!90]
+  (2.22, 1.65) .. controls (2.44, 1.58) and (2.50, 1.32) .. (2.78, 1.30);
+\draw[flowarr, draw=f1Edge!90]
+  (5.06, 1.31) .. controls (5.34, 1.34) and (5.40, 1.60) .. (5.68, 1.66);
+
+% Flow 2 left & right curved arrows
+\draw[flowarr, draw=f2Edge!90]
+  (2.04, 0.62) .. controls (2.34, 0.67) and (2.44, 0.91) .. (2.78, 0.93);
+\draw[flowarr, draw=f2Edge!90]
+  (5.06, 0.92) .. controls (5.38, 0.89) and (5.48, 0.65) .. (5.80, 0.61);
+
+% Clean rate labels without vertical bars
+\draw[{Stealth[length=2.1pt, width=1.6pt]}-{Stealth[length=2.1pt, width=1.6pt]}, f1Edge!90, line width=0.46pt] (1.84, 1.55) -- (1.84, 1.81);
+\node[anchor=west, text=f1Edge!95!black, font=\fontsize{6.1}{6.7}\selectfont, inner sep=1.5pt] at (1.86, 1.68) {$r_1$};
+\draw[{Stealth[length=2.1pt, width=1.6pt]}-{Stealth[length=2.1pt, width=1.6pt]}, f2Edge!90, line width=0.46pt] (1.48, 0.37) -- (1.48, 0.81);
+\node[anchor=west, text=f2Edge!95!black, font=\fontsize{6.2}{6.8}\selectfont, inner sep=1.5pt] at (1.50, 0.59) {$r_2$};
+
+% ---------- SHARED FIFO QUEUE (exact match with Fig. 2(b)!) ----------
 \fill[f1Queue] (\xQL, \yMid) rectangle (\xQR, \yMid+\hOne);
-\node[text=ink, font=\fontsize{6.5}{7.1}\selectfont] at (4.10, \yMid+0.5*\hOne) {$Q_1 = r_1 d$};
+\node[text=ink, font=\fontsize{6.5}{7.2}\selectfont] at (3.91, \yMid+0.5*\hOne) {$Q_1 = r_1 D$};
 
 \fill[f2Queue] (\xQL, \yMid-\hTwo) rectangle (\xQR, \yMid);
-\node[text=ink, font=\fontsize{6.5}{7.1}\selectfont] at (4.10, \yMid-0.5*\hTwo) {$Q_2 = r_2 d$};
+\node[text=ink, font=\fontsize{6.5}{7.2}\selectfont] at (3.91, \yMid-0.5*\hTwo) {$Q_2 = r_2 D$};
 
-\draw[qFrame!55, line width=0.45pt] (\xQL, \yMid) -- (\xQR, \yMid);
-\draw[qFrame, line width=0.92pt] (\xQL, \yMid-\hTwo) rectangle (\xQR, \yMid+\hOne);
+\draw[ink!55, line width=0.45pt] (\xQL, \yMid) -- (\xQR, \yMid);
+\draw[ink, line width=0.80pt] (\xQL, \yMid-\hTwo) rectangle (\xQR, \yMid+\hOne);
 
-% Labels around Shared FIFO
-\node[anchor=south, text=ink, font=\fontsize{6.8}{7.4}\selectfont] at (4.10, \yMid+\hOne+0.07) {Shared FIFO};
-\draw[dimbar, draw=qFrame!85] (\xQL, \yMid-\hTwo-0.14) -- (\xQR, \yMid-\hTwo-0.14);
-\node[anchor=north, text=ink, font=\fontsize{6.6}{7.2}\selectfont] at (4.10, \yMid-\hTwo-0.17) {$d$};
+\node[anchor=south, text=ink, font=\fontsize{6.5}{7.1}\selectfont] at (3.91, \yMid+\hOne+0.04) {Shared FIFO};
+\draw[mbrace] (\xQL, \yMid-\hTwo-0.02) -- (\xQR, \yMid-\hTwo-0.02)
+  node[midway, yshift=-5.6pt, text=ink, font=\fontsize{6.5}{7.1}\selectfont] {$D$};
 
-% ---------- SENDER & RECEIVER BOXES (comfortably taller & wider than both flow cross-sections!) ----------
-\node[draw=f1Edge, fill=white, rounded corners=2.2pt, line width=0.74pt,
-      minimum width=1.14cm, minimum height=0.46cm, inner sep=1pt,
-      font=\fontsize{6.5}{7.1}\selectfont\bfseries, text=f1Edge!95!black] at (1.72, 1.84) {Sender};
-\node[draw=f1Edge, fill=white, rounded corners=2.2pt, line width=0.74pt,
-      minimum width=1.14cm, minimum height=0.46cm, inner sep=1pt,
-      font=\fontsize{6.5}{7.1}\selectfont\bfseries, text=f1Edge!95!black] at (6.48, 1.84) {Receiver};
+% ---------- CLEAN HOST CARDS (height 0.54cm > Flow 2 width 0.46cm!) ----------
+\node[draw=f1Edge!75, fill=f1Pipe!45, rounded corners=2.4pt, line width=0.62pt,
+      minimum width=1.08cm, minimum height=0.54cm, inner sep=1pt,
+      font=\fontsize{6.5}{7.1}\selectfont, text=ink] (s1) at (1.16, 1.68) {Sender 1};
+\node[draw=f1Edge!75, fill=f1Pipe!45, rounded corners=2.4pt, line width=0.62pt,
+      minimum width=1.18cm, minimum height=0.54cm, inner sep=1pt,
+      font=\fontsize{6.5}{7.1}\selectfont, text=ink] (r1) at (6.71, 1.68) {Receiver 1};
 
-\node[draw=f2Edge, fill=white, rounded corners=2.2pt, line width=0.74pt,
-      minimum width=1.14cm, minimum height=0.46cm, inner sep=1pt,
-      font=\fontsize{6.5}{7.1}\selectfont\bfseries, text=f2Edge!95!black] at (1.36, 0.60) {Sender};
-\node[draw=f2Edge, fill=white, rounded corners=2.2pt, line width=0.74pt,
-      minimum width=1.14cm, minimum height=0.46cm, inner sep=1pt,
-      font=\fontsize{6.5}{7.1}\selectfont\bfseries, text=f2Edge!95!black] at (6.84, 0.60) {Receiver};
+\node[draw=f2Edge!75, fill=f2Pipe!45, rounded corners=2.4pt, line width=0.62pt,
+      minimum width=1.08cm, minimum height=0.54cm, inner sep=1pt,
+      font=\fontsize{6.5}{7.1}\selectfont, text=ink] (s2) at (0.74, 0.59) {Sender 2};
+\node[draw=f2Edge!75, fill=f2Pipe!45, rounded corners=2.4pt, line width=0.62pt,
+      minimum width=1.18cm, minimum height=0.54cm, inner sep=1pt,
+      font=\fontsize{6.5}{7.1}\selectfont, text=ink] (r2) at (7.13, 0.59) {Receiver 2};
 
-% ---------- DIRECTIONAL ARROWS (Data & ACK) + THICKNESS RULERS (r_1, r_2) ----------
-% Flow 1 Data arrow & ACK arrow
-\draw[dirarr, draw=f1Edge] (2.42, 1.96) -- (2.86, 1.72);
-\node[anchor=south west, text=f1Edge!95!black, font=\fontsize{6.0}{6.6}\selectfont, inner sep=1pt] at (2.34, 1.98) {Data};
-\draw[dirarr, draw=f1Edge] (4.06, 2.18) -- (3.56, 2.18);
-\node[anchor=west, text=f1Edge!95!black, font=\fontsize{6.0}{6.6}\selectfont, inner sep=2pt] at (4.08, 2.18) {ACK};
+% ---------- ROUNDED-ORTHOGONAL ACK RETURN LINES ----------
+\draw[f1Edge!75, densely dashed, line width=0.60pt, rounded corners=4pt, -{Stealth[length=2.8pt, width=2.0pt]}]
+  (r1.north) -- (6.71, 2.24) -- (1.16, 2.24) -- (s1.north);
+\node[fill=white, inner xsep=3.5pt, inner ysep=0.5pt, text=f1Edge!95!black, font=\fontsize{6.1}{6.7}\selectfont]
+  at (3.91, 2.24) {ACK};
 
-% Flow 2 Data arrow & ACK arrow
-\draw[dirarr, draw=f2Edge] (2.30, 0.40) -- (2.80, 0.68);
-\node[anchor=north west, text=f2Edge!95!black, font=\fontsize{6.0}{6.6}\selectfont, inner sep=1pt] at (2.14, 0.34) {Data};
-\draw[dirarr, draw=f2Edge] (4.06, 0.18) -- (3.56, 0.18);
-\node[anchor=west, text=f2Edge!95!black, font=\fontsize{6.0}{6.6}\selectfont, inner sep=2pt] at (4.08, 0.18) {ACK};
+\draw[f2Edge!75, densely dashed, line width=0.60pt, rounded corners=4pt, -{Stealth[length=2.8pt, width=2.0pt]}]
+  (r2.south) -- (7.13, -0.02) -- (0.74, -0.02) -- (s2.south);
+\node[fill=white, inner xsep=3.5pt, inner ysep=0.5pt, text=f2Edge!95!black, font=\fontsize{6.1}{6.7}\selectfont]
+  at (3.91, -0.02) {ACK};
 
-% Pipe thickness rulers r_1 and r_2
-\draw[dimbar, draw=f1Edge] (5.84, 2.36) -- (5.84, 2.58);
-\node[anchor=west, text=f1Edge!95!black, font=\fontsize{6.2}{6.8}\selectfont, inner sep=2pt] at (5.86, 2.47) {$r_1$};
-
-\draw[dimbar, draw=f2Edge] (5.84, -0.40) -- (5.84, 0.00);
-\node[anchor=west, text=f2Edge!95!black, font=\fontsize{6.2}{6.8}\selectfont, inner sep=2pt] at (5.86, -0.20) {$r_2$};
-
-% Top & bottom flow labels
-\node[anchor=south, text=f1Edge!95!black, font=\fontsize{7.1}{7.8}\selectfont] at (4.10, 2.62) {\textbf{Flow 1} ($\tau_1$)};
-\node[anchor=north, text=f2Edge!95!black, font=\fontsize{7.1}{7.8}\selectfont] at (4.10, -0.44) {\textbf{Flow 2} ($\tau_2$)};
+% Clean symmetric flow baseRTT labels centered above/below the loops
+\node[anchor=south, text=f1Edge!95!black, font=\fontsize{6.5}{7.1}\selectfont] at (3.91, 2.35) {\textbf{Flow 1} ($\tau_1$)};
+\node[anchor=north, text=f2Edge!95!black, font=\fontsize{6.5}{7.1}\selectfont] at (3.91, -0.13) {\textbf{Flow 2} ($\tau_2$)};
 
 % Shared horizontal guard matching Panel (b)
 \path (-0.24, 0.0) (8.45, 0.0);

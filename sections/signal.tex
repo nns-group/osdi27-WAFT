@@ -19,8 +19,8 @@
     \caption{Multipath}
     \label{fig:signal-principle-b}
   \end{subfigure}
-  % 中文翻译：流体积压原理（面积 = 速率 × 时长）。(a) 减去 $r_i\tau_i$ 后各流对齐排队时延 $d$（$r_1/r_2 = Q_1/Q_2$）。(b) 均衡路径时延（$D_p \approx D$）使 $Q_i \approx r_i D$ 与路径无关。
-  \caption{Fluid backlog principle (area = rate $\times$ time). \textbf{(a)}~Subtracting $r_i\tau_i$ aligns flows on delay $d$ ($r_1/r_2 = Q_1/Q_2$). \textbf{(b)}~Balanced delays ($D_p \approx D$) keep $Q_i \approx r_i D$ path-independent.\notey{fix this caption.} \textcolor{red}{[TODO: revise Fig.~2(a)]}}
+  % 中文翻译：流体积压原理。
+  \caption{Fluid backlog principle.}
   \label{fig:signal-principle}
 \end{figure}
 
@@ -32,9 +32,9 @@ WAFT allocates bandwidth by regulating each flow's in-network backlog $Q_i$, the
 \label{sec:single}
 \label{sec:residence}
 
-% 中文翻译：流体模型。考虑若干持续流共享一条容量为 $C$ 的饱和瓶颈链路，其 FIFO 出口队列持有 $Q$ 字节。在稳态下，流 $i$ 以恒定速率 $r_i$ 发送，并在瓶颈处经历共享排队时延 $d = Q/C$。如图 \ref{fig:signal-principle}(a) 所示，流 $i$ 在 FIFO 缓存中持有 $Q_i = r_i d$ 字节的排队积压。由于所有竞争流共享同一排队时延 $d$，各流的稳态速率与其排队积压成正比：
+% 中文翻译：流体模型。考虑若干持续流共享一条容量为 $C$ 的饱和瓶颈链路，其 FIFO 出口队列持有 $Q$ 字节。在稳态下，流 $i$ 以恒定速率 $r_i$ 发送，并在瓶颈处经历共享排队时延 $D = Q/C$。如图 \ref{fig:signal-principle}(a) 所示，流 $i$ 在 FIFO 缓存中持有 $Q_i = r_i D$ 字节的排队积压。由于所有竞争流共享同一排队时延 $D$，各流的稳态速率与其排队积压成正比：
 \paragraph{Fluid model.}
-Consider persistent flows sharing a saturated bottleneck link of capacity $C$ whose FIFO egress queue holds $Q$ bytes. In steady state, flow $i$ transmits at constant rate $r_i$ and experiences shared queueing delay $d = Q/C$ at the bottleneck. As Figure~\ref{fig:signal-principle}(a) illustrates, flow $i$ holds $Q_i = r_i d$ bytes queued in the FIFO buffer. Because all contending flows share the same queueing delay $d$, their steady-state rates are proportional to their queued backlogs:
+Consider persistent flows sharing a saturated bottleneck link of capacity $C$ whose FIFO egress queue holds $Q$ bytes. In steady state, flow $i$ transmits at constant rate $r_i$ and experiences shared queueing delay $D = Q/C$ at the bottleneck. As Figure~\ref{fig:signal-principle}(a) illustrates, flow $i$ holds $Q_i = r_i D$ bytes queued in the FIFO buffer. Because all contending flows share the same queueing delay $D$, their steady-state rates are proportional to their queued backlogs:
 \begin{equation}
   \frac{r_1}{r_2} = \frac{Q_1}{Q_2}.
   \label{eq:signal-4}
@@ -42,10 +42,9 @@ Consider persistent flows sharing a saturated bottleneck link of capacity $C$ wh
 % 中文翻译：简言之，带宽随积压而定：一条流分得的链路速率比例直接由其排队字节占比决定。
 In short, \emph{bandwidth follows backlog}: a flow's share of link rate is determined directly by its share of queued bytes.
 
-% 中文翻译：从在途字节计算积压。流 $i$ 的往返时延为 $T_i = \tau_i + d$，其中 $\tau_i$ 为无拥塞基准往返时延。其总在途字节 $I_i = r_i T_i = r_i(\tau_i + d)$ 由无拥塞管道字节 $r_i \tau_i$ 与排队积压 $Q_i = r_i d$ 两部分构成，因此从 $I_i$ 中减去管道字节即可得到 $Q_i$：
+% 中文翻译：从在途字节计算积压。流 $i$ 的往返时延为 $T_i = \tau_i + D$，其中 $\tau_i$ 为无拥塞基准往返时延。其总在途字节 $I_i = r_i T_i = r_i(\tau_i + D)$ 由无拥塞管道字节 $r_i \tau_i$ 与排队积压 $Q_i = r_i D$ 两部分构成，因此从 $I_i$ 中减去管道字节即可得到 $Q_i$：
 \paragraph{Computing backlog from inflight bytes.}
-Flow $i$'s round-trip time is $T_i = \tau_i + d$,
-\notezxz{unified d and D} where $\tau_i$ is its uncongested baseRTT. Its total inflight bytes $I_i = r_i T_i = r_i(\tau_i + d)$ consist of uncongested pipe bytes $r_i \tau_i$ and queued backlog $Q_i = r_i d$, so $Q_i$ is obtained by subtracting pipe bytes from $I_i$:
+Flow $i$'s round-trip time is $T_i = \tau_i + D$, where $\tau_i$ is its uncongested baseRTT. Its total inflight bytes $I_i = r_i T_i = r_i(\tau_i + D)$ consist of uncongested pipe bytes $r_i \tau_i$ and queued backlog $Q_i = r_i D$, so $Q_i$ is obtained by subtracting pipe bytes from $I_i$:
 \begin{equation}
   Q_i = I_i - r_i \tau_i.
   \label{eq:signal-2}
@@ -64,21 +63,21 @@ Building on Eq.~\eqref{eq:signal-4}, WAFT gives applications a simple weighted i
   q_i = a w_i
   \label{eq:signal-budget}
 \end{equation}
-% 中文翻译：这里 $a > 0$ 为固定的单位权重积压预算，我们将在 §\ref{sec:discussion} 讨论如何设置 $a$。当竞争流维持 $Q_i = q_i$ 且饱和链路使 $\sum_j r_j = C$ 时，对 $r_j d = q_j$ 求和即得唯一平衡解：
-where $a > 0$ is a fixed backlog budget per unit weight. We discuss how to set $a$ in \S\ref{sec:discussion}. When contending flows hold $Q_i = q_i$ and saturate the link so that $\sum_j r_j = C$, summing $r_j d = q_j$ across flows yields the unique steady-state equilibrium:
+% 中文翻译：这里 $a > 0$ 为固定的单位权重积压预算，我们将在 §\ref{sec:discussion} 讨论如何设置 $a$。当竞争流维持 $Q_i = q_i$ 且饱和链路使 $\sum_j r_j = C$ 时，对 $r_j D = q_j$ 求和即得唯一平衡解：
+where $a > 0$ is a fixed backlog budget per unit weight. We discuss how to set $a$ in \S\ref{sec:discussion}. When contending flows hold $Q_i = q_i$ and saturate the link so that $\sum_j r_j = C$, summing $r_j D = q_j$ across flows yields the unique steady-state equilibrium:
 \begin{equation}
   \begin{aligned}
     r_i &= C \frac{q_i}{\sum_j q_j} = C \frac{w_i}{\sum_j w_j}, \\
-    d &= \frac{\sum_j q_j}{C} = \frac{a \sum_j w_j}{C}.
+    D &= \frac{\sum_j q_j}{C} = \frac{a \sum_j w_j}{C}.
   \end{aligned}
   \label{eq:signal-5}
 \end{equation}
-% 中文翻译：在竞争条件下，共享排队时延 $d$ 自动完成全局归一化：每个发送端只需跟踪本地目标 $q_i = a w_i$，无需知晓 $C$ 或 $\sum_j w_j$，同时保持份额不受不同 $\tau_i$ 的影响。
-Under contention, the shared queueing delay $d$ normalizes rates globally: each sender tracks only its local target $q_i = a w_i$ without knowing $C$ or $\sum_j w_j$, while keeping shares invariant to different $\tau_i$.
+% 中文翻译：在竞争条件下，共享排队时延 $D$ 自动完成全局归一化：每个发送端只需跟踪本地目标 $q_i = a w_i$，无需知晓 $C$ 或 $\sum_j w_j$，同时保持份额不受不同 $\tau_i$ 的影响。
+Under contention, the shared queueing delay $D$ normalizes rates globally: each sender tracks only its local target $q_i = a w_i$ without knowing $C$ or $\sum_j w_j$, while keeping shares invariant to different $\tau_i$.
 
-% 中文翻译：无需流间通信的速率自适应。各发送端仅通过共享队列即可彼此自适应。设流 1 与流 2 初始目标均为 $Q_1 = Q_2 = q$、速率均为 $r_1 = r_2 = C/2$，当流 1 将目标提高至 $2q$ 时，它扩窗注入额外字节推高 $d$。变长的排队时延使流 2 的积压超过 $q$，促使其退让，直至两流收敛至 $Q_1 = 2q$、$Q_2 = q$ 以及速率 $2C/3$ 与 $C/3$。当某条流离开或调低目标时，队列缩短，其余流随即扩窗回收释放的容量。由此，分布式积压控制在单链路上实现了工作保持的加权共享。
+% 中文翻译：无需流间通信的速率自适应。各发送端仅通过共享队列即可彼此自适应。设流 1 与流 2 初始目标均为 $Q_1 = Q_2 = q$、速率均为 $r_1 = r_2 = C/2$，当流 1 将目标提高至 $2q$ 时，它扩窗注入额外字节推高 $D$。变长的排队时延使流 2 的积压超过 $q$，促使其退让，直至两流收敛至 $Q_1 = 2q$、$Q_2 = q$ 以及速率 $2C/3$ 与 $C/3$。当某条流离开或调低目标时，队列缩短，其余流随即扩窗回收释放的容量。由此，分布式积压控制在单链路上实现了工作保持的加权共享。
 \paragraph{Rate adaptation without inter-flow communication.}
-Senders adapt to one another solely through the shared queue. Suppose Flow~1 and Flow~2 start with equal targets $Q_1 = Q_2 = q$ and rates $r_1 = r_2 = C/2$, and Flow~1 raises its target to $2q$. Flow~1 expands its window to inject extra bytes, raising $d$. The longer delay pushes Flow~2's backlog above $q$, prompting it to back off until both settle at $Q_1 = 2q$, $Q_2 = q$, and rates $2C/3$ and $C/3$. When a flow departs or lowers its target, the queue shrinks and remaining flows expand immediately to reclaim the freed capacity. Thus, decentralized backlog control provides work-conserving weighted sharing on a single link.
+Senders adapt to one another solely through the shared queue. Suppose Flow~1 and Flow~2 start with equal targets $Q_1 = Q_2 = q$ and rates $r_1 = r_2 = C/2$, and Flow~1 raises its target to $2q$. Flow~1 expands its window to inject extra bytes, raising $D$. The longer delay pushes Flow~2's backlog above $q$, prompting it to back off until both settle at $Q_1 = 2q$, $Q_2 = q$, and rates $2C/3$ and $C/3$. When a flow departs or lowers its target, the queue shrinks and remaining flows expand immediately to reclaim the freed capacity. Thus, decentralized backlog control provides work-conserving weighted sharing on a single link.
 
 % 中文翻译：多瓶颈与多路径网络
 \subsection{Multi-Bottleneck and Multipath Fabrics}
