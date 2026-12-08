@@ -37,7 +37,7 @@
     \label{fig:eval-testbed-c}
   \end{subfigure}
   % 中文翻译：DPDK 四条 $10$~Gbps 硬件 FIFO 路径在 $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ 下的实机验证：(a) 估计积压 $Q(t)$ 跟踪目标 $q_i$（淡：$10$~ms；实：$100$~ms 均值）；(b) $10$~ms 吞吐（$99.0\%$ 利用率、$3.1\%$ 误差、零丢包）；(c) $1{:}3 \to 3{:}1$ 反转 $100~\mu\text{s}$ 放大（$0.2$~ms 收敛）。
-  \caption{DPDK hardware validation over four $10$~Gbps paths as two flows step through weight ratios $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$. \textbf{(a)}~Estimated backlog $Q(t)$ vs.\ target $q_i$ (faint: $10$~ms; solid: $100$~ms mean); \textbf{(b)}~$10$~ms goodput ($99.0\%$ util., $3.1\%$ error, $0$ drops); \textbf{(c)}~$100~\mu\text{s}$ zoom of $1{:}3 \to 3{:}1$ ($0.2$~ms settling).\notey{remember to mark some useful numbers in result figures.}\notezxz{This capation is duplicated with the subfigures' caption and the }}
+  \caption{DPDK hardware validation over four $10$~Gbps paths as two flows step through weight ratios $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$. \textbf{(a)}~Estimated backlog $Q(t)$ vs.\ target $q_i$ (faint: $10$~ms; solid: $100$~ms mean); \textbf{(b)}~$10$~ms goodput ($99.0\%$ util., $3.1\%$ error, $0$ drops); \textbf{(c)}~$100~\mu\text{s}$ zoom of $1{:}3 \to 3{:}1$ ($0.2$~ms settling).\notey{remember to mark some useful numbers in result figures.}\notezxz{This capation is duplicated with the subfigures' caption and the legends. Consider removing some of them.}}
   \label{fig:eval-testbed}
 \end{figure*}
 
@@ -81,7 +81,7 @@ Our ns-3 simulations span three topology families: (1)~multi-rack leaf-spine and
     \label{fig:eval-wba-lbs-b}
   \end{subfigure}
   % 中文翻译：六种包级负载均衡器在对称路径与 $40$~Gbps 热点下的最差流误差（$8$ 流，$4\times 100$~Gbps，$1{:}2{:}4$）。
-  \caption{Worst-flow error across six packet-level load balancers ($8$ flows, $4\times 100$~Gbps, $1{:}2{:}4$): symmetric vs.\ $40$~Gbps hotspot.}
+  \caption{Worst-flow error across six packet-level load balancers ($8$ flows, $4\times 100$~Gbps, $1{:}2{:}4$).}
   \label{fig:eval-wba-lbs}
 \end{figure}
 
@@ -106,7 +106,7 @@ Our ns-3 simulations span three topology families: (1)~multi-rack leaf-spine and
     \label{fig:eval-wba-multipath-c}
   \end{subfigure}
   % 中文翻译：多路径拓扑、细粒度权重与大跨度基准：(a) $3{:}4{:}1$ 重叠路径份额（$A, C$ 单路径，$B$ 双路径）；(b) $10$ 流细粒度权重共流分支完成时间极差；(c) $1\times$--$100\times$ 权重跨度下的最差分配误差。
-  \caption{Multipath topology, fine-grained weight, and weight-span benchmarks: \textbf{(a)}~overlapping $3{:}4{:}1$ shares ($A, C$ single-path; $B$ dual-path); \textbf{(b)}~$10$-flow fine-grained-weight coflow FCT spread; \textbf{(c)}~worst-flow share error across $1\times$--$100\times$ weight spans.}
+  \caption{Microbenchmarks on overlapping paths and diverse weight configurations.}
   \label{fig:eval-wba-multipath}
 \end{figure*}
 
@@ -145,7 +145,7 @@ Our ns-3 simulations span three topology families: (1)~multi-rack leaf-spine and
     \label{fig:eval-wba-step-e}
   \end{subfigure}
   % 中文翻译：$2\times 100$~Gbps REPS 在线改权 $1{:}1{:}1{:}1 \to 1{:}2{:}3{:}4 \to 4{:}3{:}2{:}1 \to 1{:}1{:}1{:}1$ 下的逐流 $20~\mu\text{s}$ 吞吐（虚线：理想份额）。
-  \caption{Per-flow $20~\mu\text{s}$ goodput ($2\times 100$~Gbps REPS) under online steps $1{:}1{:}1{:}1 \to 1{:}2{:}3{:}4 \to 4{:}3{:}2{:}1 \to 1{:}1{:}1{:}1$ (dashed: ideal).}
+  \caption{Per-flow goodput over $2\times 100$~Gbps paths with REPS under runtime weight updates $1{:}1{:}1{:}1 \to 1{:}2{:}3{:}4 \to 4{:}3{:}2{:}1 \to 1{:}1{:}1{:}1$.}
   \label{fig:eval-wba-step}
 \end{figure*}
 
@@ -193,7 +193,7 @@ WAFT generalizes across diverse multipath load balancers because aggregate backl
     \label{fig:eval-wba-k16-b}
   \end{subfigure}
   % 中文翻译：半数流改权 $w_i: 1 \to 4$ 时的 $\pm 5\%$ 收敛扩展性：(a) 拓扑规模（$48$--$1{,}024$ 主机）；(b) 活跃流数（$K = 16$）。Flowtune 为求解加控制耗时。
-  \caption{Convergence ($\pm 5\%$) when half the flows step $w_i: 1 \to 4$ across \textbf{(a)}~topology scale ($48$--$1{,}024$ hosts) and \textbf{(b)}~flow count ($K = 16$). Flowtune shows solver + control time.}
+  \caption{Convergence time  when half of the flows increase their weights from $1$ to $4$. Flowtune shows solver + control time.}
   \label{fig:eval-wba-k16}
 \end{figure}
 
@@ -204,13 +204,13 @@ WAFT generalizes across diverse multipath load balancers because aggregate backl
   \begin{subfigure}[b]{0.249\textwidth}
     \centering
     \includegraphics[width=\linewidth]{figures/eval_net_clos_a.pdf}
-    \caption{Short-flow slowdown ($\le$64\,KB)}
+    \caption{Short-flow ($\le$64\,KB) slowdown }
     \label{fig:eval-net-clos-a}
   \end{subfigure}%
   \begin{subfigure}[b]{0.229\textwidth}
     \centering
     \includegraphics[width=\linewidth]{figures/eval_net_clos_b.pdf}
-    \caption{Size buckets at 75\% load}
+    \caption{Slowdown at 75\% load}
     \label{fig:eval-net-clos-b}
   \end{subfigure}%
   \begin{subfigure}[b]{0.238\textwidth}
@@ -226,7 +226,7 @@ WAFT generalizes across diverse multipath load balancers because aggregate backl
     \label{fig:eval-net-clos-d}
   \end{subfigure}
   % 中文翻译：$16$ 主机 $1{:}1$ Clos 单路径 ECMP 在线重尾 WebSearch 扫描：(a) 短流（$\le 64$~KB）P99 减速比；(b) $75\%$ 负载尺寸分桶减速比；(c) $75\%$ 负载全网 RTT CCDF；(d) 全网有效吞吐对照主机网卡流体上界。
-  \caption{Online WebSearch sweep over single-path ECMP on a $16$-host $1{:}1$ Clos: \textbf{(a)}~short-flow ($\le 64$~KB) P99 slowdown; \textbf{(b)}~size-bucket slowdown at $75\%$ load; \textbf{(c)}~fabric RTT CCDF at $75\%$ load; \textbf{(d)}~achieved goodput vs.\ host-NIC fluid ceiling.}
+  \caption{Performance under the WebSearch workload with single-path ECMP on a 16-host Clos network.}
   \label{fig:eval-net-clos}
 \end{figure*}
 
@@ -307,17 +307,17 @@ In Figure~\ref{fig:eval-intra-setup}(a), three $100$~MB flows start concurrently
   \begin{subfigure}[b]{0.486\columnwidth}
     \centering
     \includegraphics[width=\linewidth]{figures/eval_app_intra_results_a.pdf}
-    \caption{2$\times$2 completion}
+    \caption{Completion time}
     \label{fig:eval-intra-results-a}
   \end{subfigure}%
   \begin{subfigure}[b]{0.512\columnwidth}
     \centering
     \includegraphics[width=\linewidth]{figures/eval_app_intra_results_b.pdf}
-    \caption{Coflow residual}
+    \caption{Coflow residual bytes}
     \label{fig:eval-intra-results-b}
   \end{subfigure}
   % 中文翻译：应用内模式结果：(a) 归一化 JCT/CCT；(b) $1.68$~ms 溢写后的共流剩余字节。
-  \caption{Intra-application results: \textbf{(a)}~normalized JCT/CCT; \textbf{(b)}~coflow residual bytes after the $1.68$~ms spill.}
+  \caption{Intra-application communication results on the DAGs in Figure~\ref{fig:eval-intra-setup}. \textbf{(b)} shows the result after the spill at $1.68$~ms.}
   \label{fig:eval-intra-results}
 \end{figure}
 
@@ -351,7 +351,7 @@ In Figure~\ref{fig:eval-intra-setup}(b), four $50$~MB coflow branches start toge
   \begin{subfigure}[b]{0.543\columnwidth}
     \centering
     \includegraphics[width=\linewidth]{figures/eval_app_deadline_a.pdf}
-    \caption{Burst preemption}
+    \caption{Burst preemption FCTs vs deadline}
     \label{fig:eval-deadline-a}
   \end{subfigure}%
   \begin{subfigure}[b]{0.455\columnwidth}
@@ -361,7 +361,7 @@ In Figure~\ref{fig:eval-intra-setup}(b), four $50$~MB coflow branches start toge
     \label{fig:eval-deadline-b}
   \end{subfigure}
   % 中文翻译：截止期感知传输（$100~\mu\text{s}$ 反松弛度权重）：(a) 完成时间对照截止期（虚线）；(b) 在线违约率。
-  \caption{Deadline-aware transport ($100~\mu\text{s}$ inverse-slack weights): \textbf{(a)}~FCTs vs.\ deadlines (dashed); \textbf{(b)}~online miss rate.}
+  \caption{Deadline-aware transport with inverse-slack weights updated every $100~\mu$s.}
   \label{fig:eval-deadline}
 \end{figure}
 
@@ -393,7 +393,7 @@ In Figure~\ref{fig:eval-intra-setup}(b), four $50$~MB coflow branches start toge
     \label{fig:eval-real-apps-d}
   \end{subfigure}
   % 中文翻译：四类多机架工作负载（E/R：ECMP/REPS；Eq/W：Equal/WAFT）：(a) Llama-3-8B FSDP；(b) Llama-3-70B 前缀 KV TTFT（菱形 P99）与 Checkpoint；(c) Shuffle 减速比 CDF（$75\%$ 负载）；(d) AliStorage2019 三副本写。
-  \caption{Multi-rack workloads (E/R: ECMP/REPS; Eq/W: Equal/WAFT): \textbf{(a)}~Llama-3-8B FSDP; \textbf{(b)}~Llama-3-70B prefix-KV TTFT (diamonds: P99) and checkpoint; \textbf{(c)}~shuffle slowdown CDF ($75\%$ load); \textbf{(d)}~AliStorage2019 $3$-way writes.}
+  \caption{Multi-rack workloads (E/R: ECMP/REPS; Eq/W: Equal/WAFT): \textbf{(a)}~Llama-3-8B FSDP; \textbf{(b)}~Llama-3-70B prefix-KV TTFT (diamonds: P99) and checkpoint; \textbf{(c)}~shuffle slowdown CDF ($75\%$ load); \textbf{(d)}~AliStorage2019 $3$-way writes.\notezxz{unified the 2x2. And the caption of figure and subfigure are duplicate.}}
   \label{fig:eval-real-apps}
 \end{figure*}
 
@@ -402,7 +402,7 @@ In Figure~\ref{fig:eval-intra-setup}(b), four $50$~MB coflow branches start toge
 \label{sec:eval-apps-multitenant}
 
 % 中文翻译：因为 WAFT 的稳态份额仅取决于总积压预算，调度器只需为每个租户或应用赋予总权重 $w_T$ 并在其活跃流间分摊，即可在不依赖交换机硬件队列的前提下实现与流数无关的多租户隔离与工作保持回收。图 \ref{fig:eval-multitenant}(a) 将三个不同等级与流数的租户共置于 $200$~Gbps 多路径网络：Gold（$w = 4$，2 条流）、Silver（$w = 2$，4 条流）与 Bronze（$w = 1$，8 条流）。三者同时活跃时，尽管 Bronze 的流数是 Gold 的四倍，WAFT 仍精确维持 $107.5{:}55.2{:}27.7$~Gbps（接近理想 $4{:}2{:}1$）。当 Gold 在 6--12~ms 空闲时，Silver 与 Bronze 立即按 $2{:}1$ 回收全部带宽（$126.7$ 与 $63.8$~Gbps），并在 Gold 返回后不到 $1$~ms 内恢复 $4{:}2{:}1$。图 \ref{fig:eval-multitenant}(b) 进一步评估尾延迟隔离：Gold 发起泊松到达的 $2$~MB 交互请求，低优 Bronze（$w_G{:}w_B = 4{:}1$）将并发大流从 $2$ 条增至 $32$ 条。流级拥塞控制（Per-flow CC）下 Bronze 的多连接竞争将 Gold P99 FCT 从 $0.43$~ms 推高至 $3.43$~ms，而 WAFT 将其全程稳控在 $0.27$~ms（$N_B = 32$ 时降低 $12.7\times$），同时在请求间隙将剩余带宽无损交还 Bronze。
-Because WAFT's equilibrium depends only on aggregate backlog budgets, a cluster scheduler can assign each tenant or application a total weight $w_T$ split across its active flows, delivering work-conserving multi-tenant isolation invariant to flow count without switch queues. Figure~\ref{fig:eval-multitenant}(a) co-locates three tiers with mismatched flow counts on the $200$~Gbps fabric: Gold ($w = 4$, $2$ flows), Silver ($w = 2$, $4$ flows), and Bronze ($w = 1$, $8$ flows). Although Bronze opens $4\times$ as many flows as Gold, WAFT holds their aggregate rates at $107.5$, $55.2$, and $27.7$~Gbps (matching $4{:}2{:}1$). When Gold pauses during 6--12~ms, Silver and Bronze immediately reclaim the full fabric at $126.7$ and $63.8$~Gbps ($2{:}1$), restoring $4{:}2{:}1$ in under a millisecond upon Gold's return. Figure~\ref{fig:eval-multitenant}(b) evaluates tail-latency isolation when Gold issues Poisson $2$~MB interactive requests alongside $N_B = 2$--$32$ persistent Bronze flows ($w_G{:}w_B = 4{:}1$). Per-flow congestion control lets Bronze's flow count inflate Gold's P99 FCT from $0.43$~ms to $3.43$~ms, whereas WAFT holds it flat at $0.27$~ms ($12.7\times$ lower at $N_B = 32$) while allowing Bronze to utilize idle periods.
+Because WAFT's equilibrium depends only on aggregate backlog budgets, a cluster scheduler can assign each tenant or application a total weight $w_T$ split across its active flows, delivering work-conserving multi-tenant isolation invariant to flow count without switch queues. Figure~\ref{fig:eval-multitenant}(a) co-locates three tiers with mismatched flow counts on the $200$~Gbps fabric: Gold ($w = 4$, $2$ flows), Silver ($w = 2$, $4$ flows), and Bronze ($w = 1$, $8$ flows). Although Bronze opens $4\times$ as many flows as Gold, WAFT holds their aggregate rates at $107.5$, $55.2$, and $27.7$~Gbps (matching $4{:}2{:}1$). When Gold pauses during 6--12~ms, Silver and Bronze immediately reclaim the full fabric at $126.7$ and $63.8$~Gbps ($2{:}1$), restoring $4{:}2{:}1$ in under a millisecond upon Gold's return. Figure~\ref{fig:eval-multitenant}(b) evaluates tail-latency isolation when Gold issues Poisson $2$~MB interactive requests alongside $N_B = 2$--$32$ persistent Bronze flows ($w_G{:}w_B = 4{:}1$). Per-flow congestion control lets Bronze's flow count inflate Gold's P99 FCT from $0.43$~ms to $3.43$~ms, whereas WAFT holds it flat at $0.27$~ms ($12.7\times$ lower at $N_B = 32$) while allowing Bronze to utilize idle periods. \notey{Gold, silver, bronze seems informal.}
 
 % 中文翻译：5.5.3 自定义策略支持
 \subsubsection{Custom Policy Support}
