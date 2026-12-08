@@ -4,13 +4,20 @@
 \usepackage{amssymb,amsthm}
 \usepackage{booktabs,tabularx}
 \usepackage{xcolor}
+\usepackage{tikz}
 \usepackage{pifont}
 \definecolor{tabGreen}{HTML}{14533C}
 \definecolor{tabAmber}{HTML}{9A5404}
 \definecolor{tabRed}{HTML}{A62820}
+\definecolor{figBlue}{HTML}{2F5D8A}
+\definecolor{figTeal}{HTML}{266A5A}
 \newcommand{\cmark}{\textcolor{tabGreen}{\ding{51}}}
 \newcommand{\pmark}{\textcolor{tabAmber}{\raisebox{0.1pt}{\footnotesize$\triangle$}}}
 \newcommand{\xmark}{\textcolor{tabRed}{\ding{55}}}
+\DeclareRobustCommand{\figbadge}[2]{\tikz[baseline=(n.base)]{\node[circle,fill=#1,text=white,inner sep=0.7pt,minimum size=8.2pt,font=\scriptsize\bfseries] (n) {#2};}}
+\DeclareRobustCommand{\figone}{\figbadge{figBlue}{1}}
+\DeclareRobustCommand{\figtwo}{\figbadge{figTeal}{2}}
+\DeclareRobustCommand{\figthree}{\figbadge{figBlue}{3}}
 \newcommand{\tcell}[2]{\hangindent=1.15em\hangafter=1\makebox[1.15em][l]{#1}#2}
 \newcommand{\tapp}[2]{#1\newline{\scriptsize\color{black!68}#2}}
 \usepackage{enumitem}

@@ -52,7 +52,6 @@
   % Critical flow A (right column: x = 1.88)
   \node[circle, draw=aEdge, fill=aFill, line width=0.74pt, minimum size=0.58cm, inner sep=0pt,
         text=aText, font=\fontsize{7.5}{8.1}\selectfont\bfseries] (A) at (1.88, 2.66) {$A$};
-  \node[anchor=west, text=aText, font=\fontsize{6.9}{7.5}\selectfont] at (2.20, 2.66) {$w\!=\!4$};
 
   % Dependent compute C (directly below A at x = 1.88)
   \fill[cFill, rounded corners=2pt] (1.59, 1.24) rectangle (2.17, 1.76);
@@ -75,9 +74,6 @@
   \draw[->, bEdge, line width=0.60pt] (B1.south) -- ([xshift=-0.28cm]done.north);
   \draw[->, bEdge, line width=0.60pt] (B2.south) -- (done.north);
   \draw[->, cEdge, line width=0.65pt] (1.88, 1.24) -- ([xshift=0.28cm]done.north);
-
-  % Clean w=1 label between B1->Done and B2->Done
-  \node[text=bText, font=\fontsize{6.8}{7.4}\selectfont] at (0.85, 1.46) {$w\!=\!1$};
 
 \end{scope}
 
