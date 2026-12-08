@@ -91,8 +91,8 @@ In a multi-bottleneck fabric, flows traverse different link sets and a single pa
   Q_i = \sum_{\ell \in p_i} r_i d_\ell = r_i D_i,
   \label{eq:signal-multibottleneck}
 \end{equation}
-% 中文翻译：其中 $D_i = \sum_{\ell \in p_i} d_\ell$ 为流 $i$ 沿途累计的总排队时延。经过更多或更拥塞瓶颈的流累计更大的 $D_i$，在 $Q_i = a w_i$ 下自然降至较低速率 $r_i = a w_i / D_i$。在全网层面，每条链路的排队时延 $d_\ell$ 无需任何交换机显式信令即天然充当拥塞价格~\cite{kelly1998,multcp,numfabric}，精确实现加权比例公平（WPF）~\cite{kelly1997}，其形式化结论见定理 \ref{thm:main-wpf}；我们在附录 \ref{app:a} 中给出其证明及离散包级分析。
-where $D_i = \sum_{\ell \in p_i} d_\ell$ is flow $i$'s total queueing delay along $p_i$. A flow crossing more or heavier bottlenecks accumulates a larger $D_i$, lowering its rate to $r_i = a w_i / D_i$. Globally, each link's queueing delay $d_\ell$ acts directly as a congestion price~\cite{kelly1998,multcp,numfabric} without explicit switch signaling, achieving weighted proportional fairness (WPF)~\cite{kelly1997}, as formalized in Theorem~\ref{thm:main-wpf} and proved in Appendix~\ref{app:a} alongside a discrete packet-level analysis.
+% 中文翻译：其中 $D_i = \sum_{\ell \in p_i} d_\ell$ 为流 $i$ 沿途累计的总排队时延。经过更多或更拥塞瓶颈的流累计更大的 $D_i$，在 $Q_i = a w_i$ 下自然降至较低速率 $r_i = a w_i / D_i$。在全网层面，每条链路的排队时延 $d_\ell$ 无需任何交换机显式信令即天然充当拥塞价格~\cite{kelly1998,multcp,numfabric}，精确实现加权比例公平（WPF）~\cite{kelly1997}，其形式化结论见定理 \ref{thm:main-wpf}；我们在补充材料附录 A 中给出其证明及离散包级分析。
+where $D_i = \sum_{\ell \in p_i} d_\ell$ is flow $i$'s total queueing delay along $p_i$. A flow crossing more or heavier bottlenecks accumulates a larger $D_i$, lowering its rate to $r_i = a w_i / D_i$. Globally, each link's queueing delay $d_\ell$ acts directly as a congestion price~\cite{kelly1998,multcp,numfabric} without explicit switch signaling, achieving weighted proportional fairness (WPF)~\cite{kelly1997}, as formalized in Theorem~\ref{thm:main-wpf} and proved in Appendix~A of the supplementary material alongside a discrete packet-level analysis.
 
 \begin{theorem}[Multi-Bottleneck WPF]
 \label{thm:main-wpf}
@@ -119,8 +119,8 @@ where $Q_i = \sum_{p \in \mathcal{P}_i} r_{ip} D_p$ is flow $i$'s aggregate back
   Q_i = \sum_{p \in \mathcal{P}_i} r_{ip} D_p \approx D \sum_{p \in \mathcal{P}_i} r_{ip} = r_i D
   \label{eq:signal-mp-approx}
 \end{equation}
-% 中文翻译：如图 \ref{fig:signal-principle}(b) 所示，只要并行路径的排队时延均衡，逻辑流跨所有路径汇总的总积压 $Q_i$ 就依然与聚合速率 $r_i$ 成正比，完全与各路径分流比例无关，也无需维护逐路径状态。更一般地，即便路径跨越不同瓶颈且排队时延互不相等，控制每流总积压 $Q_i = a w_i$ 在多路径网络上仍满足全局加权比例公平最优性~\cite{kelly2005}，证明见附录 \ref{app:b}：
-As Figure~\ref{fig:signal-principle}(b) shows, whenever parallel path delays are balanced, the summed backlog $Q_i$ remains proportional to the aggregate rate $r_i$ regardless of per-path split ratios and without per-path state. More generally, even when paths cross distinct bottlenecks with unequal delays, holding aggregate backlog at $Q_i = a w_i$ achieves multipath WPF~\cite{kelly2005}, as proved in Appendix~\ref{app:b}:
+% 中文翻译：如图 \ref{fig:signal-principle}(b) 所示，只要并行路径的排队时延均衡，逻辑流跨所有路径汇总的总积压 $Q_i$ 就依然与聚合速率 $r_i$ 成正比，完全与各路径分流比例无关，也无需维护逐路径状态。更一般地，即便路径跨越不同瓶颈且排队时延互不相等，控制每流总积压 $Q_i = a w_i$ 在多路径网络上仍满足全局加权比例公平最优性~\cite{kelly2005}，证明见附录 B：
+As Figure~\ref{fig:signal-principle}(b) shows, whenever parallel path delays are balanced, the summed backlog $Q_i$ remains proportional to the aggregate rate $r_i$ regardless of per-path split ratios and without per-path state. More generally, even when paths cross distinct bottlenecks with unequal delays, holding aggregate backlog at $Q_i = a w_i$ achieves multipath WPF~\cite{kelly2005}, as proved in Appendix~B:
 
 \begin{theorem}[Multipath WPF]
 \label{thm:main-mp}

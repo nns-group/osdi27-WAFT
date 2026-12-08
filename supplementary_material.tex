@@ -1,0 +1,64 @@
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{xr-hyper}
+\usepackage{usenix2019_v3}
+\usepackage{amsmath}
+\usepackage{amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*, topsep=4pt, itemsep=2pt, parsep=0pt}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage{subcaption}
+\captionsetup[subfigure]{font=footnotesize,labelfont=bf,skip=2pt,justification=centering}
+\setlength{\textfloatsep}{8pt plus 1.5pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 1.5pt minus 2pt}
+\setlength{\floatsep}{6pt plus 1pt minus 1.5pt}
+\setlength{\dblfloatsep}{6pt plus 1pt minus 1.5pt}
+\setlength{\intextsep}{8pt plus 1.5pt minus 2pt}
+\hypersetup{hidelinks}
+\AtBeginDocument{\raggedend}
+\frenchspacing
+
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}{1.2ex \@plus 0.3ex \@minus 0.1ex}{-1em}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+
+% Stubs for macros that may appear inside main.aux caption labels imported by xr-hyper.
+\providecommand{\cmark}{}
+\providecommand{\pmark}{}
+\providecommand{\xmark}{}
+\providecommand{\notey}[1]{}
+\providecommand{\notezxz}[1]{}
+\providecommand{\figone}{}
+\providecommand{\figtwo}{}
+\providecommand{\figthree}{}
+
+\externaldocument{main}
+\pagestyle{plain}
+
+\begin{document}
+\date{}
+\title{WAFT: Source-Driven Bandwidth Allocation in Modern Datacenters \\ \large Supplementary Material (Appendices A--D)}
+\author{Anonymous authors}
+
+\maketitle
+
+\appendix
+\numberwithin{equation}{section}
+\numberwithin{lemma}{section}
+\numberwithin{proposition}{section}
+\numberwithin{theorem}{section}
+\numberwithin{corollary}{section}
+\numberwithin{figure}{section}
+\input{sections/appendix}
+
+\end{document}

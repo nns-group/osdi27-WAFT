@@ -14,8 +14,11 @@
 *.run.xml
 *.xdv
 
-# Generated manuscript PDF (remove this rule if you want PDFs versioned)
+# Generated manuscript PDFs (remove these rules if you want PDFs versioned)
 main.pdf
+supplementary_material.pdf
+WAFT_OSDI27_Paper.pdf
+WAFT_OSDI27_Supplementary_Material.pdf
 
 # Editor / OS files
 .DS_Store
