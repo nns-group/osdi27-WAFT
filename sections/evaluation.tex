@@ -10,7 +10,7 @@
   \centering
   \includegraphics[width=0.88\columnwidth]{figures/testbed_setup.pdf}
   % 中文翻译：单台 Tofino 交换机四路径测试床：In（$100$~Gbps）哈希至四个 $10$~Gbps MAC 回环 FIFO 端口（P1--P4）至 Out。
-  \caption{Four-path testbed on one Tofino switch: In ($100$~Gbps) hashes across four $10$~Gbps MAC-loopback FIFO ports (P1--P4) to Out.}
+  \caption{Four-path testbed on one Tofino switch.}
   \label{fig:testbed-setup}
 \end{figure}
 
@@ -37,7 +37,7 @@
     \label{fig:eval-testbed-c}
   \end{subfigure}
   % 中文翻译：DPDK 四条 $10$~Gbps 硬件 FIFO 路径在 $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$ 下的实机验证：(a) 估计积压 $Q(t)$ 跟踪目标 $q_i$（淡：$10$~ms；实：$100$~ms 均值）；(b) $10$~ms 吞吐（$99.0\%$ 利用率、$3.1\%$ 误差、零丢包）；(c) $1{:}3 \to 3{:}1$ 反转 $100~\mu\text{s}$ 放大（$0.2$~ms 收敛）。
-  \caption{DPDK hardware validation over four $10$~Gbps switch FIFO paths across $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$: \textbf{(a)}~estimated backlog $Q(t)$ vs.\ target $q_i$ (faint: $10$~ms; solid: $100$~ms mean); \textbf{(b)}~$10$~ms goodput ($99.0\%$ util., $3.1\%$ error, $0$ drops); \textbf{(c)}~$100~\mu\text{s}$ zoom of $1{:}3 \to 3{:}1$ ($0.2$~ms settling).}
+  \caption{DPDK hardware validation over four $10$~Gbps paths as two flows step through weight ratios $1{:}1 \to 1{:}3 \to 3{:}1 \to 1{:}1$. \textbf{(a)}~Estimated backlog $Q(t)$ vs.\ target $q_i$ (faint: $10$~ms; solid: $100$~ms mean); \textbf{(b)}~$10$~ms goodput ($99.0\%$ util., $3.1\%$ error, $0$ drops); \textbf{(c)}~$100~\mu\text{s}$ zoom of $1{:}3 \to 3{:}1$ ($0.2$~ms settling).\notey{remember to mark some useful numbers in result figures.}\notezxz{This capation is duplicated with the subfigures' caption and the }}
   \label{fig:eval-testbed}
 \end{figure*}
 

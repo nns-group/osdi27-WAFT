@@ -13,7 +13,7 @@
   \centering
   \includegraphics[width=0.88\columnwidth]{figures/waft_architecture.pdf}
   % 中文翻译：WAFT 的结构。高亮模块基于本地发包/ACK 事件每周期 $H = \tau$ 更新单一聚合窗口 $W$ 以兑现权重 $w$。
-  \caption{WAFT architecture. Highlighted modules update a single aggregate window $W$ every period $H = \tau$ from local send/ACK events to enforce weight $w$.}
+  \caption{WAFT architecture.}
   \label{fig:waft-arch}
 \end{figure}
 
@@ -39,7 +39,7 @@ As shown in Figure~\ref{fig:waft-arch}, WAFT operates as a lightweight sender-si
     \label{fig:observer-principle-b}
   \end{subfigure}
   % 中文翻译：积压观测器。(a) 排队包处于超龄状态达 $D_b$ 时长，$\widehat{Q}_k$ 为周期内超龄字节 $O(t)$ 的平均值。(b) 取 $H = \tau$ 时，对周期 $k$ 内的 $O(t) = S(t - \tau) - A(t)$ 积分可转化为用 $V_{k-1}$ 与 $U_k$ 追踪两条高亮阶梯函数 $S(u)$ 与 $A(t)$ 下方的面积差。
-  \caption{Backlog observer. \textbf{(a)}~A queued packet remains over-aged for $D_b$, and $\widehat{Q}_k$ is the period average of over-aged bytes $O(t)$. \textbf{(b)}~Under $H = \tau$, integrating $O(t) = S(t - \tau) - A(t)$ over period $k$ subtracts the areas under the highlighted $S(u)$ and $A(t)$ step functions via $V_{k-1}$ and $U_k$.}
+  \caption{Backlog observer. \textbf{(a)}~A queued packet remains over-aged for $D_b$, and $\widehat{Q}_k$ is the period average of over-aged bytes $O(t)$. \textbf{(b)}~Under $H = \tau$, integrating $O(t) = S(t - \tau) - A(t)$ over period $k$ subtracts the areas under the highlighted $S(u)$ and $A(t)$ step functions via $V_{k-1}$ and $U_k$.\notey{some overlap with the text.}}
   \label{fig:observer-principle}
 \end{figure}
 
